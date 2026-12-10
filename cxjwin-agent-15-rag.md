@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 15. RAG 效果差、召回不准，从哪排查"
+title: "Agent 专题 15. RAG 效果差、召回不准，从哪排查"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2112335151825035636"
 published: 2026-10-20
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 15. RAG 效果差、召回不准，从哪排查
+# Agent 专题 15. RAG 效果差、召回不准，从哪排查
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年10月20日 08:08  
@@ -16,15 +16,15 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 15. RAG 效果差、召回不准，从哪排查](https://pbs.twimg.com/media/HXtfnqUbMAA3GLc.jpg)
+![Agent 专题 15. RAG 效果差、召回不准，从哪排查](https://pbs.twimg.com/media/HXtfnqUbMAA3GLc.jpg)
 
-这是 Agent 高频面试题单第 15 题的详解。题单里，这题是 29 位作者、30 场面试，大多在一面。问得最多的是怎么评估 RAG 的效果，其次是效果差、召回不准怎么排查，做过哪些优化，再就是检索到的内容和模型自己的知识冲突了怎么办。
+这是 Agent 核心技术专题第 15 题的详解。专题目录里，这题是 29 位作者、30 场交流，大多在一轮。问得最多的是怎么评估 RAG 的效果，其次是效果差、召回不准怎么排查，做过哪些优化，再就是检索到的内容和模型自己的知识冲突了怎么办。
 
-有位作者在面试总结帖里记过一道开放题：给公司做内部知识库问答，员工反馈答得不准，你怎么排查？作者当场答换个 embedding 模型，面试官笑着反问：连问题出在哪都不知道，就换模型？作者事后总结，该先一层层排查，弄清问题出在哪里。
+有位作者在交流总结帖里记过一道开放题：给公司做内部知识库问答，员工反馈答得不准，你怎么排查？作者当场答换个 embedding 模型，评审人笑着反问：连问题出在哪都不知道，就换模型？作者事后总结，该先一层层排查，弄清问题出在哪里。
 
-失分就失在这里。换模型、加 rerank、调块大小，这些都可能有用，面试官想听的是你怎么判断该改哪一个。第 1 题讲的是 RAG 每一环怎么搭，这一题问的是出了问题以后怎么查。
+失分就失在这里。换模型、加 rerank、调块大小，这些都可能有用，评审人想听的是你怎么判断该改哪一个。第 1 题讲的是 RAG 每一环怎么搭，这一题问的是出了问题以后怎么查。
 
-所以这篇按排查的顺序讲：先把「效果差」拆成四个可能出错的环节，用两个对照分清是检索还是生成的问题；再讲评测集和分段指标，让问题能量化；然后逐个讲检索侧、生成侧的常见原因、怎么确认、怎么改；最后是怎么证明修好了、一张排查表和面试答法。第 1 题讲过的原理，这里只点到为止。
+所以这篇按排查的顺序讲：先把「效果差」拆成四个可能出错的环节，用两个对照分清是检索还是生成的问题；再讲评测集和分段指标，让问题能量化；然后逐个讲检索侧、生成侧的常见原因、怎么确认、怎么改；最后是怎么证明修好了、一张排查表和交流拆解思路。第 1 题讲过的原理，这里只点到为止。
 
 ## 一、先把「效果差」拆开
 
@@ -48,7 +48,7 @@ tags: [x, article]
 
 这些对照要靠日志。每一步的输入输出都记下来：原始问题、改写后的问题、每一路召回的结果和分数、融合和重排后的名次、最终放进上下文的块、模型的回答和引用。有这条记录，排查就是翻日志；没有，只能事后重放，还不一定复现得出来。
 
-面试常问：检索出来的内容相关性很差，你会怎么排查？召回不准可能是什么原因？回答差或者答非所问，怎么判断是检索的问题还是生成的问题？文档里明明有答案，却没召回，怎么一步步定位？怎么区分问题出在模型本身、提示词、检索还是业务代码？
+交流常问：检索出来的内容相关性很差，你会怎么排查？召回不准可能是什么原因？回答差或者答非所问，怎么判断是检索的问题还是生成的问题？文档里明明有答案，却没召回，怎么一步步定位？怎么区分问题出在模型本身、提示词、检索还是业务代码？
 
 ## 二、先让问题能量化
 
@@ -81,7 +81,7 @@ tags: [x, article]
 
 改完之后，在同一个评测集上重跑这些指标，每次只改一个变量，改动带来的延迟和成本也一起记下来。
 
-面试常问：项目用哪些指标衡量 RAG 的效果，检索和生成怎么分开评？评测集的问题从哪来，标准答案由谁定、谁来审？知识库里没有答案的问题，怎么定评分标准？向量召回容易召回语义相近、业务口径却不对的片段，怎么量化地证明原方案有这个缺陷？长问题和两三个字的短问题，召回效果对比过吗？怎么设计评测来判断重排模型好不好？
+交流常问：项目用哪些指标衡量 RAG 的效果，检索和生成怎么分开评？评测集的问题从哪来，标准答案由谁定、谁来审？知识库里没有答案的问题，怎么定评分标准？向量召回容易召回语义相近、业务口径却不对的片段，怎么量化地证明原方案有这个缺陷？长问题和两三个字的短问题，召回效果对比过吗？怎么设计评测来判断重排模型好不好？
 
 ## 三、检索侧：答案没被找到
 
@@ -160,9 +160,9 @@ BM25 那一路自己也会出问题，中文最常见的是分词。领域词被
 - 重排：换重排模型，或者用自己的数据微调。还要注意重排模型的输入长度上限，问题和块拼起来超长时，超出的部分会被截掉。答案恰好在块的后半段，重排就看不到它。
 - 截断和阈值：放宽截断，能多留住一些正确的块，代价是上下文变长、干扰变多，这会影响下一章讲的生成。
 
-有场面试连着追问了三句：top-k 为什么取 6 或 8，不取 3？取 8 不会带进更多干扰、更容易幻觉吗？取小了召回效果不好，可能是哪几方面没做好？三句问的都是这里的取舍。最后一句值得多想一层：K 取小了效果就差，说明正确的块排得不够靠前，该查的是召回和重排的排序质量，只把 K 调大是在用上下文的预算掩盖排序的问题。
+有场交流连着追问了三句：top-k 为什么取 6 或 8，不取 3？取 8 不会带进更多干扰、更容易幻觉吗？取小了召回效果不好，可能是哪几方面没做好？三句问的都是这里的取舍。最后一句值得多想一层：K 取小了效果就差，说明正确的块排得不够靠前，该查的是召回和重排的排序质量，只把 K 调大是在用上下文的预算掩盖排序的问题。
 
-面试常问：检索不到相关内容，是资料里本来就没有、解析时丢了，还是检索策略有问题？文档格式五花八门、没人管质量，解析效果是不是也好不了？内容缺失、重复、过时或互相冲突的文档，怎么发现、怎么处理？RAG 怎么提升召回率？简历上写召回率提升了 20% 左右，具体做了哪些工作？要求召回率和回答准确率都极高的场景，怎么做？目标文档没被召回，或者召回的不是最新版本，怎么处理？向量库里的脏数据会造成什么影响，怎么自动检测？
+交流常问：检索不到相关内容，是资料里本来就没有、解析时丢了，还是检索策略有问题？文档格式五花八门、没人管质量，解析效果是不是也好不了？内容缺失、重复、过时或互相冲突的文档，怎么发现、怎么处理？RAG 怎么提升召回率？项目文档上写召回率提升了 20% 左右，具体做了哪些工作？要求召回率和回答准确率都极高的场景，怎么做？目标文档没被召回，或者召回的不是最新版本，怎么处理？向量库里的脏数据会造成什么影响，怎么自动检测？
 
 ## 四、生成侧：找到了，却没答对
 
@@ -187,7 +187,7 @@ BM25 那一路自己也会出问题，中文最常见的是分词。领域词被
 处理要分开说：
 
 - 业务系统里，知识库代表的是官方口径，默认以资料为准。提示词里写清楚：只根据资料回答，资料和常识不一致时按资料回答，并标出出处。
-- 资料本身要可信。入库时保留版本和生效日期，检索默认只取最新版本，过期文档及时下线；来源分级，权威文档优先。自动沉淀进库的内容要先审核。有面试官举过一个例子：故障案例库里记着「网络不通，拔插一下网线就好了」，真正的原因是网络波动，这种假案例进了库，以后会一直被召回。
+- 资料本身要可信。入库时保留版本和生效日期，检索默认只取最新版本，过期文档及时下线；来源分级，权威文档优先。自动沉淀进库的内容要先审核。有评审人举过一个例子：故障案例库里记着「网络不通，拔插一下网线就好了」，真正的原因是网络波动，这种假案例进了库，以后会一直被召回。
 - 资料之间互相矛盾：按版本、时间、来源等级取一个，或者把分歧和各自的出处一起摆给用户。
 - 答完再核一遍。逐句检查结论能不能在资料里找到依据，可以用 NLI 模型，也可以让另一个模型来判断。找不到依据的句子删掉，或者标出来。
 
@@ -209,7 +209,7 @@ BM25 那一路自己也会出问题，中文最常见的是分词。领域词被
 - 型号、缩写、新词，考精确匹配。
 - 多轮对话里的指代。
 
-面试常问：召回的块是对的，最终输出还是不理想，怎么优化？检索内容和模型自己的知识冲突了，怎么处理？新知识和旧知识冲突怎么办，知识库的准确性该由谁来校验？几份参考资料本身互相冲突时，按什么优先级采信？检索不到依据、资料互相矛盾或证据不完整时，系统怎么处理？文档里没有答案，模型自己发挥了一个回答，这种情况怎么评测？针对 RAG 系统，你会设计哪些测试用例来识别幻觉？
+交流常问：召回的块是对的，最终输出还是不理想，怎么优化？检索内容和模型自己的知识冲突了，怎么处理？新知识和旧知识冲突怎么办，知识库的准确性该由谁来校验？几份参考资料本身互相冲突时，按什么优先级采信？检索不到依据、资料互相矛盾或证据不完整时，系统怎么处理？文档里没有答案，模型自己发挥了一个回答，这种情况怎么评测？针对 RAG 系统，你会设计哪些测试用例来识别幻觉？
 
 ## 五、怎么证明修好了
 
@@ -220,7 +220,7 @@ BM25 那一路自己也会出问题，中文最常见的是分词。领域词被
 - 坏例回流。线上被点踩、转人工的问题，查清原因、补上标注以后加进评测集，以后每次改动都跑一遍，防止旧问题复发。评测可以接进 CI，改了切分、提示词或模型，合并前自动跑一遍。
 - 线上再验证一次。离线指标涨了，上线时可以做 A/B 对比，一部分流量走新方案，比较两边的线上信号：检索没有结果的比例，重排最高分低于阈值的比例，点踩率，转人工率，引用被点开查看的比例。
 
-面试常问：RAG 的提升到底是多少，各项指标各涨了多少？几千条自己合成的样本，结果可信吗？简历上的效果提升是和什么基线比的，改造前的分数是怎么来的？和单纯的 RAG 比效果如何，和别的知识库系统比过吗？有没有用实验分析过混合检索带来的提升？提升召回率的过程中，哪个优化点效果最明显？最后用了哪些测试、评测和数据证明 RAG 有效？线上能不能用 A/B 测试验证？评测怎么嵌进 CI 流水线？
+交流常问：RAG 的提升到底是多少，各项指标各涨了多少？几千条自己合成的样本，结果可信吗？项目文档上的效果提升是和什么基线比的，改造前的分数是怎么来的？和单纯的 RAG 比效果如何，和别的知识库系统比过吗？有没有用实验分析过混合检索带来的提升？提升召回率的过程中，哪个优化点效果最明显？最后用了哪些测试、评测和数据证明 RAG 有效？线上能不能用 A/B 测试验证？评测怎么嵌进 CI 流水线？
 
 ## 六、一张排查表
 
@@ -228,7 +228,7 @@ BM25 那一路自己也会出问题，中文最常见的是分词。领域词被
 
 ![](https://pbs.twimg.com/media/HXtf1dob0AAP-i6.jpg)
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 两分钟左右的主线：
 
@@ -244,19 +244,19 @@ BM25 那一路自己也会出问题，中文最常见的是分词。领域词被
 
 - 一上来就报方案。换模型、加 rerank、调块大小，说不出为什么是它。
 - 只有一个总体指标，没有分段，也没按问题类型切开看。
-- 说不出数字的来历。面试官会顺着你说的数往下问：召回准确率能到多少？准确率提升超过 20%，怎么验证的，测试集多大，怎么算准？
+- 说不出数字的来历。评审人会顺着你说的数往下问：召回准确率能到多少？准确率提升超过 20%，怎么验证的，测试集多大，怎么算准？
 - 只查检索不查生成，或者反过来。
 
-**系列导航**：这是 Agent 高频题系列第 15 题。上一题：[14｜ReAct 和 Plan-and-Execute：原理、缺点、怎么选](https://x.com/cxjwin/status/2118394882859700540)；下一题：[16｜流式输出、延迟、并发：怎么流、慢在哪、并发怎么控](https://x.com/cxjwin/status/2119001816411382213)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 15 题。上一题：[14｜ReAct 和 Plan-and-Execute：原理、缺点、怎么选](https://x.com/cxjwin/status/2118394882859700540)；下一题：[16｜流式输出、延迟、并发：怎么流、慢在哪、并发怎么控](https://x.com/cxjwin/status/2119001816411382213)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-文中的面试问法都出自下面这些面经，括号里是发帖日期，链到牛客原帖。
+文中的交流问法都出自下面这些复盘帖，括号里是发帖日期，链到技术社区原帖。
 
-- 开头的例子：[面试总结帖「说说现在到底都在问什么」](https://www.nowcoder.com/discuss/925432340174606336)（09-04）
-- 拆开效果差：[字节 AI Agent 开发一面](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495)（10-17）· [小红书 Product Engineer 一面](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24）· [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [韶音 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)（09-12）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 量化：[美团、阿里二面](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [恒生电子 AI 面试](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)（09-24）· [美团 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 检索侧：[阿里 Token Foundry 二面](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)（09-08）· [淘天一面](https://www.nowcoder.com/discuss/926606679108521984)（09-07）· [美团、阿里二面](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [字节 Agent 开发一面](https://www.nowcoder.com/discuss/929406267141914624)（09-15）· [百度前端一二面](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03）· [度小满 AI 全栈三面](https://www.nowcoder.com/feed/main/detail/e98c29d76e854e2bbd1b40731d6ce715)（10-01）· [途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 生成侧：[金山数娱 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）· [小米后端 Java 一面](https://www.nowcoder.com/feed/main/detail/ec9340e947aa4613a284688e00ec4f5d)（08-27）· [恒生电子 AI 面试](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)（09-24）· [美团、阿里二面](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [某中厂 AI 全栈社招一面](https://www.nowcoder.com/discuss/926232883432296448)（09-06）· [淘天一面](https://www.nowcoder.com/discuss/926606679108521984)（09-07）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 证明修好了：[小红书 Agentic 端侧推理实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [腾讯 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403)（09-10）· [携程 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0d590f82f4f243b180ee923860010b94)（09-23）· [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [携程 Agent 一面](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)（10-17）· [虾皮秋招研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）· [途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 面试答法：[猎聘面经](https://www.nowcoder.com/feed/main/detail/9416ce6a43584ad59807737c042f6e1a)（10-15）· [美团 AI 数据开发一面](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044)（09-23）
+- 开头的例子：[交流总结帖「说说现在到底都在问什么」](https://www.nowcoder.com/discuss/925432340174606336)（09-04）
+- 拆开效果差：[字节 AI Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495)（10-17）· [小红书 Product Engineer 一轮](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24）· [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [韶音 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)（09-12）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 量化：[美团、阿里二轮](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [恒生电子 AI 交流](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)（09-24）· [美团 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 检索侧：[阿里 Token Foundry 二轮](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)（09-08）· [淘天一轮](https://www.nowcoder.com/discuss/926606679108521984)（09-07）· [美团、阿里二轮](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [字节 Agent 开发一轮](https://www.nowcoder.com/discuss/929406267141914624)（09-15）· [百度前端一二轮](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03）· [度小满 AI 全栈三轮](https://www.nowcoder.com/feed/main/detail/e98c29d76e854e2bbd1b40731d6ce715)（10-01）· [途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 生成侧：[金山数娱 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）· [小米后端 Java 一轮](https://www.nowcoder.com/feed/main/detail/ec9340e947aa4613a284688e00ec4f5d)（08-27）· [恒生电子 AI 交流](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)（09-24）· [美团、阿里二轮](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [某中厂 AI 全栈资深一轮](https://www.nowcoder.com/discuss/926232883432296448)（09-06）· [淘天一轮](https://www.nowcoder.com/discuss/926606679108521984)（09-07）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 证明修好了：[小红书 Agentic 端侧推理实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [腾讯 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403)（09-10）· [携程 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0d590f82f4f243b180ee923860010b94)（09-23）· [百度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [携程 Agent 一轮](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)（10-17）· [虾皮年度研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）· [途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 交流拆解思路：[猎聘复盘帖](https://www.nowcoder.com/feed/main/detail/9416ce6a43584ad59807737c042f6e1a)（10-15）· [美团 AI 数据开发一轮](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044)（09-23）

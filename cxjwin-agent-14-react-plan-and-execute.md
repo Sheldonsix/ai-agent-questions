@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 14. ReAct 和 Plan-and-Execute：原理、缺点、怎么选"
+title: "Agent 专题 14. ReAct 和 Plan-and-Execute：原理、缺点、怎么选"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2118394882859700540"
 published: 2026-11-05
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 14. ReAct 和 Plan-and-Execute：原理、缺点、怎么选
+# Agent 专题 14. ReAct 和 Plan-and-Execute：原理、缺点、怎么选
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月6日 01:27  
@@ -16,23 +16,23 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 14. ReAct 和 Plan-and-Execute：原理、缺点、怎么选](https://pbs.twimg.com/media/HWYEmqeawAASY1L.jpg)
+![Agent 专题 14. ReAct 和 Plan-and-Execute：原理、缺点、怎么选](https://pbs.twimg.com/media/HWYEmqeawAASY1L.jpg)
 
-字节一场二面问得最直接：什么是 ReAct，流程是什么，有什么缺点？
+字节一场二轮问得最直接：什么是 ReAct，流程是什么，有什么缺点？
 
-快手一场二面往前走了一步：ReAct 和 Plan-and-Execute 分别适合什么场景，能举个例子吗？在你的项目里，怎样选择或组合这两种模式？
+快手一场二轮往前走了一步：ReAct 和 Plan-and-Execute 分别适合什么场景，能举个例子吗？在你的项目里，怎样选择或组合这两种模式？
 
-美团一场后端一面问到了后半段：ReAct 为什么不适合大型复杂项目？如果整体用 Plan，初始 Plan 就错了，或者中间某一步确认以后发现有问题，怎么办？恒生的 AI 面试官追得更细：你说每一步之后要反思是否重规划，判定标准怎么定，才不会让模型频繁推翻原来的计划？
+美团一场后端一轮问到了后半段：ReAct 为什么不适合大型复杂项目？如果整体用 Plan，初始 Plan 就错了，或者中间某一步确认以后发现有问题，怎么办？恒生的 AI 评审人追得更细：你说每一步之后要反思是否重规划，判定标准怎么定，才不会让模型频繁推翻原来的计划？
 
 定义一两句就能说完。往下问，才问到两种模式各在哪里出问题、怎么按任务选、计划错了怎么办。
 
-这是 Agent 高频面试题单第 14 题的详解。题单里这题是 29 位作者、32 场面试。这次和第 12、13 题一样，重读库里记过的牛客链接，共 516 篇。按 ReAct、Plan、Planner、Executor、Critic、重规划这些词找出 83 篇，按规划、拆解、范式、编排、循环这类词又找出 187 篇，命中的问题逐条读过，再用自主决策、漂移、长任务、主流架构、Spec 这类词扫了一轮补漏。前端的 React、Reactor 模式、线程池的 Executor、职业规划、动态规划都去掉了；只问 Agent Loop、不提 ReAct 的归第 9 题。剩下问到这道题的有 62 场、50 位作者。追问分九个方向（按作者数，一场可以算进几类）：
+这是 Agent 核心技术专题第 14 题的详解。专题目录里这题是 29 位作者、32 场交流。这次和第 12、13 题一样，重读库里记过的技术社区链接，共 516 篇。按 ReAct、Plan、Planner、Executor、Critic、重规划这些词找出 83 篇，按规划、拆解、范式、编排、循环这类词又找出 187 篇，命中的问题逐条读过，再用自主决策、漂移、长任务、主流架构、Spec 这类词扫了一轮补漏。前端的 React、Reactor 模式、线程池的 Executor、职业规划、动态规划都去掉了；只问 Agent Loop、不提 ReAct 的归第 9 题。剩下问到这道题的有 62 场、50 位作者。追问分九个方向（按作者数，一场可以算进几类）：
 
 ![](https://pbs.twimg.com/media/HWYEo97bsAAWGI4.jpg)
 
 问得最多的是 ReAct 本身，不少只是一句「了解 ReAct 吗」。
 
-下面先把几个词说准，再讲两种模式各自的缺点、怎么选、怎么组合，然后是计划错了怎么办、长任务的计划放哪、三个角色、别的范式、AI Coding 的 Plan 模式，最后看模型变强以后还要不要计划。Agent Loop 的写法第 9 题讲过，工具失败第 11 题讲过，多 Agent 和 Critic 第 3 题讲过，Workflow 怎么选第 23 题、死循环第 28 题单讲，这里只讲它们和规划有关的部分。
+下面先把几个词说准，再讲两种模式各自的缺点、怎么选、怎么组合，然后是计划错了怎么办、长任务的计划放哪、三个角色、别的范式、AI Coding 的 Plan 模式，最后看模型变强以后还要不要计划。Agent Loop 的写法第 9 题讲过，工具失败第 11 题讲过，多 Agent 和 Critic 第 3 题讲过，Workflow 怎么选第 23 题、死循环第 28 专题目录讲，这里只讲它们和规划有关的部分。
 
 ## 一、先把几个词说准
 
@@ -48,7 +48,7 @@ tags: [x, article]
 
 2. ReAct 论文做了什么
 
-ReAct 是 Reason + Act，出自 2022 年 10 月 Yao 等人的论文（ICLR 2023）。它和前端框架 React 没有关系，和经典 AI 里的「反应式 Agent」也不是一回事。面经里常写成 react，同一场面试可能两个都问，字节那场二面就是前半段问 React Native，后半段问 ReAct。
+ReAct 是 Reason + Act，出自 2022 年 10 月 Yao 等人的论文（ICLR 2023）。它和前端框架 React 没有关系，和经典 AI 里的「反应式 Agent」也不是一回事。复盘帖里常写成 react，同一场交流可能两个都问，字节那场二轮就是前半段问 React Native，后半段问 ReAct。
 
 当时有两条路。一条是思维链（CoT），只推理不动手，事实全靠模型自己记，容易幻觉。一条是只动手不推理。ReAct 让两者交替：
 
@@ -62,7 +62,7 @@ Thought 是模型写给自己的，不碰外部环境，也没有返回。Action
 
 所以 ReAct 换来的是事实有依据，代价是推理路径受约束。这些是 2022 年 PaLM 上的数字，不能当今天模型的水平。这几类错误今天还见得到，下一节接着讲。
 
-百度搜索后端那场问了一句 RAG 和 ReAct 的区别，候选人自己也觉得不好类比。可以这样答：RAG 是程序固定检索一次再生成；ReAct 是模型决定查不查、查什么、查完够不够。把检索做成工具放进循环，就是常说的 Agentic RAG。
+百度搜索后端那场问了一句 RAG 和 ReAct 的区别，开发者自己也觉得不好类比。可以这样答：RAG 是程序固定检索一次再生成；ReAct 是模型决定查不查、查什么、查完够不够。把检索做成工具放进循环，就是常说的 Agentic RAG。
 
 3. 今天的 ReAct 长什么样
 
@@ -76,7 +76,7 @@ Thought 现在常常不在正文里了。Anthropic 2025 年 3 月发过一个 th
 
 所以我会这样区分：ReAct 是这种决策方式的名字，Agent Loop 是它的工程形态，Harness 是让它跑得住的外围。淘天日常那场问的「Harness 相比 ReAct 多了哪些能力」，可以从这里接到第 9 题。
 
-OPPO 一面问得细：从工程实现看 ReAct 的要点是什么？除了 Loop 和 Function Calling，还有什么驱动这套循环？上一轮结果怎么传？每次生成的文字都往上下文里塞吗？可以答这几条：
+OPPO 一轮问得细：从工程实现看 ReAct 的要点是什么？除了 Loop 和 Function Calling，还有什么驱动这套循环？上一轮结果怎么传？每次生成的文字都往上下文里塞吗？可以答这几条：
 
 - 上下文就是状态。模型每轮只看得到发给它的那些消息，上一轮结果靠工具结果消息传回去，消息怎么组装决定了它知道什么。虾皮问的「为什么要单独设计 Tool Message」也在这里：工具结果要和调用配对，模型才分得清这是工具返回的，不是用户说的。
 - 不是什么都塞。工具结果要裁剪，原文落盘（第 5 题）。
@@ -100,7 +100,7 @@ LangChain 那篇把它工程化，分成 Planner 和 Executor。Planner 几乎�
 - Todo：模型在循环里写一张清单，下一步还是每轮定，所以还是 ReAct，只是多了一份状态（第七节）。
 - Plan Mode：产品里的权限模式，规划时不能改东西，批准后才能动手（第十节）。
 
-面试常问：什么是 ReAct，流程是什么？ReAct 范式的核心思想是什么？Thought、Action、Observation 分别承担什么作用？一轮完整的 ReAct 流程怎么实现？用户发一个任务到完成，中间经过哪些处理？怎么设计一个 ReAct 流程？从工程实现看要点是什么？除了 Loop 和 Function Calling，还有什么驱动这套循环？上一轮结果怎么传？你用的 ReAct，工具调用是基于什么框架实现的？RAG 和 ReAct 的区别？基于 ReAct 设计排障循环时，工具链和提示词怎么配？
+交流常问：什么是 ReAct，流程是什么？ReAct 范式的核心思想是什么？Thought、Action、Observation 分别承担什么作用？一轮完整的 ReAct 流程怎么实现？用户发一个任务到完成，中间经过哪些处理？怎么设计一个 ReAct 流程？从工程实现看要点是什么？除了 Loop 和 Function Calling，还有什么驱动这套循环？上一轮结果怎么传？你用的 ReAct，工具调用是基于什么框架实现的？RAG 和 ReAct 的区别？基于 ReAct 设计排障循环时，工具链和提示词怎么配？
 
 ## 二、ReAct 的缺点
 
@@ -125,7 +125,7 @@ LangChain 2024 年那篇讲的缺点之一：模型一次只规划一个子问�
 
 3. 打转和漂移
 
-这两种要分开。打转是同一个工具、差不多的参数反复调，代码能检测，第 28 题单讲。漂移是每一步都说得通，合起来离目标越来越远，代码看不出来，只能靠目标和验收（第七节）。这个区分是我的，论文里记的是前一种。
+这两种要分开。打转是同一个工具、差不多的参数反复调，代码能检测，第 28 专题目录讲。漂移是每一步都说得通，合起来离目标越来越远，代码看不出来，只能靠目标和验收（第七节）。这个区分是我的，论文里记的是前一种。
 
 4. 每步一次模型调用
 
@@ -147,11 +147,11 @@ TravelPlanner（2024 年）给语言 Agent 出多约束的旅行规划题，GPT-
 
 ![](https://pbs.twimg.com/media/HWYE251bcAA_uAX.jpg)
 
-面试常问：ReAct 有什么缺点？ReAct 为什么不适合大型复杂项目？ReAct 的错误传递和循环漂移是怎么回事？ReAct 过程中发生偏移，怎么有效更正？ReAct 怎么避免一直循环？主循环怎么设计，怎么防死循环？原来的纯 ReAct 方案只是工具调用不稳定吗，还有哪些问题？这个场景直接用 ReAct 加工具能满足吗？
+交流常问：ReAct 有什么缺点？ReAct 为什么不适合大型复杂项目？ReAct 的错误传递和循环漂移是怎么回事？ReAct 过程中发生偏移，怎么有效更正？ReAct 怎么避免一直循环？主循环怎么设计，怎么防死循环？原来的纯 ReAct 方案只是工具调用不稳定吗，还有哪些问题？这个场景直接用 ReAct 加工具能满足吗？
 
 ## 三、Plan-and-Execute 的缺点
 
-面经里直接问它缺点的不多，多半藏在「计划错了怎么办」里。
+复盘帖里直接问它缺点的不多，多半藏在「计划错了怎么办」里。
 
 1. 计划写在知道得最少的时候
 
@@ -175,17 +175,17 @@ Executor 拿到的是一步的说明。前面为什么这么定、哪些约束�
 
 5. 计划本身可能不可行
 
-Kambhampati 等人 2024 年的立场论文认为，LLM 自己做不了规划，也做不了自我校验，要配外部校验器。这是早一代模型上的观点，今天的模型未必还这样，但工程结论还能用：计划里能校验的部分交给代码，工具存不存在、参数满不满足、依赖有没有环、预算够不够。影石那位候选人事后整理的答法也是模型出计划 JSON，策略引擎校验后再执行。AI Coding 场景的做法见第十节。
+Kambhampati 等人 2024 年的立场论文认为，LLM 自己做不了规划，也做不了自我校验，要配外部校验器。这是早一代模型上的观点，今天的模型未必还这样，但工程结论还能用：计划里能校验的部分交给代码，工具存不存在、参数满不满足、依赖有没有环、预算够不够。影石那位开发者事后整理的拆解思路也是模型出计划 JSON，策略引擎校验后再执行。AI Coding 场景的做法见第十节。
 
 6. 简单任务不值得
 
 Anthropic 的 Building Effective Agents 建议从最简单的方案开始，需要时才加复杂度。一两步能做完的事走一遍规划，只是多了一次调用和一段等待。
 
-面试常问：有没有用 Agent 做过整个决策规划？你想把推理判断全部交给 Agent 吗？怎么放大它的能力做长任务，任务规划得准确、拆解清楚？
+交流常问：有没有用 Agent 做过整个决策规划？你想把推理判断全部交给 Agent 吗？怎么放大它的能力做长任务，任务规划得准确、拆解清楚？
 
 ## 四、怎么选：先问计划要干什么
 
-容易想到的答法是「简单用 ReAct，复杂用 Plan」。小厂 Agent 那位候选人就是这么答的，事后自己也觉得没有亮点。这个说法的问题是「复杂」说不清。线上排障很复杂，下一步却得看日志里有什么，计划很难事先写全。批量改 200 个文件不复杂，却很适合先列清楚。
+容易想到的拆解思路是「简单用 ReAct，复杂用 Plan」。小厂 Agent 那位开发者就是这么答的，事后自己也觉得没有亮点。这个说法的问题是「复杂」说不清。线上排障很复杂，下一步却得看日志里有什么，计划很难事先写全。批量改 200 个文件不复杂，却很适合先列清楚。
 
 1. 计划能干五件事
 
@@ -217,7 +217,7 @@ Anthropic 的 Building Effective Agents 建议从最简单的方案开始，需�
 
 代价是路线不能随数据变。这和 ReAct 的优点正好相反，所以这类任务要拆开：读不可信内容的部分固定控制流，其余部分照常。细节放到第 20 题。
 
-面试常问：ReAct 和 Plan-and-Execute 有什么区别，各自适合什么场景？能举个例子吗？怎么选？要查询数据库状态，你选哪种模式？需要动态调整全局目标、初始计划很快失效的开放场景，选哪种组合？
+交流常问：ReAct 和 Plan-and-Execute 有什么区别，各自适合什么场景？能举个例子吗？怎么选？要查询数据库状态，你选哪种模式？需要动态调整全局目标、初始计划很快失效的开放场景，选哪种组合？
 
 ## 五、怎么组合
 
@@ -225,7 +225,7 @@ Anthropic 的 Building Effective Agents 建议从最简单的方案开始，需�
 
 快手和名创优品问的就是这个。计划管范围和顺序，ReAct 管每一步内部怎么做。
 
-几个现成的例子。LangChain 的 Plan-and-Execute，Executor 本来就是 ReAct 风格。OpenManus 的结构很好读，面经里有候选人的项目基于它：ReActAgent 的一步就是 think() 加 act()，PlanningFlow 建好计划后循环取当前步骤，派给执行者。Anthropic 的 Research 也是，主 Agent 定方法，每个子 Agent 在自己的循环里搜索和判断。
+几个现成的例子。LangChain 的 Plan-and-Execute，Executor 本来就是 ReAct 风格。OpenManus 的结构很好读，复盘帖里有开发者的项目基于它：ReActAgent 的一步就是 think() 加 act()，PlanningFlow 建好计划后循环取当前步骤，派给执行者。Anthropic 的 Research 也是，主 Agent 定方法，每个子 Agent 在自己的循环里搜索和判断。
 
 组合时要讲清三个接口：一步怎么算做完，失败了报给谁，内层能不能改外层的计划。内层不能改，发现前提错了也只能硬做；随便改，计划就没有约束力。OpenManus 这版代码的流程里没有重规划这一步，执行完就往下走，要用得自己加。
 
@@ -233,15 +233,15 @@ Anthropic 的 Building Effective Agents 建议从最简单的方案开始，需�
 
 2. 和 Workflow、状态机的关系
 
-经纬恒润问：不同功能的 Agent 模式怎么选，ReAct 和状态机怎么区分？面试官还补了一句，状态机其实就是工作流。按第一节的轴，差别在转移由谁定：状态机是人写好的，ReAct 是模型临场定的。PPT 生成这种阶段固定、每阶段有明确产物的，适合状态机。
+经纬恒润问：不同功能的 Agent 模式怎么选，ReAct 和状态机怎么区分？评审人还补了一句，状态机其实就是工作流。按第一节的轴，差别在转移由谁定：状态机是人写好的，ReAct 是模型临场定的。PPT 生成这种阶段固定、每阶段有明确产物的，适合状态机。
 
-字节全栈二面问：你说 Agent 应该自主判断，实际却用固定的 Workflow 编排，没有完全采用 ReAct，这是怎么考虑的？这不算矛盾。骨架固定的部分，通常是业务规定、要审计、要能重放的；节点内部不确定的部分交给模型。答的时候说清哪些是固定的，为什么。阿里 Token Foundry 问的「受控 Agent Workflow 具体受控在哪」也是这个，第 23 题展开。
+字节全栈二轮问：你说 Agent 应该自主判断，实际却用固定的 Workflow 编排，没有完全采用 ReAct，这是怎么考虑的？这不算矛盾。骨架固定的部分，通常是业务规定、要审计、要能重放的；节点内部不确定的部分交给模型。答的时候说清哪些是固定的，为什么。阿里 Token Foundry 问的「受控 Agent Workflow 具体受控在哪」也是这个，第 23 题展开。
 
-百度后端一面问：LangGraph 做的项目能不能转成 ReAct，有什么问题？能转，LangChain 的 create_agent 就是建在 LangGraph 上的循环（第 10 题）。转了以后，写死的分支和顺序没有了，原来靠图保证的东西只能靠提示词和工具权限约束，节点级的恢复和中途等人也要重新想，评测要重跑。所以先问业务要不要这些保证。
+百度后端一轮问：LangGraph 做的项目能不能转成 ReAct，有什么问题？能转，LangChain 的 create_agent 就是建在 LangGraph 上的循环（第 10 题）。转了以后，写死的分支和顺序没有了，原来靠图保证的东西只能靠提示词和工具权限约束，节点级的恢复和中途等人也要重新想，评测要重跑。所以先问业务要不要这些保证。
 
-阿里优酷二面问的是形态：自动化和交互式场景，分别用什么内核？我的答法是看有没有人在环上。交互式有人随时纠正，ReAct 的风险可控。无人值守的自动化没人兜底，骨架固定更稳。这是我的判断，要看具体任务。
+阿里优酷二轮问的是形态：自动化和交互式场景，分别用什么内核？我的拆解思路是看有没有人在环上。交互式有人随时纠正，ReAct 的风险可控。无人值守的自动化没人兜底，骨架固定更稳。这是我的判断，要看具体任务。
 
-面试常问：同时用了 ReAct 和 Plan and Solve，两者分别负责什么？项目里怎么选择或组合？ReAct 和状态机怎么区分？你说 Agent 应该自主决策，为什么又用固定 Workflow？LangGraph 的项目能不能转成 ReAct，有什么问题？流程编排型和自主规划型有什么区别？自动化、交互式场景分别用什么 Agent 内核？你提到的 Plan、ReAct、LangGraph，是现有能力还是自己做的？
+交流常问：同时用了 ReAct 和 Plan and Solve，两者分别负责什么？项目里怎么选择或组合？ReAct 和状态机怎么区分？你说 Agent 应该自主决策，为什么又用固定 Workflow？LangGraph 的项目能不能转成 ReAct，有什么问题？流程编排型和自主规划型有什么区别？自动化、交互式场景分别用什么 Agent 内核？你提到的 Plan、ReAct、LangGraph，是现有能力还是自己做的？
 
 ## 六、计划错了怎么办
 
@@ -276,13 +276,13 @@ Anthropic 的 Building Effective Agents 建议从最简单的方案开始，需�
 
 有两篇论文可以提。ADaPT（2023 年）不事先拆细，执行不了才拆，成功率在 ALFWorld、WebShop、TextCraft 上最多高 28.3%、27%、33%，它的意思是拆多细要看执行者的能力。Pre-Act（2025 年）每步之后细化多步计划，在 Almita 数据集上 Action Recall 比 ReAct 高 70%。这些都是基准上的结果，没有在你的任务上测过，拿来说明方向就好。
 
-面试常问：初始 Plan 错了，或者中间发现问题，怎么办？每步之后的反思，判定标准怎么定，才不会频繁推翻计划？函数报错后怎么多步推理和重新规划？ReAct、Workflow、Replan 分别适用什么场景？
+交流常问：初始 Plan 错了，或者中间发现问题，怎么办？每步之后的反思，判定标准怎么定，才不会频繁推翻计划？函数报错后怎么多步推理和重新规划？ReAct、Workflow、Replan 分别适用什么场景？
 
 ## 七、长任务：计划放哪、怎么不跑偏
 
 1. 放窗口外
 
-蚂蚁二面问：长任务里怎么通过 Plan 避免 Agent 盲目调用工具、丢失全局方向？新旦问：任务复杂，模型忘了任务流程怎么办？快手问：Plan、Task State、Tool Result 分别怎么存？
+蚂蚁二轮问：长任务里怎么通过 Plan 避免 Agent 盲目调用工具、丢失全局方向？新旦问：任务复杂，模型忘了任务流程怎么办？快手问：Plan、Task State、Tool Result 分别怎么存？
 
 窗口会被压缩，所以要紧的东西不能只留在窗口里：
 
@@ -302,7 +302,7 @@ LangChain 2025 年那篇 Deep Agents 写道：Claude Code 的 Todo 工具基本�
 
 百度 Go/Agent 那场一路追：TodoStore 是做什么的？Agent 忘了更新怎么办？提醒多少轮触发一次？为什么是 5 轮，你们统计过一个任务平均多少轮吗？如果你来负责这个参数，怎么定，不拍脑袋？
 
-Hermes Agent 有一个同名的类，每个会话一份的内存清单，压缩后重新注入；候选人的项目是不是照这个写的，面经里看不出来。5 轮这个数在 Claude Code 上也出现过：早期就是每 5 轮提醒一次目标，这是 Thariq 自己写的，文章没说为什么是 5。
+Hermes Agent 有一个同名的类，每个会话一份的内存清单，压缩后重新注入；开发者的项目是不是照这个写的，复盘帖里看不出来。5 轮这个数在 Claude Code 上也出现过：早期就是每 5 轮提醒一次目标，这是 Thariq 自己写的，文章没说为什么是 5。
 
 怎么定，我会这样答：
 
@@ -313,7 +313,7 @@ Hermes Agent 有一个同名的类，每个会话一份的内存清单，压缩�
 
 4. Goal：防行为漂移
 
-腾讯 WXG 和虾皮问同一位候选人：goal 在长程任务里怎么防止 Agent 行为漂移？
+腾讯 WXG 和虾皮问同一位开发者：goal 在长程任务里怎么防止 Agent 行为漂移？
 
 目标和计划是两回事。目标说做到什么算完，计划说打算怎么做。计划可以改，目标不能让模型自己改。Claude Code 和 Codex 现在都有 /goal，文档里的做法可以当答案：
 
@@ -326,7 +326,7 @@ Hermes Agent 有一个同名的类，每个会话一份的内存清单，压缩�
 
 至于新旦问的「执行过程报错、挂了怎么办」，靠第 9 题的 checkpoint 和第 11 题的重试，计划状态要和 checkpoint 一起存。
 
-面试常问：流程较长的任务怎么管理？除了 plan、todolist，从 Harness 和后端接口的角度还能做什么？长任务里怎么通过 Plan 避免盲目调用工具、丢失全局方向？模型忘了任务流程怎么办？怎么保证 plan 正常执行下去，不被中断？TodoStore 是做什么的，提醒多少轮触发，怎么定？Plan、Task State、Tool Result 怎么存？goal 怎么防止行为漂移？从 Plan/Action 切到更轻量的方式后，计划和自愈能力受损吗？
+交流常问：流程较长的任务怎么管理？除了 plan、todolist，从 Harness 和后端接口的角度还能做什么？长任务里怎么通过 Plan 避免盲目调用工具、丢失全局方向？模型忘了任务流程怎么办？怎么保证 plan 正常执行下去，不被中断？TodoStore 是做什么的，提醒多少轮触发，怎么定？Plan、Task State、Tool Result 怎么存？goal 怎么防止行为漂移？从 Plan/Action 切到更轻量的方式后，计划和自愈能力受损吗？
 
 ## 八、Planner、Executor、Critic
 
@@ -352,25 +352,25 @@ Anthropic 2026 年 3 月那篇就是这个结构，叫 Planner、Generator、Eva
 
 B 站问的「规划、记忆、工具、执行各承担什么」是更早一层的基础题，第 21 题讲。
 
-面试常问：Planner、Executor 和 Critic 分别负责什么？为什么要拆成三个角色？Critic 在工作流里解决什么问题？Critic 发现证据不足后，定向补证怎么实现？怎么防止三者反复循环？最后敲定的方案里 Planner 起什么作用？规划、记忆、工具调用和执行模块各承担什么职责？
+交流常问：Planner、Executor 和 Critic 分别负责什么？为什么要拆成三个角色？Critic 在工作流里解决什么问题？Critic 发现证据不足后，定向补证怎么实现？怎么防止三者反复循环？最后敲定的方案里 Planner 起什么作用？规划、记忆、工具调用和执行模块各承担什么职责？
 
 ## 九、还有哪些范式
 
 字节数据中台问「除了 ReAct 还有别的吗」，字节交易与广告问「三种范式写过 demo 吗」，美团全栈问「和思维链、思维树有什么区别」。
 
-从面经看，「三种范式」多半指 ReAct、Plan-and-Execute、Reflection，这不是哪篇论文定的说法。吴恩达 2024 年 3 月列的是四种：Reflection、Tool Use、Planning、Multi-agent。Anthropic 2024 年 12 月列的是五种 Workflow 加 Agent。
+从复盘帖看，「三种范式」多半指 ReAct、Plan-and-Execute、Reflection，这不是哪篇论文定的说法。吴恩达 2024 年 3 月列的是四种：Reflection、Tool Use、Planning、Multi-agent。Anthropic 2024 年 12 月列的是五种 Workflow 加 Agent。
 
 ![](https://pbs.twimg.com/media/HWYFMjNbwAAtd7Y.jpg)
 
 这些数字都是当时的模型和基准，只能说明方向。
 
-Reflection 和前面几个不在一层。小厂 Agent 那位候选人的说法是：它不是一个完整的流程，是叠加在输出上的一道审查。所以它可以和前面任何一种组合。网易那题括号里还写了「反应式」，这是经典 AI 的分类，指按当前输入直接反应、不维护计划，和 ReAct 只是名字像。
+Reflection 和前面几个不在一层。小厂 Agent 那位开发者的说法是：它不是一个完整的流程，是叠加在输出上的一道审查。所以它可以和前面任何一种组合。网易那题括号里还写了「反应式」，这是经典 AI 的分类，指按当前输入直接反应、不维护计划，和 ReAct 只是名字像。
 
-有时候面试官问的「主流 Agent 架构」，不一定是这张表。可能问控制流（这一节），可能问拓扑（单 Agent、多 Agent，第 3 题），也可能问编排（Workflow 和 Agent，第 23 题）。阿里千问那场，面经里记的答法是按执行逻辑分成固定工作流和自主决策两类。先问清是哪一层，或者三层都说一句。
+有时候评审人问的「主流 Agent 架构」，不一定是这张表。可能问控制流（这一节），可能问拓扑（单 Agent、多 Agent，第 3 题），也可能问编排（Workflow 和 Agent，第 23 题）。阿里千问那场，复盘帖里记的拆解思路是按执行逻辑分成固定工作流和自主决策两类。先问清是哪一层，或者三层都说一句。
 
-小厂 Agent 那位候选人事后的总结也有用：三个范式答完，接着讲项目里实际怎么混用。
+小厂 Agent 那位开发者事后的总结也有用：三个范式答完，接着讲项目里实际怎么混用。
 
-面试常问：Agent 开发范式有哪些？Agent 的推理模式有哪些，区别是什么？除了 ReAct 还有别的模型交互模式吗？三种范式写过 demo 吗？ReAct、Plan-and-Execute、Reflection 分别是什么？ReAct 和思维链、思维树有什么区别？你总结过哪些设计模式，各适合解决什么问题？主流 Agent 架构有哪些，各有什么优缺点？项目里用到哪些编排范式？
+交流常问：Agent 开发范式有哪些？Agent 的推理模式有哪些，区别是什么？除了 ReAct 还有别的模型交互模式吗？三种范式写过 demo 吗？ReAct、Plan-and-Execute、Reflection 分别是什么？ReAct 和思维链、思维树有什么区别？你总结过哪些设计模式，各适合解决什么问题？主流 Agent 架构有哪些，各有什么优缺点？项目里用到哪些编排范式？
 
 ## 十、AI Coding 的 Plan 模式
 
@@ -398,7 +398,7 @@ Reflection 和前面几个不在一层。小厂 Agent 那位候选人的说法�
 
 3. 怎么保证 AI 写的 plan 合理
 
-字节一场二面问的。可以从这几条答：
+字节一场二轮问的。可以从这几条答：
 
 - 带着代码写。先读代码，计划里有文件路径和现有接口的引用，容易看出是不是在空想。
 - 审决策，不审步骤。Thariq 的提示词是让计划开头先放最可能要改的决定：数据模型、接口、用户能看到的东西，机械的重构放到最后。
@@ -410,11 +410,11 @@ Reflection 和前面几个不在一层。小厂 Agent 那位候选人的说法�
 
 华顺信安问：代码评审时还有必要检查执行计划和选型吗？检查出问题，要推翻计划重新实现吗？有必要，第 13 题讲过错在哪一层就修哪一层。局部问题改计划、记偏离。架构层的问题，我倾向于重来，因为生成代码的成本比以前低，在错的结构上打补丁更贵。这是我的判断，要看已经积累了多少不能丢的东西。
 
-面试常问：Solo/Plan 模式让你来设计，架构和工程链路怎么做？Plan Mode 具体怎么设计，任务拆解和执行流程是什么样的？Spec 模式、grill-me 和 plan 模式有什么区别？怎么保证 AI 写的 plan 是合理的？代码评审时还要检查执行计划吗，有问题要推翻重来吗？一个小需求给到 Agent，它怎么分析需求、拆解任务、一步步实现？需求拆解、任务规划、内容审查模块是自研的，还是依托现有的技能组件？
+交流常问：Solo/Plan 模式让你来设计，架构和工程链路怎么做？Plan Mode 具体怎么设计，任务拆解和执行流程是什么样的？Spec 模式、grill-me 和 plan 模式有什么区别？怎么保证 AI 写的 plan 是合理的？代码评审时还要检查执行计划吗，有问题要推翻重来吗？一个小需求给到 Agent，它怎么分析需求、拆解任务、一步步实现？需求拆解、任务规划、内容审查模块是自研的，还是依托现有的技能组件？
 
 ## 十一、模型变强以后，还要计划吗
 
-百度 Agent 后端三面问：从 Plan/Action 切换到更轻量的方式后，AI 的计划和自愈能力是否受损？提速减少了哪些环节，稳定性怎么样？
+百度 Agent 后端三轮问：从 Plan/Action 切换到更轻量的方式后，AI 的计划和自愈能力是否受损？提速减少了哪些环节，稳定性怎么样？
 
 最近有几个公开的变化：
 
@@ -437,9 +437,9 @@ Reflection 和前面几个不在一层。小厂 Agent 那位候选人的说法�
 
 百度那一问可以这样答：先说清「更轻量」拿掉了什么。然后在同一批任务上对比完成率、报错后自己恢复的比例、Token 和耗时，按任务类型分开看（第 4 题第五节）。没做过对比就直说没做过，别凭感觉说「没受影响」。
 
-面试常问：从 Plan/Action 切换到更轻量的方式后，计划和自愈能力受损吗？上下文怎么处理？提速减少了哪些环节，怎么权衡效率和稳定性？
+交流常问：从 Plan/Action 切换到更轻量的方式后，计划和自愈能力受损吗？上下文怎么处理？提速减少了哪些环节，怎么权衡效率和稳定性？
 
-## 十二、面试怎么答
+## 十二、交流怎么答
 
 两分钟左右的主线：
 
@@ -474,22 +474,22 @@ Reflection 和前面几个不在一层。小厂 Agent 那位候选人的说法�
 
 ![](https://pbs.twimg.com/media/HWYFXLdbAAE1UUI.jpg)
 
-面试常问：为什么主体选 ReAct？它和思维链、思维树、Plan and Execute 有什么区别？你提到使用 Plan-and-Execute，它和 ReAct 相比，选择依据是什么？在你的项目里，怎样选择或组合这两种模式？
+交流常问：为什么主体选 ReAct？它和思维链、思维树、Plan and Execute 有什么区别？你提到使用 Plan-and-Execute，它和 ReAct 相比，选择依据是什么？在你的项目里，怎样选择或组合这两种模式？
 
 ## 出处
 
-文中的面试问法都出自下面这些面经，括号里是发帖日期，链到牛客原帖。
+文中的交流问法都出自下面这些复盘帖，括号里是发帖日期，链到技术社区原帖。
 
-- 开头的例子：[字节二面（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [快手二面 AI 应用（9.15）](https://www.nowcoder.com/feed/main/detail/5356d768dc7a4c62a989ee425bef7b12)（09-24） · [美团后端开发一面（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24）
-- ReAct 是什么、一轮怎么走、怎么实现：[虾皮 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/79fe3fc8f8cb4c4d9beca478f4279e3a)（08-24） · [小鹏 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28） · [百度秋招 Agent 一二三面](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9)（08-28） · [OPPO IT 开发一面](https://www.nowcoder.com/discuss/923561467092160512)（08-30） · [百度后端一面（海外 AI 产品）](https://www.nowcoder.com/feed/main/detail/e85010df058348e7bf91fcc2172e0cd8)（08-30） · [淘天一面（09-07）](https://www.nowcoder.com/discuss/926606679108521984)（09-07） · [快手电商后端实习一面](https://www.nowcoder.com/feed/main/detail/78fc3b815b4a4b3bb27d642fb53da16b)（09-10） · [百度搜索后端二面](https://www.nowcoder.com/feed/main/detail/827bbf23fcac4e8c9efc5dabc129cb68)（09-11） · [百度大模型算法一二面（09-21）](https://www.nowcoder.com/feed/main/detail/15b32d64325d4c968096eba29076d75d)（09-21） · [字节剪映前端一面](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22） · [淘天 Agent 算法一面](https://www.nowcoder.com/discuss/931957859154132992)（09-22） · [百度后端开发一面（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [小红书 Product Engineer 一面](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24） · [合肥某头部企业实习](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808)（09-30） · [B 站 Java 开发一面](https://www.nowcoder.com/discuss/938405156461215744)（10-10） · [无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)（10-10） · [字节二面（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [小厂一面（10-13）](https://www.nowcoder.com/discuss/939580601693229056)（10-13）
-- 还有哪些范式：[快手大模型应用实习一面](https://www.nowcoder.com/feed/main/detail/756a5f6d2c914bf0a9edca5787bf6266)（08-19） · [面经-8](https://www.nowcoder.com/feed/main/detail/36065a6f101b4e4bb4d0b9a095579303)（08-20） · [快手效果营销日常二面](https://www.nowcoder.com/discuss/921722245028794368)（08-25） · [快手 AI 全栈二面](https://www.nowcoder.com/discuss/926528416512315392)（09-07） · [小红书 Agentic 端侧实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14） · [字节数据中台 Agent 全栈](https://www.nowcoder.com/feed/main/detail/fe77496948f74b4091ab4bb6e8156c8b)（09-21） · [字节中国交易与广告日常](https://www.nowcoder.com/feed/main/detail/45e715fbedcb4c1c93a968647823214c)（09-22） · [美团后端开发一面（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [阿里千问 Agent 开发二面](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c)（10-04） · [南方基金 AI 应用笔面试](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441)（10-12） · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [字节 Agent 研发一面（10-14）](https://www.nowcoder.com/feed/main/detail/0b91e9f5fbba4af4865c6fadc9a790e8)（10-14） · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17） · [小厂 Agent 开发一面（10-18）](https://www.nowcoder.com/feed/main/detail/51a65e9e02e949dbb52e90b5691a20f4)（10-18）
-- 区别、怎么选：[快手效果营销日常二面](https://www.nowcoder.com/discuss/921722245028794368)（08-25） · [美团 Agent 开发日常一面](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25） · [名创优品 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [北京小厂日常实习（9.1）](https://www.nowcoder.com/feed/main/detail/acd9a6c18142403b89398366cd4bbadd)（09-01） · [百度后端开发一面（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [快手二面 AI 应用（9.15）](https://www.nowcoder.com/feed/main/detail/5356d768dc7a4c62a989ee425bef7b12)（09-24） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [字节业务中台 AI 全栈日常](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12） · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [得物 Java 开发二面](https://www.nowcoder.com/discuss/940731081119092736)（10-16） · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
-- ReAct 的缺点：[名创优品 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [百度后端一面（海外 AI 产品）](https://www.nowcoder.com/feed/main/detail/e85010df058348e7bf91fcc2172e0cd8)（08-30） · [阿里边缘 BU 一面](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03） · [美团后端开发一面（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [百度后端开发一面（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [南方基金 AI 应用笔面试](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441)（10-12） · [字节二面（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12）
-- 长任务：计划放哪、怎么不跑偏：[腾讯 WXG 微信读书一面](https://www.nowcoder.com/feed/main/detail/3ffc762437274543b6a8f5e2ea6fb535)（08-24） · [快手效果营销日常二面](https://www.nowcoder.com/discuss/921722245028794368)（08-25） · [百度后端 Go/Agent 一面](https://www.nowcoder.com/discuss/922907945363349504)（08-28） · [虾皮一面（27 届秋招）](https://www.nowcoder.com/feed/main/detail/e133c2610bde4adc812bba66c62e1641)（08-31） · [阿里国际 Agent 开发三面](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd)（08-31） · [新旦智能 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/299d356b23044bf39fb29e7f8569761d)（09-14） · [蚂蚁一面（9.15）](https://www.nowcoder.com/feed/main/detail/754ac010a05e4090a05d7ba4d06c757f)（09-15） · [百度 Agent 后端三面](https://www.nowcoder.com/discuss/931476137576845312)（09-21） · [蚂蚁二面（9.21）](https://www.nowcoder.com/feed/main/detail/52b419448b854e24bbdf41ca9e6ffe06)（09-21）
-- 和 Workflow、状态机的关系：[名创优品 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [百度后端一面（海外 AI 产品）](https://www.nowcoder.com/feed/main/detail/e85010df058348e7bf91fcc2172e0cd8)（08-30） · [阿里优酷二面](https://www.nowcoder.com/feed/main/detail/13bdf306b95f4cc9b6fafeec2e74ad70)（09-09） · [度小满 AI 全栈二面（09-22）](https://www.nowcoder.com/discuss/931952631340077056)（09-22） · [经纬恒润 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)（10-03） · [字节业务中台 AI 全栈日常](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12） · [字节全栈二面（10-17）](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
-- Plan 模式怎么设计：[淘天日常 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/5dca9d9dd8284cc4aada23b9f0c20f15)（08-18） · [欢乐互娱前端实习一面](https://www.nowcoder.com/feed/main/detail/359a1961cc6c4510864a727cb0754825)（08-24） · [小鹏 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28） · [字节二面（Trae）](https://www.nowcoder.com/discuss/924821959647440896)（09-03） · [字节秋招二面（09-04）](https://www.nowcoder.com/feed/main/detail/11b0ef73177f4e84ae2a9f0db7d5ca9a)（09-04） · [华顺信安 Golang 实习](https://www.nowcoder.com/discuss/940603493713207296)（10-16） · [腾讯 WXG 实习一面](https://www.nowcoder.com/feed/main/detail/c2914a90116a4d6692851fecb3c09c40)（10-16）
-- 计划错了怎么办：[小红书 Agentic 端侧实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14） · [美团后端开发一面（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [百度后端开发一面（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [字节业务中台 AI 全栈日常](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12） · [华顺信安 Golang 实习](https://www.nowcoder.com/discuss/940603493713207296)（10-16）
-- Planner、Executor、Critic：[B 站 AI 应用 Agent 一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2)（08-18） · [阿里 Token Foundry 二面](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)（09-08） · [美团 AI 后端一二面（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [字节内部跨转抖音开放平台一面](https://www.nowcoder.com/feed/main/detail/f73acafa8a1d4123a3ec0324a446691f)（10-11）
-- 正文引了但没计数：[小红书 Agent 开发二面](https://www.nowcoder.com/feed/main/detail/9f7361c709f4413396988b4f334a0d6f)（08-25） · [影石移动端一面](https://www.nowcoder.com/discuss/934609223642542080)（09-30）
+- 开头的例子：[字节二轮（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [快手二轮 AI 应用（9.15）](https://www.nowcoder.com/feed/main/detail/5356d768dc7a4c62a989ee425bef7b12)（09-24） · [美团后端开发一轮（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24）
+- ReAct 是什么、一轮怎么走、怎么实现：[虾皮 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/79fe3fc8f8cb4c4d9beca478f4279e3a)（08-24） · [小鹏 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28） · [百度年度 Agent 一二三轮](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9)（08-28） · [OPPO IT 开发一轮](https://www.nowcoder.com/discuss/923561467092160512)（08-30） · [百度后端一轮（海外 AI 产品）](https://www.nowcoder.com/feed/main/detail/e85010df058348e7bf91fcc2172e0cd8)（08-30） · [淘天一轮（09-07）](https://www.nowcoder.com/discuss/926606679108521984)（09-07） · [快手电商后端实战一轮](https://www.nowcoder.com/feed/main/detail/78fc3b815b4a4b3bb27d642fb53da16b)（09-10） · [百度搜索后端二轮](https://www.nowcoder.com/feed/main/detail/827bbf23fcac4e8c9efc5dabc129cb68)（09-11） · [百度大模型算法一二轮（09-21）](https://www.nowcoder.com/feed/main/detail/15b32d64325d4c968096eba29076d75d)（09-21） · [字节剪映前端一轮](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22） · [淘天 Agent 算法一轮](https://www.nowcoder.com/discuss/931957859154132992)（09-22） · [百度后端开发一轮（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [小红书 Product Engineer 一轮](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24） · [合肥某头部企业实战](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808)（09-30） · [B 站 Java 开发一轮](https://www.nowcoder.com/discuss/938405156461215744)（10-10） · [无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)（10-10） · [字节二轮（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [小厂一轮（10-13）](https://www.nowcoder.com/discuss/939580601693229056)（10-13）
+- 还有哪些范式：[快手大模型应用实战一轮](https://www.nowcoder.com/feed/main/detail/756a5f6d2c914bf0a9edca5787bf6266)（08-19） · [复盘帖-8](https://www.nowcoder.com/feed/main/detail/36065a6f101b4e4bb4d0b9a095579303)（08-20） · [快手效果营销日常二轮](https://www.nowcoder.com/discuss/921722245028794368)（08-25） · [快手 AI 全栈二轮](https://www.nowcoder.com/discuss/926528416512315392)（09-07） · [小红书 Agentic 端侧实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14） · [字节数据中台 Agent 全栈](https://www.nowcoder.com/feed/main/detail/fe77496948f74b4091ab4bb6e8156c8b)（09-21） · [字节中国交易与广告日常](https://www.nowcoder.com/feed/main/detail/45e715fbedcb4c1c93a968647823214c)（09-22） · [美团后端开发一轮（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [阿里千问 Agent 开发二轮](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c)（10-04） · [南方基金 AI 应用技术评测](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441)（10-12） · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [字节 Agent 研发一轮（10-14）](https://www.nowcoder.com/feed/main/detail/0b91e9f5fbba4af4865c6fadc9a790e8)（10-14） · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17） · [小厂 Agent 开发一轮（10-18）](https://www.nowcoder.com/feed/main/detail/51a65e9e02e949dbb52e90b5691a20f4)（10-18）
+- 区别、怎么选：[快手效果营销日常二轮](https://www.nowcoder.com/discuss/921722245028794368)（08-25） · [美团 Agent 开发日常一轮](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25） · [名创优品 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [北京小厂日常项目（9.1）](https://www.nowcoder.com/feed/main/detail/acd9a6c18142403b89398366cd4bbadd)（09-01） · [百度后端开发一轮（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [快手二轮 AI 应用（9.15）](https://www.nowcoder.com/feed/main/detail/5356d768dc7a4c62a989ee425bef7b12)（09-24） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [字节业务中台 AI 全栈日常](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12） · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [得物 Java 开发二轮](https://www.nowcoder.com/discuss/940731081119092736)（10-16） · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
+- ReAct 的缺点：[名创优品 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [百度后端一轮（海外 AI 产品）](https://www.nowcoder.com/feed/main/detail/e85010df058348e7bf91fcc2172e0cd8)（08-30） · [阿里边缘 BU 一轮](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03） · [美团后端开发一轮（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [百度后端开发一轮（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [南方基金 AI 应用技术评测](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441)（10-12） · [字节二轮（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12）
+- 长任务：计划放哪、怎么不跑偏：[腾讯 WXG 微信读书一轮](https://www.nowcoder.com/feed/main/detail/3ffc762437274543b6a8f5e2ea6fb535)（08-24） · [快手效果营销日常二轮](https://www.nowcoder.com/discuss/921722245028794368)（08-25） · [百度后端 Go/Agent 一轮](https://www.nowcoder.com/discuss/922907945363349504)（08-28） · [虾皮一轮（27 届年度）](https://www.nowcoder.com/feed/main/detail/e133c2610bde4adc812bba66c62e1641)（08-31） · [阿里国际 Agent 开发三轮](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd)（08-31） · [新旦智能 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/299d356b23044bf39fb29e7f8569761d)（09-14） · [蚂蚁一轮（9.15）](https://www.nowcoder.com/feed/main/detail/754ac010a05e4090a05d7ba4d06c757f)（09-15） · [百度 Agent 后端三轮](https://www.nowcoder.com/discuss/931476137576845312)（09-21） · [蚂蚁二轮（9.21）](https://www.nowcoder.com/feed/main/detail/52b419448b854e24bbdf41ca9e6ffe06)（09-21）
+- 和 Workflow、状态机的关系：[名创优品 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [百度后端一轮（海外 AI 产品）](https://www.nowcoder.com/feed/main/detail/e85010df058348e7bf91fcc2172e0cd8)（08-30） · [阿里优酷二轮](https://www.nowcoder.com/feed/main/detail/13bdf306b95f4cc9b6fafeec2e74ad70)（09-09） · [度小满 AI 全栈二轮（09-22）](https://www.nowcoder.com/discuss/931952631340077056)（09-22） · [经纬恒润 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)（10-03） · [字节业务中台 AI 全栈日常](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12） · [字节全栈二轮（10-17）](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
+- Plan 模式怎么设计：[淘天日常 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/5dca9d9dd8284cc4aada23b9f0c20f15)（08-18） · [欢乐互娱前端实战一轮](https://www.nowcoder.com/feed/main/detail/359a1961cc6c4510864a727cb0754825)（08-24） · [小鹏 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28） · [字节二轮（Trae）](https://www.nowcoder.com/discuss/924821959647440896)（09-03） · [字节年度二轮（09-04）](https://www.nowcoder.com/feed/main/detail/11b0ef73177f4e84ae2a9f0db7d5ca9a)（09-04） · [华顺信安 Golang 实战](https://www.nowcoder.com/discuss/940603493713207296)（10-16） · [腾讯 WXG 实战一轮](https://www.nowcoder.com/feed/main/detail/c2914a90116a4d6692851fecb3c09c40)（10-16）
+- 计划错了怎么办：[小红书 Agentic 端侧实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14） · [美团后端开发一轮（09-22）](https://www.nowcoder.com/discuss/932016310274228224)（09-22） · [百度后端开发一轮（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [字节业务中台 AI 全栈日常](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12） · [华顺信安 Golang 实战](https://www.nowcoder.com/discuss/940603493713207296)（10-16）
+- Planner、Executor、Critic：[B 站 AI 应用 Agent 一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2)（08-18） · [阿里 Token Foundry 二轮](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)（09-08） · [美团 AI 后端一二轮（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [字节内部跨转抖音开放平台一轮](https://www.nowcoder.com/feed/main/detail/f73acafa8a1d4123a3ec0324a446691f)（10-11）
+- 正文引了但没计数：[小红书 Agent 开发二轮](https://www.nowcoder.com/feed/main/detail/9f7361c709f4413396988b4f334a0d6f)（08-25） · [影石移动端一轮](https://www.nowcoder.com/discuss/934609223642542080)（09-30）
 - 外部资料：论文 [ReAct](https://arxiv.org/abs/2210.03629)（2022）、[Chain-of-Thought](https://arxiv.org/abs/2201.11903)（2022）、[Plan-and-Solve](https://arxiv.org/abs/2305.04091)（2023）、[Tree of Thoughts](https://arxiv.org/abs/2305.10601)（2023）、[ReWOO](https://arxiv.org/abs/2305.18323)（2023）、[Reflexion](https://arxiv.org/abs/2303.11366)（2023）、[LLMCompiler](https://arxiv.org/abs/2312.04511)（2023）、[ADaPT](https://arxiv.org/abs/2311.05772)（2023）、[TravelPlanner](https://arxiv.org/abs/2402.01622)（2024）、[LLM-Modulo](https://arxiv.org/abs/2402.01817)（2024）、[Pre-Act](https://arxiv.org/abs/2505.09970)（2025）、[CaMeL](https://arxiv.org/abs/2503.18813)（2025）、[Design Patterns for Securing LLM Agents](https://arxiv.org/abs/2506.08837)（2025）· LangChain [Plan-and-Execute Agents](https://blog.langchain.com/plan-and-execute-agents/)（2023-05-10）、[Plan-and-Execute Agents（LangGraph）](https://blog.langchain.com/planning-agents/)（2024-02-13）、[Deep Agents](https://blog.langchain.com/deep-agents/)（2025-07-30）、[Deep Agents 文档](https://docs.langchain.com/oss/python/deepagents/overview)（11-06 读取）· Anthropic [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)（2024-12-19）、[The "think" tool](https://www.anthropic.com/engineering/claude-think-tool)（2025-03-20）、[How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)（2025-06-13）、[Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)（2025-11-26）、[Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)（2026-03-24）· Thariq Shihipar [Seeing like an agent](https://claude.com/blog/seeing-like-an-agent)（2026-04-10）、[Prompt caching is everything](https://claude.com/blog/lessons-from-building-claude-code-prompt-caching-is-everything)（2026-04-30）、[A Field Guide to Fable](https://x.com/trq212/status/2073100352921215386)（2026-07-04）、[The new rules of context engineering for Claude 5 models](https://x.com/trq212/status/2080710971228918066)（2026-07-25）· Claude Code 文档 [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)、[Best practices](https://code.claude.com/docs/en/best-practices)、[Permission modes](https://code.claude.com/docs/en/permission-modes)、[Model configuration](https://code.claude.com/docs/en/model-config)、[Tools reference](https://code.claude.com/docs/en/tools-reference)、[Track todos](https://code.claude.com/docs/en/agent-sdk/todo-tracking)、[Keep Claude working toward a goal](https://code.claude.com/docs/en/goal)（11-06 读取）· Claude [Prompting Claude Fable 5.1](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-1)· OpenAI Codex [Slash commands](https://developers.openai.com/codex/cli/slash-commands)、[Follow a goal](https://developers.openai.com/codex/use-cases/follow-goals)（11-06 读取）· Yichao Ji [Context Engineering for AI Agents: Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus)（2025-07-18）· Cursor [Introducing Plan Mode](https://cursor.com/blog/plan-mode)（2025-10-07）· Andrew Ng [Agentic Design Patterns Part 1](https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/)（2024-03-20）· 代码 Hermes Agent [tools/todo_tool.py](https://github.com/NousResearch/hermes-agent/blob/main/tools/todo_tool.py)、OpenManus [app/agent/react.py](https://github.com/FoundationAgents/OpenManus/blob/main/app/agent/react.py)、[app/flow/planning.py](https://github.com/FoundationAgents/OpenManus/blob/main/app/flow/planning.py)（11-06 读取）
 - 我自己的文章：[Grok Build：马斯克给 P+ 用户的一份厚礼](https://x.com/cxjwin/article/2061768817689456762)（06-02）· [Claude Code + GPT-5.6 Sol + Grok-4.5 = 多快好省](https://x.com/cxjwin/article/2076518426458333316)（07-13）· [Fable 实战指南：找出你的未知（译）](https://x.com/cxjwin/article/2076853854541640128)（07-14）· [炸裂，Anthropic 给 Opus 5 删掉了 80% 的系统提示词](https://x.com/cxjwin/article/2080750936138625040)（07-25）· [云端大模型 API 速度大起底](https://x.com/cxjwin/article/2094072799195484307)（08-30）· [AI 又升级了，我攒的提示词该大扫除了](https://x.com/cxjwin/article/2096429153461637160)（09-06）

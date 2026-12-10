@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 27. Function Calling 的原理：模型怎么决定调哪个工具"
+title: "Agent 专题 27. Function Calling 的原理：模型怎么决定调哪个工具"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2122686056957129140"
 published: 2026-11-17
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 27. Function Calling 的原理：模型怎么决定调哪个工具
+# Agent 专题 27. Function Calling 的原理：模型怎么决定调哪个工具
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月17日 21:39  
@@ -16,19 +16,19 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 27. Function Calling 的原理：模型怎么决定调哪个工具](https://pbs.twimg.com/media/HXVFhNKaEAEW7ps.jpg)
+![Agent 专题 27. Function Calling 的原理：模型怎么决定调哪个工具](https://pbs.twimg.com/media/HXVFhNKaEAEW7ps.jpg)
 
-字节剪映一场 AI 应用开发一面让候选人选一个自己实现的工具，讲清完整调用链路：模型怎么知道这个工具接收哪些参数？模型返回调用请求之后，程序怎么处理？执行结果又怎么返回给模型？小鹏汽车一场端侧 Agent 一面问，模型怎么知道该调用 A 工具还是 B 工具？同一个问题多跑几次，工具调用的先后顺序会不会不一样？
+字节剪映一场 AI 应用开发一轮让开发者选一个自己实现的工具，讲清完整调用链路：模型怎么知道这个工具接收哪些参数？模型返回调用请求之后，程序怎么处理？执行结果又怎么返回给模型？小鹏汽车一场端侧 Agent 一轮问，模型怎么知道该调用 A 工具还是 B 工具？同一个问题多跑几次，工具调用的先后顺序会不会不一样？
 
 设想一个订单助手，接了两个工具：search_orders 按商品关键词和下单时间找订单，get_logistics 按订单号查物流。用户问「我上周买的耳机到哪了」。模型读完这句话，回了一段固定格式的内容：调 search_orders，关键词填「耳机」，时间填上周。它自己什么都没查。去查订单的是你的程序，把结果送回给模型的也是你的程序。
 
-这是 Agent 高频面试题单第 27 题。原题单记了 14 位作者、14 场面试。这次重读了库里留有链接、还能看到正文的 515 篇面经，其中 24 位作者在 26 场面试里遇到了这道题。下表按作者数排序，一场面试可以问到几个方向。
+这是 Agent 核心技术专题第 27 题。原专题目录记了 14 位作者、14 场交流。这次重读了库里留有链接、还能看到正文的 515 篇复盘帖，其中 24 位作者在 26 场交流里遇到了这道题。下表按作者数排序，一场交流可以问到几个方向。
 
 ![](https://pbs.twimg.com/media/HXVFj3UbAAASm4t.jpg)
 
 ## 一、「耳机到哪了」这句话，前后发了几次请求
 
-阿里千问一场 Agent 开发二面要候选人简述 Function Calling 工具调用的完整运行原理。B 站一场 AI 应用 Agent 开发一面在一问里问了三层：执行流程是什么，模型怎么判断需要调用工具，对应的参数又是怎么生成的。
+阿里千问一场 Agent 开发二轮要开发者简述 Function Calling 工具调用的完整运行原理。B 站一场 AI 应用 Agent 开发一轮在一问里问了三层：执行流程是什么，模型怎么判断需要调用工具，对应的参数又是怎么生成的。
 
 Function Calling、Tool Calling、Tool Use 指的是同一件事。OpenAI 的指南开头写着 function calling 也叫 tool calling，Claude 的文档叫 tool use。下面用 Claude 的 Messages API 把订单助手走一遍，只留和工具有关的字段。
 
@@ -46,7 +46,7 @@ Function Calling、Tool Calling、Tool Use 指的是同一件事。OpenAI 的指
 
 ## 二、工具定义去了哪里
 
-字节剪映那场的第一小问是，模型怎么知道工具接收哪些参数。启云方一场 AI Agent 一面问，工具调用要不要提前注册，要定义哪些信息。
+字节剪映那场的第一小问是，模型怎么知道工具接收哪些参数。启云方一场 AI Agent 一轮问，工具调用要不要提前注册，要定义哪些信息。
 
 要提前给，每个工具三样东西：名字、一段给模型看的描述、一份用 JSON Schema 写的参数说明，里面写明每个参数叫什么、什么类型、哪些必填、有哪些可选值。模型看不到 search_orders 的代码。Claude 文档的说法是，模型收到的只有你提供的 schema 和你返回的结果。
 
@@ -60,7 +60,7 @@ MCP 接进来的工具走的是同一条路。第 18 题讲过，Host 把 tools/
 
 ## 三、模型凭什么先调找订单的那个
 
-小鹏那场问的是，模型怎么知道该调 A 工具还是 B 工具。蚂蚁一场 AI-Agent 开发一面、快手一场电商后端实习一面、字节抖音电商一场客户端一面，也都问到模型怎么确定调哪个工具。启云方那场给了三个选项：靠关键词，靠触发条件，还是靠意图识别？
+小鹏那场问的是，模型怎么知道该调 A 工具还是 B 工具。蚂蚁一场 AI-Agent 开发一轮、快手一场电商后端实战一轮、字节抖音电商一场客户端一轮，也都问到模型怎么确定调哪个工具。启云方那场给了三个选项：靠关键词，靠触发条件，还是靠意图识别？
 
 三样都不是单独的一步。工具定义和用户的话在同一份输入里，模型接着这份输入往下生成，出来的可以是一段回答，也可以是一个工具调用。调不调、调哪个、参数填什么，和写一句回答是同一个生成过程。两家的文档讲到这一步，都只说由模型判断，没有提到关键词表或者另一个意图分类器。在模型前面自己加一层路由、先筛掉一部分工具是可以的，那是程序的设计，第 17 题和第 24 题讲。
 
@@ -78,7 +78,7 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 第一节那份回复可以直接回答。调用信息在 content 数组里，是一个 type 为 tool_use 的块，固定三个字段：id 用来和后面的结果配对，name 是工具名，input 是一个 JSON 对象。文字在另一个 type 为 text 的块里。两个块并排放在同一条回复里，也可以只出现其中一个。Claude 文档提醒，这段文字的措辞不固定，程序不要依赖它的格式。要不要执行工具，看 stop_reason 和 tool_use 块。
 
-斑头雁一场 Agent 实习一面问，模型输出什么内容，让本地的 Agent 去执行工具？模型只会一个 token 一个 token 地往外写，写出来的是文本。字段是推理服务从这段文本里解析出来的。开源模型上能直接看到这一层。Hugging Face 文档的例子里，工具列表传给对话模板（chat template，把消息列表拼成模型实际读到的文本的那套规则），模板把工具定义写进提示词。例子用的 Hermes-2-Pro-Llama-3-8B 要调工具时，生成的原始文本是：
+斑头雁一场 Agent 实战一轮问，模型输出什么内容，让本地的 Agent 去执行工具？模型只会一个 token 一个 token 地往外写，写出来的是文本。字段是推理服务从这段文本里解析出来的。开源模型上能直接看到这一层。Hugging Face 文档的例子里，工具列表传给对话模板（chat template，把消息列表拼成模型实际读到的文本的那套规则），模板把工具定义写进提示词。例子用的 Hermes-2-Pro-Llama-3-8B 要调工具时，生成的原始文本是：
 
 ![](https://pbs.twimg.com/media/HXVFuAgaUAA3X25.jpg)
 
@@ -86,15 +86,15 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 托管的 API 把这一层包起来了。Claude 文档贴出的那段系统提示词模板里，有一句写给模型的话，意思是输出不要求是合法的 XML，会用正则表达式解析。启云方那场问过，模型是不是先返回一段普通文本、再用正则解析出工具调用（第 7 题引过）。按这份模板，解析这一步是有的，只是在服务端，你拿到手的已经是字段。
 
-百度一场后端开发一面问，JSON Schema 起什么作用。有三个用处。给模型看：它是输入的一部分，告诉模型有哪些参数、怎么填。给推理服务用：工具定义上加 strict: true，推理时按 schema 约束采样，input 一定符合 schema，工具名也一定在清单里，OpenAI 有同名的开关。给你的程序用：执行前拿它校验收到的参数。不开严格模式，符合 schema 只是尽力而为，Claude 文档举的例子是该给整数 2 的地方给了字符串 "2"，或者漏掉必填字段。严格模式保证的是形状：order_id 一定是字符串，这个订单号是不是真的存在，它不管。约束解码的细节在第 22 题。
+百度一场后端开发一轮问，JSON Schema 起什么作用。有三个用处。给模型看：它是输入的一部分，告诉模型有哪些参数、怎么填。给推理服务用：工具定义上加 strict: true，推理时按 schema 约束采样，input 一定符合 schema，工具名也一定在清单里，OpenAI 有同名的开关。给你的程序用：执行前拿它校验收到的参数。不开严格模式，符合 schema 只是尽力而为，Claude 文档举的例子是该给整数 2 的地方给了字符串 "2"，或者漏掉必填字段。严格模式保证的是形状：order_id 一定是字符串，这个订单号是不是真的存在，它不管。约束解码的细节在第 22 题。
 
-参数的值从哪来？B 站那场 AI 应用 Agent 开发一面问到了这一层。keyword 取自用户说的「耳机」。「上周」要换算成日期，靠的是系统提示词里那句今天是 11 月 10 日。第二次调用的 order_id 是从上一条工具结果里抄的。上下文里没有的值，模型只能猜。是谁在查不用模型填，两个工具都没有「用户 ID」这个参数，程序从登录态里取。
+参数的值从哪来？B 站那场 AI 应用 Agent 开发一轮问到了这一层。keyword 取自用户说的「耳机」。「上周」要换算成日期，靠的是系统提示词里那句今天是 11 月 10 日。第二次调用的 order_id 是从上一条工具结果里抄的。上下文里没有的值，模型只能猜。是谁在查不用模型填，两个工具都没有「用户 ID」这个参数，程序从登录态里取。
 
 没有原生 Function Calling 的模型也能调工具，要自己补上这一层：工具说明写进提示词，约定一种输出格式，自己解析。Qwen 的文档写着，Function Calling 本质上是靠提示词工程实现的，即使提示词和模板都对，也不保证模型每次都按约定输出，生产代码要备好补救。
 
 ## 五、谁来执行，结果怎么回给模型
 
-恒生电子一场 AI 应用开发岗的 AI 面试里有一问：模型本身无法执行函数，那它在整个机制里起什么作用？千问一场 AI 研发一面问，模型生成工具调用的 JSON 之后，代码层做什么？
+恒生电子一场 AI 应用开发岗的 AI 交流里有一问：模型本身无法执行函数，那它在整个机制里起什么作用？千问一场 AI 研发一轮问，模型生成工具调用的 JSON 之后，代码层做什么？
 
 模型做的是判断：要不要调，调哪个，参数填什么。结果回来以后，再决定接着调还是写回答。Claude 文档的说法是，模型自己从不运行任何东西，它发出一个结构化的请求，由你的代码去执行。程序拿到回复以后做四件事。
 
@@ -105,7 +105,7 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 工具结果必须紧跟在对应的调用后面，中间不能插别的消息。有调用没结果，请求会报错。
 
-虾皮一场 Agent 开发一面问，工具返回结果时消息结构怎么设计，为什么要单独设计 Tool Message？一个原因是配对。模型一次可能发出几个调用，结果靠 ID 才对得上。Claude 把结果放进 user 消息里的 tool_result 块，按 tool_use_id 对。OpenAI 兼容的对话接口用一条 role 为 tool 的消息，按 tool_call_id 对。另一个原因是标明来路：这是工具返回的数据，不是用户说的话。Claude 文档建议，网页、邮件、第三方接口这类不受你控制的内容留在 tool_result 块里，别放进系统提示词或普通的用户文本，因为里面可能藏着想指挥模型的指令。怎么防注入是第 20 题的内容。
+虾皮一场 Agent 开发一轮问，工具返回结果时消息结构怎么设计，为什么要单独设计 Tool Message？一个原因是配对。模型一次可能发出几个调用，结果靠 ID 才对得上。Claude 把结果放进 user 消息里的 tool_result 块，按 tool_use_id 对。OpenAI 兼容的对话接口用一条 role 为 tool 的消息，按 tool_call_id 对。另一个原因是标明来路：这是工具返回的数据，不是用户说的话。Claude 文档建议，网页、邮件、第三方接口这类不受你控制的内容留在 tool_result 块里，别放进系统提示词或普通的用户文本，因为里面可能藏着想指挥模型的指令。怎么防注入是第 20 题的内容。
 
 结果里写什么由你的程序决定，模型只看得到你返回的内容。字节剪映那场接着拿读文件工具追问：文件有 1 万行，工具每次最多读 2500 行，返回的具体结果是什么？模型怎么知道还没读完？换到订单助手上是同一个问题。上周买了两副耳机，search_orders 就把两笔都返回，模型才有依据去问用户指的是哪一副。命中 37 笔、只返回了前 10 笔，就在结果里写明总数和怎么取下一页。
 
@@ -115,7 +115,7 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 ## 六、一次调几个，顺序谁定
 
-拼多多一场 Agent 一面问，模型调用工具是一次一个，还是能调多个？多个的话是并行还是串行？
+拼多多一场 Agent 一轮问，模型调用工具是一次一个，还是能调多个？多个的话是并行还是串行？
 
 能调多个。Claude 文档写的是，默认情况下模型可以在一次回复里调用多个工具。OpenAI 的指南说回复里可能有零个、一个或多个调用，处理逻辑最好按有多个来写。用户要是问「耳机和键盘都到哪了」，模型可以在一条回复里放两个 search_orders 的调用块。
 
@@ -127,13 +127,13 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 恒生电子那场还问，用户的需求要连续调几个不同的工具时，模型在多轮调用里做什么。每一轮它都读一遍完整的历史，包括前面每个工具的结果，再给出下一个调用或者回答。循环由程序来跑：stop_reason 是 tool_use 就继续，不是就停。停不下来怎么办是第 28 题的内容。
 
-程序还有几个开关能管住模型的选择。面经里没有人问到这几项，下面按两家的文档列出来。
+程序还有几个开关能管住模型的选择。复盘帖里没有人问到这几项，下面按两家的文档列出来。
 
 ![](https://pbs.twimg.com/media/HXVFxzXbkAEy8WD.jpg)
 
 用强制调用之前，先知道两件事。取 any 或 tool 时，Claude 的 API 会替模型预先写好回复的开头来逼出工具调用，tool_use 前面不会再有一句解释。另外不是每款模型都支持：文档列了 Opus 5.5、Sonnet 5.5 等几款较新的模型，这两个取值会返回 400 错误，建议改用 auto 加严格模式，或者用结构化输出。
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 **两分钟主线**
 
@@ -146,7 +146,7 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 **准备自己的项目**
 
-挑一个你自己写的工具，留下同一次调用的四样东西：工具定义、模型返回的调用、程序返回的工具结果、模型最后的回答。面试时照着讲，哪一段是模型生成的，哪一段是代码做的。再准备一次模型选错工具或者填错参数的经过：当时描述是怎么写的，改了哪一句，改完怎么验证的。有一场阿里云一面现场出了两道 AI Coding 题，其中一道是写一段 tool use 的代码，可以提前手写一遍最小的调用循环。
+挑一个你自己写的工具，留下同一次调用的四样东西：工具定义、模型返回的调用、程序返回的工具结果、模型最后的回答。交流时照着讲，哪一段是模型生成的，哪一段是代码做的。再准备一次模型选错工具或者填错参数的经过：当时描述是怎么写的，改了哪一句，改完怎么验证的。有一场阿里云一轮现场出了两道 AI Coding 题，其中一道是写一段 tool use 的代码，可以提前手写一遍最小的调用循环。
 
 **容易答错的地方**
 
@@ -161,13 +161,13 @@ Claude 文档对默认行为的描述是：请求对得上某个工具描述的�
 
 ## 出处
 
-面经按发帖人记述转述。原题单和本次复核的样本范围、收录条件有差别。
+复盘帖按发帖人记述转述。原专题目录和本次复核的样本范围、收录条件有差别。
 
-- 原理和完整流程：[B 站 AI 应用 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [快手大模型应用 Java 实习一面](https://www.nowcoder.com/feed/main/detail/756a5f6d2c914bf0a9edca5787bf6266) · [面经-8](https://www.nowcoder.com/feed/main/detail/36065a6f101b4e4bb4d0b9a095579303) · [B 站测开一面](https://www.nowcoder.com/feed/main/detail/44d088a151964a17bf46d7b776313253) · [百度广告投放大模型研发二面](https://www.nowcoder.com/discuss/920349833402011648) · [小厂全栈面经（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7) · [蚂蚁 AI-Agent 开发一面](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [启云方 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [字节 Agent 开发一面](https://www.nowcoder.com/discuss/929406267141914624) · [字节抖音电商客户端一面](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9) · [斑头雁 Agent 实习一面](https://www.nowcoder.com/discuss/930139676764102656) · [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [阿里千问二面（9.22）](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623) · [百度后端开发一面](https://www.nowcoder.com/discuss/932313667943616512) · [字节剪映 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d) · [恒生电子 AI 应用开发岗 AI 面试](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c) · [宏图智能一面](https://www.nowcoder.com/discuss/934206754898866176) · [阿里千问 Agent 开发二面](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c) · [字节抖音开放平台一面（内部跨转）](https://www.nowcoder.com/feed/main/detail/f73acafa8a1d4123a3ec0324a446691f) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 谁来执行、结果怎么回给模型：[虾皮 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/79fe3fc8f8cb4c4d9beca478f4279e3a) · [启云方 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [字节抖音电商客户端一面](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9) · [斑头雁 Agent 实习一面](https://www.nowcoder.com/discuss/930139676764102656) · [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [阿里千问二面（9.22）](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623) · [字节剪映 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d) · [恒生电子 AI 应用开发岗 AI 面试](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c) · [老虎国际后端实习一二面](https://www.nowcoder.com/discuss/933053709867577344)。
-- 模型怎么决定调不调、调哪个：[B 站 AI 应用 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [百度广告投放大模型研发二面](https://www.nowcoder.com/discuss/920349833402011648) · [蚂蚁 AI-Agent 开发一面](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [启云方 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [快手电商后端实习一面](https://www.nowcoder.com/feed/main/detail/78fc3b815b4a4b3bb27d642fb53da16b) · [小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [字节抖音电商客户端一面](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9)。
-- 模型输出的是什么、参数怎么来：[B 站 AI 应用 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [启云方 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [韶音 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c) · [斑头雁 Agent 实习一面](https://www.nowcoder.com/discuss/930139676764102656) · [百度后端开发一面](https://www.nowcoder.com/discuss/932313667943616512) · [字节剪映 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d)。
-- 一次调几个、顺序谁定：[小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [拼多多 Agent 一面](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba) · [恒生电子 AI 应用开发岗 AI 面试](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)。
+- 原理和完整流程：[B 站 AI 应用 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [快手大模型应用 Java 实战一轮](https://www.nowcoder.com/feed/main/detail/756a5f6d2c914bf0a9edca5787bf6266) · [复盘帖-8](https://www.nowcoder.com/feed/main/detail/36065a6f101b4e4bb4d0b9a095579303) · [B 站测开一轮](https://www.nowcoder.com/feed/main/detail/44d088a151964a17bf46d7b776313253) · [百度广告投放大模型研发二轮](https://www.nowcoder.com/discuss/920349833402011648) · [小厂全栈复盘帖（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7) · [蚂蚁 AI-Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [启云方 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [字节 Agent 开发一轮](https://www.nowcoder.com/discuss/929406267141914624) · [字节抖音电商客户端一轮](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9) · [斑头雁 Agent 实战一轮](https://www.nowcoder.com/discuss/930139676764102656) · [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [阿里千问二轮（9.22）](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623) · [百度后端开发一轮](https://www.nowcoder.com/discuss/932313667943616512) · [字节剪映 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d) · [恒生电子 AI 应用开发岗 AI 交流](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c) · [宏图智能一轮](https://www.nowcoder.com/discuss/934206754898866176) · [阿里千问 Agent 开发二轮](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c) · [字节抖音开放平台一轮（内部跨转）](https://www.nowcoder.com/feed/main/detail/f73acafa8a1d4123a3ec0324a446691f) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 谁来执行、结果怎么回给模型：[虾皮 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/79fe3fc8f8cb4c4d9beca478f4279e3a) · [启云方 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [字节抖音电商客户端一轮](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9) · [斑头雁 Agent 实战一轮](https://www.nowcoder.com/discuss/930139676764102656) · [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [阿里千问二轮（9.22）](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623) · [字节剪映 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d) · [恒生电子 AI 应用开发岗 AI 交流](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c) · [老虎国际后端实战一二轮](https://www.nowcoder.com/discuss/933053709867577344)。
+- 模型怎么决定调不调、调哪个：[B 站 AI 应用 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [百度广告投放大模型研发二轮](https://www.nowcoder.com/discuss/920349833402011648) · [蚂蚁 AI-Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [启云方 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [快手电商后端实战一轮](https://www.nowcoder.com/feed/main/detail/78fc3b815b4a4b3bb27d642fb53da16b) · [小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [字节抖音电商客户端一轮](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9)。
+- 模型输出的是什么、参数怎么来：[B 站 AI 应用 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [启云方 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/fea2d18bd59a421da7d16fe16223d38c) · [韶音 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c) · [斑头雁 Agent 实战一轮](https://www.nowcoder.com/discuss/930139676764102656) · [百度后端开发一轮](https://www.nowcoder.com/discuss/932313667943616512) · [字节剪映 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d)。
+- 一次调几个、顺序谁定：[小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [拼多多 Agent 一轮](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba) · [恒生电子 AI 应用开发岗 AI 交流](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)。
 
 外部资料按用途分组，文档页面是 2026-11-11 读到的版本。
 

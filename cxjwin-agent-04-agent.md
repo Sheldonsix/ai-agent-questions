@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 04. Agent 效果怎么评测：评测集怎么建、指标怎么定、怎么证明变好了"
+title: "Agent 专题 04. Agent 效果怎么评测：评测集怎么建、指标怎么定、怎么证明变好了"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2114176760539697490"
 published: 2026-10-25
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 04. Agent 效果怎么评测：评测集怎么建、指标怎么定、怎么证明变好了
+# Agent 专题 04. Agent 效果怎么评测：评测集怎么建、指标怎么定、怎么证明变好了
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年10月25日 10:06  
@@ -16,21 +16,21 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 04. Agent 效果怎么评测：评测集怎么建、指标怎么定、怎么证明变好了](https://pbs.twimg.com/media/HXlYl_1bEAA7OfU.jpg)
+![Agent 专题 04. Agent 效果怎么评测：评测集怎么建、指标怎么定、怎么证明变好了](https://pbs.twimg.com/media/HXlYl_1bEAA7OfU.jpg)
 
-有位候选人面某大厂的测试开发岗，项目里写着：评测集 36 道题、6 种题型，Recall@5 到了 100%，Prompt 从 v1 改到 v2，正确率从 52.78% 升到 100%。几轮面试下来，面试官把这几个数挨个拆开问：Recall@5 到了 100%，还有哪些问题它发现不了？36 道题的分布合不合理，会不会把这套题调过拟合了？从 52.78% 到 100%，怎么排除随机性的干扰？最后还有一道场景题：一个 Text-to-SQL Agent，离线评测集全部通过，线上却偶尔生成错误的 SQL，根因在哪，评测体系该怎么改？
+有位开发者面某大厂的测试开发岗，项目里写着：评测集 36 道题、6 种题型，Recall@5 到了 100%，Prompt 从 v1 改到 v2，正确率从 52.78% 升到 100%。几轮交流下来，评审人把这几个数挨个拆开问：Recall@5 到了 100%，还有哪些问题它发现不了？36 道题的分布合不合理，会不会把这套题调过拟合了？从 52.78% 到 100%，怎么排除随机性的干扰？最后还有一道场景题：一个 Text-to-SQL Agent，离线评测集全部通过，线上却偶尔生成错误的 SQL，根因在哪，评测体系该怎么改？
 
-这道题考的不是背了多少指标，而是你报出来的数字经不经得起追问：题从哪来，谁判的，跑了几遍，和谁比，到了线上还成不成立。很多面试官问的时候也不提「评测」两个字，问的是「怎么证明提升是你的改动带来的」「简历上的提升是和什么基线比的」「同事反馈准确率怎么样」。
+这道题考的不是背了多少指标，而是你报出来的数字经不经得起追问：题从哪来，谁判的，跑了几遍，和谁比，到了线上还成不成立。很多评审人问的时候也不提「评测」两个字，问的是「怎么证明提升是你的改动带来的」「项目文档上的提升是和什么基线比的」「同事反馈准确率怎么样」。
 
 这些问题我自己也碰到过。七月我写过一篇《AI 时代，你为什么要有自己的测试集？》，给自己的 iOS 开发和技术写作搭了一套私有测试集，复盘的五个教训里有一条就是「出题人自己会踩被测模型的坑」。九月复查一次 Skill 的对照评测，又发现评测报告自己判错了一项：汇总报告说，不带 Skill 的输出把「同比增长超过 400%」改成了「四倍」，判为事实错误；打开原始输出，写的是「同比涨了四倍多」，数值并没有错，单项评分里也写明了等价，汇总报告却还留着旧判罚。那一轮，每种配置还只跑了一次。
 
-这是 Agent 高频面试题单第 4 题的详解。题单里这题是 49 位作者、64 场面试，大多在一面。这个数是按「评测」「测试集」这类关键词数的，可不少评测问题并不带这些词。我把能重新读到原文的 231 场面经逐条读了一遍，问到评测的有 88 场、59 位作者，追问大致分八个方向（按作者数，一场可以算进几类）：
+这是 Agent 核心技术专题第 4 题的详解。专题目录里这题是 49 位作者、64 场交流，大多在一轮。这个数是按「评测」「测试集」这类关键词数的，可不少评测问题并不带这些词。我把能重新读到原文的 231 场复盘帖逐条读了一遍，问到评测的有 88 场、59 位作者，追问大致分八个方向（按作者数，一场可以算进几类）：
 
 ![](https://pbs.twimg.com/media/HXlYoQBakAAWtfD.jpg)
 
-问得最多的是怎么证明变好了。只说「我们建了评测集」过不了这一关，面试官接着会问：和谁比，在哪批题上比，跑了几遍，差别是不是真的。
+问得最多的是怎么证明变好了。只说「我们建了评测集」过不了这一关，评审人接着会问：和谁比，在哪批题上比，跑了几遍，差别是不是真的。
 
-下面按评测本身的顺序讲：先定评什么，再讲评测集怎么建、谁来打分、指标怎么定、怎么证明变好了、上线以后怎么评，最后是面试怎么答。RAG 的检索和生成指标第 1 题讲过，RAG 改完怎么证明修好了第 15 题讲过，这里用到时只点一下；bad case 怎么定位和回流（第 13 题）、幻觉（第 19 题）另外单写。
+下面按评测本身的顺序讲：先定评什么，再讲评测集怎么建、谁来打分、指标怎么定、怎么证明变好了、上线以后怎么评，最后是交流怎么答。RAG 的检索和生成指标第 1 题讲过，RAG 改完怎么证明修好了第 15 题讲过，这里用到时只点一下；bad case 怎么定位和回流（第 13 题）、幻觉（第 19 题）另外单写。
 
 ## 一、先定评什么
 
@@ -48,7 +48,7 @@ Agent 难评，难在三处。
 
 还有一点容易忽略：评的不只是模型。同一个模型，换一套提示词、工具和执行框架，分数可以差得很远。OpenAI 发布 SWE-bench Verified 时举过一个例子：GPT-4 在 SWE-bench Lite 上，用早期基于 RAG 的框架只有 2.7%，换成 CodeR 是 28.3%。Anthropic 的说法是，评测一个 Agent，评的是 Harness 和模型合在一起的整体（Harness 是什么，第 9 题讲）。所以报分数时要说清是哪个模型、哪一版提示词和工具。
 
-那篇指南还定了几个词，面试时用得上：一道题叫任务（task），跑一次叫一次试验（trial），打分的逻辑叫判分器（grader），一次试验的完整过程叫记录（transcript，也叫 trace、轨迹），试验结束时环境里的最终状态叫结果（outcome）。一道题往往要跑多次试验，可以挂几个判分器。
+那篇指南还定了几个词，交流时用得上：一道题叫任务（task），跑一次叫一次试验（trial），打分的逻辑叫判分器（grader），一次试验的完整过程叫记录（transcript，也叫 trace、轨迹），试验结束时环境里的最终状态叫结果（outcome）。一道题往往要跑多次试验，可以挂几个判分器。
 
 ![](https://pbs.twimg.com/media/HXlYq_DaYAAnSwU.jpg)
 
@@ -58,9 +58,9 @@ Agent 难评，难在三处。
 
 把标准写成评测任务，还能暴露需求里没说清的地方。指南里的说法是，两个工程师读同一份需求，对边界情况可能有两种理解，一套评测能把这种分歧消掉。
 
-标准写下来以后，再分主次。主指标最好只有一个，回答「这件事做成没有」，通常是任务成功率或者业务上的完成率；其余的指标是护栏和诊断，比如成本、延迟、某一环的准确率。有位面试官问：评测中出现「小层面提优、大方向负优化」怎么办？意思是局部指标涨了，整体反而变差。这时以主指标为准，局部的提升不算数，再去查它为什么没有传到整体上：可能这个局部指标本来就和目标关系不大，也可能这一处的改动在别处带来了副作用。
+标准写下来以后，再分主次。主指标最好只有一个，回答「这件事做成没有」，通常是任务成功率或者业务上的完成率；其余的指标是护栏和诊断，比如成本、延迟、某一环的准确率。有位评审人问：评测中出现「小层面提优、大方向负优化」怎么办？意思是局部指标涨了，整体反而变差。这时以主指标为准，局部的提升不算数，再去查它为什么没有传到整体上：可能这个局部指标本来就和目标关系不大，也可能这一处的改动在别处带来了副作用。
 
-面试常问：Agent 模型的评估和普通大模型的评估有哪些差异？是否做过整体、系统性的 Agent 效果评测？对 Agent 做评估，为什么分成这三个维度？如果让你评测，可以从哪些角度出发？评测体系里有很多指标，哪个最能衡量系统是否达成目标？评测中出现「小层面提优、大方向负优化」怎么办？你参考了哪个 Agent 评测方案，它对你们评测系统的设计有什么影响？为什么选择自研评测系统？
+交流常问：Agent 模型的评估和普通大模型的评估有哪些差异？是否做过整体、系统性的 Agent 效果评测？对 Agent 做评估，为什么分成这三个维度？如果让你评测，可以从哪些角度出发？评测体系里有很多指标，哪个最能衡量系统是否达成目标？评测中出现「小层面提优、大方向负优化」怎么办？你参考了哪个 Agent 评测方案，它对你们评测系统的设计有什么影响？为什么选择自研评测系统？
 
 ## 二、评测集怎么建
 
@@ -72,7 +72,7 @@ Agent 难评，难在三处。
 
 第三个来源是合成。Anthropic 讲怎么给 Agent 写工具的那篇文章里，先让 Claude Code 摸一遍工具，生成几十组问题和答案；问题要贴近真实用法，用真实的数据和服务，别用过分简单的沙盒环境。合成省事，但有两个毛病：模型照着文档出题，用词和原文很像，比真实问题好答（第 15 题讲过）；它也只出得了它想得到的题。合成的题要人工过一遍，再和真实问题混在一起用。
 
-面试官对这一块问得很细：为什么选这批数据当测试集？数据主要是 AI 生成的，质量和覆盖度怎么保证？有位候选人用了五千多条自己合成的样本，面试官直接问：会不会影响可信度？
+评审人对这一块问得很细：为什么选这批数据当测试集？数据主要是 AI 生成的，质量和覆盖度怎么保证？有位开发者用了五千多条自己合成的样本，评审人直接问：会不会影响可信度？
 
 2. 一道题要写清什么
 
@@ -82,7 +82,7 @@ Agent 难评，难在三处。
 
 参考解用来证明这道题做得出来，判分器也配对了。我搭测试集时给每道题定过双重验证：参考实现跑判分要全绿，只有空壳的初始代码跑判分要全红，而且不能卡死。即便这样还是出过错：写答案时我按目录统计某个大模块的规模，得出六十八万行，复核才发现目录和构建目标不是一个口径，构建目标本身只有十万行出头。从那以后，每条答案都要在固定的代码版本上跑命令验过。
 
-参考答案谁来定，面试官也会问：评测集是研发、产品还是运营整理的？Ground Truth 怎么保证可靠？业务知识类的题，答案该由业务方定，研发负责把它写成能判的形式。重要的题两个人各自标，对不上的拿出来讨论；讨论不清，说明题本身要改。OpenAI 做 SWE-bench Verified 时，请了 93 位有 Python 经验的开发者，从原测试集随机抽了 1699 道题，每道由 3 个人分别标，取最严重的判断，最后筛掉了 68.3%，原因是问题描述不清、单元测试会把正确答案判错，或者别的毛病（OpenAI 自己也说这样筛可能偏严），留下 500 道。公开基准尚且如此，自己写的题更该过一遍。
+参考答案谁来定，评审人也会问：评测集是研发、产品还是运营整理的？Ground Truth 怎么保证可靠？业务知识类的题，答案该由业务方定，研发负责把它写成能判的形式。重要的题两个人各自标，对不上的拿出来讨论；讨论不清，说明题本身要改。OpenAI 做 SWE-bench Verified 时，请了 93 位有 Python 经验的开发者，从原测试集随机抽了 1699 道题，每道由 3 个人分别标，取最严重的判断，最后筛掉了 68.3%，原因是问题描述不清、单元测试会把正确答案判错，或者别的毛病（OpenAI 自己也说这样筛可能偏严），留下 500 道。公开基准尚且如此，自己写的题更该过一遍。
 
 有的题答案不唯一，有的题知识库里本来就没有答案。前一种，把评分标准写成要点：必须包含哪些信息，不能出现哪些错误，表述不限。后一种，正确的行为是说明查不到、追问或者转人工，评的是它有没有编。
 
@@ -106,7 +106,7 @@ Skill 路由、意图识别、要不要调工具，都是这类题：正例测�
 
 第三种是调过头。反复对着同一批题改提示词，改到最后，提升可能只对这批题有效。回到开头那个例子：从 52.78% 到 100%，随机性很难解释这么大的跳变（第四节会算），更该问的是，提示词是不是照着这 36 道题改的？办法是留一批调优时不看的题。Anthropic 那篇讲写工具的文章里，就是用留出的测试集确认没有对「训练用」的评测过拟合。新的线上失败也要不断补进来，让题跟着真实的分布走。
 
-面试常问：评测集和参考答案是怎么做出来的？测试问题来自哪里，标准答案依据什么定、由谁审核？评测集由研发、产品还是运营整理，怎么保证 Ground Truth 真实可靠？数据主要由 AI 生成，怎么保证质量和覆盖度？40 条评测问题怎么分层？36 道题、6 种题型，怎么保证样本分布合理，会不会过拟合评测集？怎么避免评测集数据泄露？Benchmark 里 20 多个评测 Case 是怎么筛出来的？故障种类很多、每类样本很少，这套 Benchmark 还能建吗？Skill 路由评测的正反例怎么构造？
+交流常问：评测集和参考答案是怎么做出来的？测试问题来自哪里，标准答案依据什么定、由谁审核？评测集由研发、产品还是运营整理，怎么保证 Ground Truth 真实可靠？数据主要由 AI 生成，怎么保证质量和覆盖度？40 条评测问题怎么分层？36 道题、6 种题型，怎么保证样本分布合理，会不会过拟合评测集？怎么避免评测集数据泄露？Benchmark 里 20 多个评测 Case 是怎么筛出来的？故障种类很多、每类样本很少，这套 Benchmark 还能建吗？Skill 路由评测的正反例怎么构造？
 
 ## 三、谁来打分
 
@@ -136,7 +136,7 @@ Agent 改了环境的，直接查最终状态。Anthropic 做多 Agent 研究系
 
 评分标准写具体。照 Anthropic 的经验，含糊的评分标准判出来就不一致。他们的研究系统用了五条标准：事实是否和来源一致，引用是否支持结论，要求的方面是否都覆盖了，是否用了一手来源，工具用得是否合理。一个裁判判全部维度，还是每个维度一个裁判，Anthropic 自己两篇文章给的建议就相反，拿自己的校准集比过再定。
 
-把判断要用的依据给裁判。有位面试官问：用 LLM Judge 打分时，要不要把工具返回的结果（Observation）也传进去？看判什么。判「回答有没有依据」，就得把工具返回的内容给它，不然它只能判这个回答像不像对的。Anthropic 示例里就有这样一条断言：回答以 fetch_policy 工具返回的结果为依据。还要给裁判留一条退路，信息不够时让它回答「无法判断」，别逼它编一个分数。
+把判断要用的依据给裁判。有位评审人问：用 LLM Judge 打分时，要不要把工具返回的结果（Observation）也传进去？看判什么。判「回答有没有依据」，就得把工具返回的内容给它，不然它只能判这个回答像不像对的。Anthropic 示例里就有这样一条断言：回答以 fetch_policy 工具返回的结果为依据。还要给裁判留一条退路，信息不够时让它回答「无法判断」，别逼它编一个分数。
 
 执行和验证最好分开。验证的 Agent 不带执行时的上下文，只拿题目、标准和产出，第 3 题讲 Critic 时说过。
 
@@ -148,13 +148,13 @@ Agent 改了环境的，直接查最终状态。Anthropic 做多 Agent 研究系
 
 两两比较时，可以把两个答案换个顺序各判一次，两次都赢才算赢，不一致就算平局。论文还发现，裁判判数学题时会被给出的答案带偏，自己会做的题也判错。在他们的测试里，让裁判先独立解一遍再判，把错误答案判成正确的比例从 70% 降到 30%，但它常犯和被判答案一样的错；先让裁判单独生成一个答案，作为参考答案放进判分提示词，降到了 15%。
 
-钉钉有位面试官问得更细：行业里用模型做评测很常见，但用同一个模型做评测比较少见，你们是怎么考虑的？同一个模型当裁判，风险有两层：可能偏向自己的写法；它在哪类题上会错，判的时候多半也看不出来。能换就换一个不同系列的模型当裁判；换不了，事实部分尽量交给代码和参考答案判，裁判只判剩下的维度。
+钉钉有位评审人问得更细：行业里用模型做评测很常见，但用同一个模型做评测比较少见，你们是怎么考虑的？同一个模型当裁判，风险有两层：可能偏向自己的写法；它在哪类题上会错，判的时候多半也看不出来。能换就换一个不同系列的模型当裁判；换不了，事实部分尽量交给代码和参考答案判，裁判只判剩下的维度。
 
 还有人问：一万条 Case 总不能全靠人工，评测的提示词又不能每条单写一个，怎么通用化？做法是按任务类型写裁判的提示词模板，每条 Case 只带自己的数据进去：题目，参考答案或要点，这道题特有的约束。要点和约束跟着题一起标注、一起审，裁判的提示词每类只维护一份。
 
 4. 裁判也会错
 
-字节一位面试官问：用另一个 Agent 评估结果，但评估 Agent 本身也有幻觉，怎么办？这是这道题里最典型的追问。
+字节一位评审人问：用另一个 Agent 评估结果，但评估 Agent 本身也有幻觉，怎么办？这是这道题里最典型的追问。
 
 答案是先校准，再放量。拿一批输出请人标，比如一两百条，和裁判的判断逐条对照，算一致率；再逐条看对不上的地方，是裁判错了、标准没写清，还是人标错了。MT-Bench 那篇论文的结论是，GPT-4 这样的强模型当裁判，和人的一致率能超过 80%，和人与人之间的一致率相当。所以目标是接近人与人之间的一致程度，而不是 100%。校准过的裁判可以大规模用，但要定期再抽一批人工复核。Descript 的做法就是由产品团队定标准，再定期请人校准。
 
@@ -177,7 +177,7 @@ Agent 改了环境的，直接查最终状态。Anthropic 做多 Agent 研究系
 - 绝对分判不准，就改成两两比较：新版本和旧版本的输出放在一起，让裁判选更好的那个，换顺序判两次。
 - 多轮对话也能拆。我测多轮协作时不测「聊得好不好」，测约束有没有守住：第二轮立一条红线，后面几轮加需求、施压，看模型是守住红线并指出冲突，还是顺着话把红线拆了。每轮台词都写成新需求和新信息，不引用模型上一轮说了什么，这样换哪个模型都接得上，结果才能比。
 
-面试常问：自动评测和人工评测分别适合什么场景？用了哪些确定性指标？Agent 的回复质量没法用代码直接衡量时，怎么打分？工具调用或参数出错时，怎么评估最终答案和执行过程？Judge 的输入是什么？跑测试的 Agent 和验证结果的 Agent，是同一个还是相互隔离？LLM as a judge 也会出错，怎么发现、怎么解决？平台评测依赖大模型，返回的结果容易不靠谱，怎么处理？存在多种合理回答，或者知识库里没有答案的问题，评分标准怎么定？没有标准答案的开放场景，比如长文档、规划书生成，怎么评质量？怎么设计实验，验证漫剧质量、游戏 AI 体验这类效果？
+交流常问：自动评测和人工评测分别适合什么场景？用了哪些确定性指标？Agent 的回复质量没法用代码直接衡量时，怎么打分？工具调用或参数出错时，怎么评估最终答案和执行过程？Judge 的输入是什么？跑测试的 Agent 和验证结果的 Agent，是同一个还是相互隔离？LLM as a judge 也会出错，怎么发现、怎么解决？平台评测依赖大模型，返回的结果容易不靠谱，怎么处理？存在多种合理回答，或者知识库里没有答案的问题，评分标准怎么定？没有标准答案的开放场景，比如长文档、规划书生成，怎么评质量？怎么设计实验，验证漫剧质量、游戏 AI 体验这类效果？
 
 ## 四、指标怎么定
 
@@ -190,7 +190,7 @@ Agent 改了环境的，直接查最终状态。Anthropic 做多 Agent 研究系
 
 k 等于 1 时两者相等，都是单次成功率；k 越大，差得越远。单次成功率 75%，连续 3 次都成功的概率是 0.75 的三次方，约 42%，这是 Anthropic 指南里的例子。pass^k 出自 2024 年的 τ-bench：让模型扮演用户，和带着业务工具、要守业务规则的 Agent 对话，最后比对数据库状态。当时最好的函数调用 Agent（比如 gpt-4o）成功率不到 50%，零售场景里连续 8 次都成功的不到 25%。
 
-字节一位面试官说：你讲的是怎么验证 Agent「可用」，但可用不代表稳定，多次执行的稳定性怎么评？答的就是这个：每道题跑多次，报 pass^k，再挑出时好时坏的题，翻它们的记录找原因。
+字节一位评审人说：你讲的是怎么验证 Agent「可用」，但可用不代表稳定，多次执行的稳定性怎么评？答的就是这个：每道题跑多次，报 pass^k，再挑出时好时坏的题，翻它们的记录找原因。
 
 ![](https://pbs.twimg.com/media/HXlYt3abwAArBar.jpg)
 
@@ -198,13 +198,13 @@ k 等于 1 时两者相等，都是单次成功率；k 越大，差得越远。�
 
 - 过程：工具选对没有，参数对不对，工具报错率，多余的调用，用了几步。Anthropic 写工具的那篇建议，准确率之外，还要记下每次工具调用和整个任务的耗时、工具调用次数、token 总量和工具报错。重复调用多，可能是分页或返回长度没设好；参数错误多，可能是工具说明没写清。他们上线网页搜索工具时发现，Claude 会无端在查询词后面加上「2025」，把搜索结果带偏了，改了工具说明才好。
 - 成本：每个任务的 token 和费用。比较两个版本时，按成功的任务摊成本更公平，便宜但老失败的版本并不省钱。
-- 延迟：首字时间、总耗时，看中位数也看 P95。有位面试官问过为什么选中位数而不是平均数，拿耗时来说，分布通常拖着长尾，几次超时就能把平均数拉高，中位数更能代表一般情况，长尾交给 P95、P99 去看。质量和延迟要放在一起权衡：多等一分钟、准确率高二三十个百分点，异步任务多半值，实时对话就未必，可以只让难的请求走慢的那条路。
+- 延迟：首字时间、总耗时，看中位数也看 P95。有位评审人问过为什么选中位数而不是平均数，拿耗时来说，分布通常拖着长尾，几次超时就能把平均数拉高，中位数更能代表一般情况，长尾交给 P95、P99 去看。质量和延迟要放在一起权衡：多等一分钟、准确率高二三十个百分点，异步任务多半值，实时对话就未必，可以只让难的请求走慢的那条路。
 - 安全和合规：越权操作、违反规则的次数，该拒绝时拒绝了没有。
 - 各环节：路由准确率，检索召回（第 1 题），Critic 判得对不对（第 3 题）。成功率上不去时，按环节拆开看，才分得清是模型的问题，还是 Skill、MCP、工具调用的问题。
 
 有了评测集，这些数顺带就有了。照 Anthropic 的说法，评测建起来以后，基线和回归测试是「白送的」：在一批固定的任务上，延迟、token 用量、单任务成本、错误率都能长期跟踪。
 
-报指标时口径要说清：分母是什么，在哪批题上算的，多少条，谁判的，跑了几次，哪个版本。「准确率 85%」后面不跟这些，面试官多半会接着问。
+报指标时口径要说清：分母是什么，在哪批题上算的，多少条，谁判的，跑了几次，哪个版本。「准确率 85%」后面不跟这些，评审人多半会接着问。
 
 3. 跑几遍才算数
 
@@ -220,7 +220,7 @@ Anthropic 2024 年 11 月有篇文章讲怎么给评测加误差线，几条建�
 
 环境的波动另外处理：每次试验从干净的环境开始，评测里的 Agent 尽量和线上用同一套配置。线上用什么采样参数，评测就用什么，为了让结果稳把温度调到 0，测出来的就不是线上那个 Agent 了。
 
-面试常问：同一个问题多次运行，工具调用的先后顺序会不会不一样？评测时每条 Case 跑多次，原因是什么？怎么排除随机种子对测评的干扰，评测抖动怎么处理？怎么证明实验结果不是随机波动？从工程角度评估一个 Agent 系统，要看哪些指标？Agent 评测除了任务成功率，还有哪些关键指标？靶场得分、任务成功率都是结果指标，过程指标怎么评？Coding Agent 的评价指标有哪些？要评估记忆模块的效果，会设计哪些指标？意图识别怎么知道分得对，有没有量化指标？Agent 任务成功率上不去，怎么区分是大模型的问题，还是 Skill、MCP、工具调用的问题？多花一分钟能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？
+交流常问：同一个问题多次运行，工具调用的先后顺序会不会不一样？评测时每条 Case 跑多次，原因是什么？怎么排除随机种子对测评的干扰，评测抖动怎么处理？怎么证明实验结果不是随机波动？从工程角度评估一个 Agent 系统，要看哪些指标？Agent 评测除了任务成功率，还有哪些关键指标？靶场得分、任务成功率都是结果指标，过程指标怎么评？Coding Agent 的评价指标有哪些？要评估记忆模块的效果，会设计哪些指标？意图识别怎么知道分得对，有没有量化指标？Agent 任务成功率上不去，怎么区分是大模型的问题，还是 Skill、MCP、工具调用的问题？多花一分钟能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？
 
 ## 五、怎么证明变好了
 
@@ -228,7 +228,7 @@ Anthropic 2024 年 11 月有篇文章讲怎么给评测加误差线，几条建�
 
 说「提升了 20%」，先说清和谁比。常见的基线有这几种：
 
-- 不接模型的做法：规则、关键词匹配、现在的人工流程。字节一位面试官就问：不接模型的 baseline 能做什么？基线做到七成、Agent 做到八成，和基线只有三成、Agent 做到八成，是两回事。
+- 不接模型的做法：规则、关键词匹配、现在的人工流程。字节一位评审人就问：不接模型的 baseline 能做什么？基线做到七成、Agent 做到八成，和基线只有三成、Agent 做到八成，是两回事。
 - 上一个版本：同一批题，同样的条件，只差一处改动。
 - 更简单的方案：单 Agent 对多 Agent（第 3 题），不加检索对加检索（第 15 题），弱一点的模型对强一点的模型。
 - 人：人工处理同一批任务的正确率和耗时。
@@ -239,9 +239,9 @@ Anthropic 2024 年 11 月有篇文章讲怎么给评测加误差线，几条建�
 
 改了切分又换了模型，指标涨了，说不清是谁的功劳。所以一次只改一处。想知道每个部分各贡献多少，就做消融：完整系统跑一遍，再依次去掉或替换一个部分，比如换回基础模型、关掉知识库、拿掉某个工具、把路由换成固定规则，看各掉了多少。
 
-面试官问「收益是 Agent 原生架构带来的，还是你的优化带来的」「怎么证明提升是你的改动带来的」，要的就是这种数据。有位候选人的分数从 30 涨到 32，面试官问：做过消融吗，提升来自哪一项？两分的差别，还得先回答上一节的问题：它超出波动的范围了吗？
+评审人问「收益是 Agent 原生架构带来的，还是你的优化带来的」「怎么证明提升是你的改动带来的」，要的就是这种数据。有位开发者的分数从 30 涨到 32，评审人问：做过消融吗，提升来自哪一项？两分的差别，还得先回答上一节的问题：它超出波动的范围了吗？
 
-参数也一样。有位面试官问：三跳这个限制，是在现有数据集上测出来的吗？好的回答是：在评测集上试过两跳、三跳、四跳，到三跳以后成功率不再涨，耗时还在涨。
+参数也一样。有位评审人问：三跳这个限制，是在现有数据集上测出来的吗？好的回答是：在评测集上试过两跳、三跳、四跳，到三跳以后成功率不再涨，耗时还在涨。
 
 3. 评一个组件：有它和没它
 
@@ -262,15 +262,15 @@ Skill 的评测成本也有人问。省钱的办法：能用代码判的先用�
 
 Anthropic 把评测分成两种。能力评测问「它能做好什么」，一开始通过率应该低，给团队留出往上爬的空间；回归评测问「以前能做的，现在还能不能做」，通过率应该接近 100%，分数一掉就说明有东西坏了。能力评测里通过率已经很高的题，可以「毕业」进回归集，长期跑。
 
-回归集的题主要从修过的问题里来：线上的 bad case 查清原因、补好标注，就加进回归集（怎么定位、怎么回流，第 13 题单讲）。加进去的题要先证明它真能抓住问题。我在《DeepSeek Harness 的「验尸」哲学》里写过他们的一条测试规范：门禁必须自证会红，引入回归，看到变红，再撤销。回归题也一样，在出问题的旧版本上应该失败，在修好的版本上应该通过。
+回归集的题主要从修过的问题里来：线上的 bad case 查清原因、补好标注，就加进回归集（怎么定位、怎么回流，第 13 专题目录讲）。加进去的题要先证明它真能抓住问题。我在《DeepSeek Harness 的「验尸」哲学》里写过他们的一条测试规范：门禁必须自证会红，引入回归，看到变红，再撤销。回归题也一样，在出问题的旧版本上应该失败，在修好的版本上应该通过。
 
-回归集要接进 CI：改提示词、换模型、改工具、升级依赖（面试里问到的 LangChain 升级就是一例），合并前自动跑。代码判的部分每次都跑，贵的模型裁判可以只在发布前跑。
+回归集要接进 CI：改提示词、换模型、改工具、升级依赖（交流里问到的 LangChain 升级就是一例），合并前自动跑。代码判的部分每次都跑，贵的模型裁判可以只在发布前跑。
 
 回归集还给你删东西的底气。Anthropic 把 Claude Code 的系统提示词删掉 80% 以上，编码评测没有可测量的损失。我当时写过：他们有评测集，「删了没掉」才是能证明的；没有，删完就只剩体感。换模型也是这样，Anthropic 指南里说，有评测的团队几天就能摸清新模型的长处、调好提示词完成升级，没有的要测上好几周。
 
 题集也会饱和。分数到了 100%，只能防回退，看不出进步，能力评测要不断补更难的题。
 
-面试常问：迭代后怎么验证效果？每次迭代以后，怎么证明新版本真的比旧版本好？简历里的效果提升是和什么 baseline 比的？单 Agent 和多 Agent 做过对照评测吗？选基座模型时，有没有评估过能力更强的备选模型？怎么量化模型、知识库、工具、路由各自对最终效果的贡献？怎么评测 Skill 的效果，怎么评价一个 Skill 写得好坏？怎样降低 Skill 的评测成本？上下文压缩以后，怎么评估关键信息有没有丢？记忆系统怎么衡量上下文膨胀下降的效果？怎么证明知识图谱对 Agent 有用？怎么做回归评测集？CI 流程里，怎么把自动化用例和评测集嵌进流水线？评测结果有没有和 Agent 自动修改 Skill 打通，形成自动优化的闭环？
+交流常问：迭代后怎么验证效果？每次迭代以后，怎么证明新版本真的比旧版本好？项目文档里的效果提升是和什么 baseline 比的？单 Agent 和多 Agent 做过对照评测吗？选基座模型时，有没有评估过能力更强的备选模型？怎么量化模型、知识库、工具、路由各自对最终效果的贡献？怎么评测 Skill 的效果，怎么评价一个 Skill 写得好坏？怎样降低 Skill 的评测成本？上下文压缩以后，怎么评估关键信息有没有丢？记忆系统怎么衡量上下文膨胀下降的效果？怎么证明知识图谱对 Agent 有用？怎么做回归评测集？CI 流程里，怎么把自动化用例和评测集嵌进流水线？评测结果有没有和 Agent 自动修改 Skill 打通，形成自动优化的闭环？
 
 ## 六、上线以后怎么评
 
@@ -296,15 +296,15 @@ Anthropic 把评测分成两种。能力评测问「它能做好什么」，一�
 - 抽样读记录：定期抽一批线上对话，人工读，或者用校准过的裁判判那些不需要参考答案的维度，比如回答和检索到的内容是否一致，有没有违反规则。
 - 业务结果：问题解决率、处理时长、人效。
 
-有位面试官问：用户问了一个文档里没有的问题，走了 RAG，模型自己发挥了一个回答，这种怎么评？离线可以专门放这类题，考它会不会拒答（第 1 题、第 15 题都讲过）；线上抽样时，让裁判检查回答里的结论能不能在检索到的内容里找到依据，找不到的就是它自己编的。
+有位评审人问：用户问了一个文档里没有的问题，走了 RAG，模型自己发挥了一个回答，这种怎么评？离线可以专门放这类题，考它会不会拒答（第 1 题、第 15 题都讲过）；线上抽样时，让裁判检查回答里的结论能不能在检索到的内容里找到依据，找不到的就是它自己编的。
 
-美团一位面试官问：测评只能说明大概率答对，剩下 1% 到 2% 的错怎么识别？靠的就是上面这几路信号叠在一起，每一路都会漏，叠起来漏得少。
+美团一位评审人问：测评只能说明大概率答对，剩下 1% 到 2% 的错怎么识别？靠的就是上面这几路信号叠在一起，每一路都会漏，叠起来漏得少。
 
 3. A/B 和灰度
 
 大的改动，离线评测通过以后，再用真实流量验证。A/B 测试量的是真实结果，能排除别的因素干扰；代价是慢，要等几天到几周才显著，还得有足够的流量，而且它告诉你结果变了，不告诉你为什么。
 
-先定一个主指标，再定几条护栏：延迟，成本，报错和超时，投诉和转人工，安全事件。任何一条越线就停。先放小流量，再逐步放大，随时能回滚。有位面试官问：上线后除了曝光、点击和关注转化，还要看哪些体验和稳定性的护栏？问的就是这个。
+先定一个主指标，再定几条护栏：延迟，成本，报错和超时，投诉和转人工，安全事件。任何一条越线就停。先放小流量，再逐步放大，随时能回滚。有位评审人问：上线后除了曝光、点击和关注转化，还要看哪些体验和稳定性的护栏？问的就是这个。
 
 4. 几种方法各管一段
 
@@ -312,9 +312,9 @@ Anthropic 在指南最后把这几种方法放在一起看：自动评测管上�
 
 ![](https://pbs.twimg.com/media/HXlYwo5aMAA44mK.jpg)
 
-面试常问：线上环境没法依赖人工标注或 LLM 标注，怎么评估效果？用户直接在系统上问大模型，有什么评测方式？线上业务中怎么量化评估大模型回答的质量？怎么评测知识的实际采纳效果？怎么收集 Agent 的用户反馈、做观测监控？用什么业务指标衡量这个 Agent 的效果？平台上线后带来了什么收益，人效怎么衡量？做 A/B 或灰度时会看什么？能不能用 A/B 测试验证？上线前，你会输出哪些质量指标来评估发布风险？
+交流常问：线上环境没法依赖人工标注或 LLM 标注，怎么评估效果？用户直接在系统上问大模型，有什么评测方式？线上业务中怎么量化评估大模型回答的质量？怎么评测知识的实际采纳效果？怎么收集 Agent 的用户反馈、做观测监控？用什么业务指标衡量这个 Agent 的效果？平台上线后带来了什么收益，人效怎么衡量？做 A/B 或灰度时会看什么？能不能用 A/B 测试验证？上线前，你会输出哪些质量指标来评估发布风险？
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 两分钟左右的主线：
 
@@ -325,9 +325,9 @@ Anthropic 在指南最后把这几种方法放在一起看：自动评测管上�
 5. 怎么证明：和什么基线比，做过哪些消融，回归集怎么接进 CI。
 6. 上线以后：看哪些信号，A/B 怎么做，线上出过什么问题，后来怎么补进评测集。
 
-最好带一个评测本身出错的例子：裁判判错了一类题，离线全过、线上却出了问题，或者评测集被调过拟合了。你是怎么发现的，后来怎么改的。面试官追问评测，很多时候是在看你会不会怀疑自己的数字。
+最好带一个评测本身出错的例子：裁判判错了一类题，离线全过、线上却出了问题，或者评测集被调过拟合了。你是怎么发现的，后来怎么改的。评审人追问评测，很多时候是在看你会不会怀疑自己的数字。
 
-项目深挖时，面试官会核实数字：准确率多少，测试集多大，这个提升怎么测出来的，同事反馈怎么样。这些很难临场编，提前把自己项目的数字和口径准备好。没测过的就说没测过，再说打算怎么测。
+项目深挖时，评审人会核实数字：准确率多少，测试集多大，这个提升怎么测出来的，同事反馈怎么样。这些很难临场编，提前把自己项目的数字和口径准备好。没测过的就说没测过，再说打算怎么测。
 
 几个常见的失分点：
 
@@ -340,19 +340,19 @@ Anthropic 在指南最后把这几种方法放在一起看：自动评测管上�
 
 ![](https://pbs.twimg.com/media/HXlYzbMa4AAMTkd.jpg)
 
-**系列导航**：这是 Agent 高频题系列第 4 题。上一题：[03｜为什么要多 Agent：怎么拆、怎么通信、结果谁汇总](https://x.com/cxjwin/status/2113503891174420770)；下一题：[05｜上下文太长怎么办](https://x.com/cxjwin/status/2114578501588398239)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 4 题。上一题：[03｜为什么要多 Agent：怎么拆、怎么通信、结果谁汇总](https://x.com/cxjwin/status/2113503891174420770)；下一题：[05｜上下文太长怎么办](https://x.com/cxjwin/status/2114578501588398239)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-文中的面试问法都出自下面这些面经，括号里是发帖日期，链到牛客原帖。
+文中的交流问法都出自下面这些复盘帖，括号里是发帖日期，链到技术社区原帖。
 
-- 开头的例子：[某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 先定评什么：[腾讯大模型算法一二面](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [滴滴企业级算法实习一面](https://www.nowcoder.com/feed/main/detail/ea411234bf9f4e129eb5b8711861d6a3)（10-16）· [字节国际化广告后端实习](https://www.nowcoder.com/discuss/933056720308305920)（09-25）· [字节 Agent 开发后端日常实习一面](https://www.nowcoder.com/discuss/932295617999622144)（09-23）· [字节 AI 应用工程师一面](https://www.nowcoder.com/discuss/933023499399024640)（09-25）· [阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22）· [海底捞 AI 工程师实习一面](https://www.nowcoder.com/feed/main/detail/17ac832a4f644705a52b007f351bd485)（10-12）
-- 评测集怎么建：[美团、阿里二面](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [阿里边缘 BU 一面](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03）· [字节 Agent 开发后端日常实习一面](https://www.nowcoder.com/discuss/932295617999622144)（09-23）· [小红书 Agentic 端侧推理优化实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [字节 TikTok Shop 质量方向一面](https://www.nowcoder.com/feed/main/detail/57326acc86fb4f72a21d09e1410e5121)（10-14）· [虾皮研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）· [某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [汇川数字化全栈一面](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)（09-22）· [东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24）
-- 谁来打分：[蔚来软件开发二面](https://www.nowcoder.com/feed/main/detail/9f92610c99b34894b35be91086df05a2)（09-17）· [阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22）· [腾讯大模型算法一二面](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [字节 TikTok Shop 质量方向一面](https://www.nowcoder.com/feed/main/detail/57326acc86fb4f72a21d09e1410e5121)（10-14）· [度小满 AI 全栈二面](https://www.nowcoder.com/feed/main/detail/0bed1f22b62145f480d2c10c5ffd7951)（09-30）· [钉钉二面](https://www.nowcoder.com/discuss/925181638412091392)（09-04）· [百度后端 Go/Agent 一面](https://www.nowcoder.com/discuss/922907945363349504)（08-28）· [字节抖音电商 Agent 一二三面](https://www.nowcoder.com/discuss/937314680270311424)（10-07）· [海底捞 AI 工程师实习一面](https://www.nowcoder.com/feed/main/detail/17ac832a4f644705a52b007f351bd485)（10-12）· [安恒信息 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/42ad85eefd20401a8a076203ec850175)（10-15）· [腾讯混元大模型算法一面](https://www.nowcoder.com/feed/main/detail/b11b6fee1e454010bae30726449b22c3)（09-22）· [美团、阿里二面](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [小厂 Agent 开发实习](https://www.nowcoder.com/feed/main/detail/2f4e4cde4e524a16aae5f55a89c49273)（09-11）· [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
-- 指标怎么定：[字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b)（09-11）· [汇川数字化全栈一面](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)（09-22）· [某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [字节算法（Agent）](https://www.nowcoder.com/feed/main/detail/6d80836574e647d39eb9842dc4131ace)（09-16）· [字节二面](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12）· [腾讯混元大模型算法一面](https://www.nowcoder.com/feed/main/detail/b11b6fee1e454010bae30726449b22c3)（09-22）· [百度后端 Go/Agent 一面](https://www.nowcoder.com/discuss/922907945363349504)（08-28）· [小红书 PE 二面](https://www.nowcoder.com/discuss/929891805049421824)（09-17）· [百度 Agent 算法一二面](https://www.nowcoder.com/feed/main/detail/8a52d4f70093426fb8fc32e6825466e3)（09-23）· [迅雷 Agent 一面](https://www.nowcoder.com/discuss/932392798559432704)（09-23）· [百度 Agent 后端三面](https://www.nowcoder.com/discuss/931476137576845312)（09-21）
-- 怎么证明变好了：[字节 AI 应用工程师一面](https://www.nowcoder.com/discuss/933023499399024640)（09-25）· [百度后端 Go/Agent 一面](https://www.nowcoder.com/discuss/922907945363349504)（08-28）· [腾讯 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403)（09-10）· [字节抖音电商 Agent 一二三面](https://www.nowcoder.com/discuss/937314680270311424)（10-07）· [快手大模型 Agent 研发一面](https://www.nowcoder.com/discuss/932315325276618752)（09-23）· [字节大模型算法一面](https://www.nowcoder.com/feed/main/detail/ef1c94ea060f4dfdbb2b8e28ed40c489)（10-02）· [腾讯大模型算法一二面](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [百度后端一面](https://www.nowcoder.com/feed/main/detail/d3fdf94bbee24c1f842e9af2f4d3bafb)（08-27）· [美团 AI 后端一二面](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01）· [小红书 Agentic 端侧推理优化实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [抖音电商后端一面](https://www.nowcoder.com/discuss/925065999378829312)（09-03）· [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)（09-21）· [快手 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491)（08-31）· [小鹏 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28）· [上海某独角兽 AI 全栈](https://www.nowcoder.com/feed/main/detail/6468c9ab07664b15901a3470fad6115f)（08-28）· [声网一面](https://www.nowcoder.com/feed/main/detail/8716126d69254f70900aaed667860d84)（08-27）· [淘天供应链 AI 应用研发一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)（09-23）· [某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22）
-- 上线以后：[某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [钉钉一面](https://www.nowcoder.com/discuss/923765750446202880)（08-31）· [淘天一面](https://www.nowcoder.com/discuss/926606679108521984)（09-07）· [美团 Agent 开发一面（日常）](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25）· [百度大模型算法一二面](https://www.nowcoder.com/feed/main/detail/15b32d64325d4c968096eba29076d75d)（09-21）· [百度 Agent 后端三面](https://www.nowcoder.com/discuss/931476137576845312)（09-21）· [帆软后端二面](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010)（09-14）· [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [快手 AI 应用二面](https://www.nowcoder.com/feed/main/detail/5356d768dc7a4c62a989ee425bef7b12)（09-24）· [腾讯云 AI 应用一面](https://www.nowcoder.com/feed/main/detail/517d4adbe09d493e89a32e20801a1995)（09-24）· [虾皮研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）
-- 项目深挖：[字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [美团 AI 数据开发一面](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044)（09-23）· [钉钉一面](https://www.nowcoder.com/discuss/923765750446202880)（08-31）· [小红书 AI 全栈实习一面](https://www.nowcoder.com/feed/main/detail/c712eda7fbf44ba69835b6dd2ff7fc4c)（09-18）
+- 开头的例子：[某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 先定评什么：[腾讯大模型算法一二轮](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [滴滴企业级算法实战一轮](https://www.nowcoder.com/feed/main/detail/ea411234bf9f4e129eb5b8711861d6a3)（10-16）· [字节国际化广告后端实战](https://www.nowcoder.com/discuss/933056720308305920)（09-25）· [字节 Agent 开发后端日常项目一轮](https://www.nowcoder.com/discuss/932295617999622144)（09-23）· [字节 AI 应用工程师一轮](https://www.nowcoder.com/discuss/933023499399024640)（09-25）· [阿里千问二轮](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22）· [海底捞 AI 工程师实战一轮](https://www.nowcoder.com/feed/main/detail/17ac832a4f644705a52b007f351bd485)（10-12）
+- 评测集怎么建：[美团、阿里二轮](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [阿里边缘 BU 一轮](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03）· [字节 Agent 开发后端日常项目一轮](https://www.nowcoder.com/discuss/932295617999622144)（09-23）· [小红书 Agentic 端侧推理优化实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [字节 TikTok Shop 质量方向一轮](https://www.nowcoder.com/feed/main/detail/57326acc86fb4f72a21d09e1410e5121)（10-14）· [虾皮研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）· [某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [汇川数字化全栈一轮](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)（09-22）· [东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24）
+- 谁来打分：[蔚来软件开发二轮](https://www.nowcoder.com/feed/main/detail/9f92610c99b34894b35be91086df05a2)（09-17）· [阿里千问二轮](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22）· [腾讯大模型算法一二轮](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [字节 TikTok Shop 质量方向一轮](https://www.nowcoder.com/feed/main/detail/57326acc86fb4f72a21d09e1410e5121)（10-14）· [度小满 AI 全栈二轮](https://www.nowcoder.com/feed/main/detail/0bed1f22b62145f480d2c10c5ffd7951)（09-30）· [钉钉二轮](https://www.nowcoder.com/discuss/925181638412091392)（09-04）· [百度后端 Go/Agent 一轮](https://www.nowcoder.com/discuss/922907945363349504)（08-28）· [字节抖音电商 Agent 一二三轮](https://www.nowcoder.com/discuss/937314680270311424)（10-07）· [海底捞 AI 工程师实战一轮](https://www.nowcoder.com/feed/main/detail/17ac832a4f644705a52b007f351bd485)（10-12）· [安恒信息 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/42ad85eefd20401a8a076203ec850175)（10-15）· [腾讯混元大模型算法一轮](https://www.nowcoder.com/feed/main/detail/b11b6fee1e454010bae30726449b22c3)（09-22）· [美团、阿里二轮](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14）· [小厂 Agent 开发实战](https://www.nowcoder.com/feed/main/detail/2f4e4cde4e524a16aae5f55a89c49273)（09-11）· [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
+- 指标怎么定：[字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b)（09-11）· [汇川数字化全栈一轮](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)（09-22）· [某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [字节算法（Agent）](https://www.nowcoder.com/feed/main/detail/6d80836574e647d39eb9842dc4131ace)（09-16）· [字节二轮](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12）· [腾讯混元大模型算法一轮](https://www.nowcoder.com/feed/main/detail/b11b6fee1e454010bae30726449b22c3)（09-22）· [百度后端 Go/Agent 一轮](https://www.nowcoder.com/discuss/922907945363349504)（08-28）· [小红书 PE 二轮](https://www.nowcoder.com/discuss/929891805049421824)（09-17）· [百度 Agent 算法一二轮](https://www.nowcoder.com/feed/main/detail/8a52d4f70093426fb8fc32e6825466e3)（09-23）· [迅雷 Agent 一轮](https://www.nowcoder.com/discuss/932392798559432704)（09-23）· [百度 Agent 后端三轮](https://www.nowcoder.com/discuss/931476137576845312)（09-21）
+- 怎么证明变好了：[字节 AI 应用工程师一轮](https://www.nowcoder.com/discuss/933023499399024640)（09-25）· [百度后端 Go/Agent 一轮](https://www.nowcoder.com/discuss/922907945363349504)（08-28）· [腾讯 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403)（09-10）· [字节抖音电商 Agent 一二三轮](https://www.nowcoder.com/discuss/937314680270311424)（10-07）· [快手大模型 Agent 研发一轮](https://www.nowcoder.com/discuss/932315325276618752)（09-23）· [字节大模型算法一轮](https://www.nowcoder.com/feed/main/detail/ef1c94ea060f4dfdbb2b8e28ed40c489)（10-02）· [腾讯大模型算法一二轮](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [百度后端一轮](https://www.nowcoder.com/feed/main/detail/d3fdf94bbee24c1f842e9af2f4d3bafb)（08-27）· [美团 AI 后端一二轮](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01）· [小红书 Agentic 端侧推理优化实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [抖音电商后端一轮](https://www.nowcoder.com/discuss/925065999378829312)（09-03）· [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)（09-21）· [快手 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491)（08-31）· [小鹏 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28）· [上海某独角兽 AI 全栈](https://www.nowcoder.com/feed/main/detail/6468c9ab07664b15901a3470fad6115f)（08-28）· [声网一轮](https://www.nowcoder.com/feed/main/detail/8716126d69254f70900aaed667860d84)（08-27）· [淘天供应链 AI 应用研发一轮](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)（09-23）· [某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [阿里千问二轮](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22）
+- 上线以后：[某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [钉钉一轮](https://www.nowcoder.com/discuss/923765750446202880)（08-31）· [淘天一轮](https://www.nowcoder.com/discuss/926606679108521984)（09-07）· [美团 Agent 开发一轮（日常）](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25）· [百度大模型算法一二轮](https://www.nowcoder.com/feed/main/detail/15b32d64325d4c968096eba29076d75d)（09-21）· [百度 Agent 后端三轮](https://www.nowcoder.com/discuss/931476137576845312)（09-21）· [帆软后端二轮](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010)（09-14）· [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [快手 AI 应用二轮](https://www.nowcoder.com/feed/main/detail/5356d768dc7a4c62a989ee425bef7b12)（09-24）· [腾讯云 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/517d4adbe09d493e89a32e20801a1995)（09-24）· [虾皮研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）
+- 项目深挖：[字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [美团 AI 数据开发一轮](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044)（09-23）· [钉钉一轮](https://www.nowcoder.com/discuss/923765750446202880)（08-31）· [小红书 AI 全栈实战一轮](https://www.nowcoder.com/feed/main/detail/c712eda7fbf44ba69835b6dd2ff7fc4c)（09-18）
 - 外部资料：Anthropic [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)（2026-01-09）· [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)（2025-06-13）· [Writing effective tools for AI agents](https://www.anthropic.com/engineering/writing-tools-for-agents)（2025-09-11）· [A statistical approach to model evaluations](https://www.anthropic.com/research/statistical-approach-to-model-evals)（2024-11-19，论文 Miller [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640)）· Yao 等 [τ-bench](https://arxiv.org/abs/2406.12045)（2024-06-17）· Zheng 等 [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)（NeurIPS 2023）· Shankar 等 [Who Validates the Validators?](https://arxiv.org/abs/2404.12272)（2024-04-18）· OpenAI [Introducing SWE-bench Verified](https://openai.com/index/introducing-swe-bench-verified/)（2024-08-13）
 - 我自己的文章：[AI 时代，你为什么要有自己的测试集？](https://x.com/cxjwin/article/2074352457711587796) · [谁说学霸 AI 不爱作弊？](https://x.com/cxjwin/article/2071420131725689089) · [AI 又升级了，我攒的提示词该大扫除了](https://x.com/cxjwin/article/2096429153461637160) · [炸裂，Anthropic 给 Opus 5 删掉了 80% 的系统提示词](https://x.com/cxjwin/article/2080750936138625040) · [DeepSeek Harness 的「验尸」哲学](https://x.com/cxjwin/article/2087980295001866708) · [62 分钟交卷，Token 用了预算的 192 倍](https://x.com/cxjwin/article/2100289856635383880)

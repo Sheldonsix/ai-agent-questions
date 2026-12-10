@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 13. bad case 怎么定位、怎么回流"
+title: "Agent 专题 13. bad case 怎么定位、怎么回流"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2118121293564531018"
 published: 2026-11-04
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 13. bad case 怎么定位、怎么回流
+# Agent 专题 13. bad case 怎么定位、怎么回流
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月5日 07:20  
@@ -16,23 +16,23 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 13. bad case 怎么定位、怎么回流](https://pbs.twimg.com/media/HWS0n_2aAAAlNm3.jpg)
+![Agent 专题 13. bad case 怎么定位、怎么回流](https://pbs.twimg.com/media/HWS0n_2aAAAlNm3.jpg)
 
-快手一场一面，先问 Agent 的可观测性怎么做，候选人答了 LangFuse 和 Prometheus。下一问就来了：链路搭好以后，用户反馈对一次提问的答案不满意，要怎么排查？怎么确定是 Prompt 的问题，还是别的问题？
+快手一场一轮，先问 Agent 的可观测性怎么做，开发者答了 LangFuse 和 Prometheus。下一问就来了：链路搭好以后，用户反馈对一次提问的答案不满意，要怎么排查？怎么确定是 Prompt 的问题，还是别的问题？
 
-网易 Agent 一面问得更短：用户反馈 Agent「很蠢」，怎么定位？字节一场二面换了说法：任务成功率上不去，怎么区分是大模型的问题，还是 Skill、MCP、工具调用的问题？
+网易 Agent 一轮问得更短：用户反馈 Agent「很蠢」，怎么定位？字节一场二轮换了说法：任务成功率上不去，怎么区分是大模型的问题，还是 Skill、MCP、工具调用的问题？
 
-字节另一场一面问的是后半段：修好一类 bad case 以后，怎么发现别的场景有没有退化？用户负反馈怎么收集和分析？线上错例怎么回流到评测集？
+字节另一场一轮问的是后半段：修好一类 bad case 以后，怎么发现别的场景有没有退化？用户负反馈怎么收集和分析？线上错例怎么回流到评测集？
 
 这几问连起来，问的是三件事：出了问题有没有证据，能不能说清错在哪一层，修完以后同样的错还会不会回来。
 
-这是 Agent 高频面试题单第 13 题的详解。题单里这题是 29 位作者、38 场面试。这次和第 12 题一样，重读库里记过的牛客链接，共 516 篇。按 bad case、回流、反馈、可观测、Trace、定位、排查这些词找出 335 篇，逐条读过，又用黑盒、回滚、监控、自进化这类词扫了两轮补漏。问 CPU 飙高、慢查询这类后端排查的，问 RAG 召回排查的（归第 15 题），候选人反问面试官的，都去掉了。剩下问到这道题的有 76 场、54 位作者，其中 7 场只问反过来让 Agent 查线上问题。追问分十个方向（按作者数，一场可以算进几类）：
+这是 Agent 核心技术专题第 13 题的详解。专题目录里这题是 29 位作者、38 场交流。这次和第 12 题一样，重读库里记过的技术社区链接，共 516 篇。按 bad case、回流、反馈、可观测、Trace、定位、排查这些词找出 335 篇，逐条读过，又用黑盒、回滚、监控、自进化这类词扫了两轮补漏。问 CPU 飙高、慢查询这类后端排查的，问 RAG 召回排查的（归第 15 题），开发者反问评审人的，都去掉了。剩下问到这道题的有 76 场、54 位作者，其中 7 场只问反过来让 Agent 查线上问题。追问分十个方向（按作者数，一场可以算进几类）：
 
 ![](https://pbs.twimg.com/media/HWS0qUobgAA8EZU.jpg)
 
 问得最多的是可观测和「讲一个真实的」。后一问背不了答案。淘天供应链那场要求选一个真实的 bad case，讲清楚遇到什么问题、Skill 做了什么判断、调了什么工具、输出了什么、怎么优化的、优化后变了什么。
 
-下面顺着一条 bad case 的路讲：翻译、留证、发现、定位、分类、修和回流、防污染、防退化，再讲自进化和反过来让 Agent 查线上问题。评测体系第 4 题讲过，工具报错第 11 题讲过，RAG 效果差第 15 题讲过，幻觉第 19 题、死循环第 28 题单讲，这里只讲它们和定位、回流有关的部分。
+下面顺着一条 bad case 的路讲：翻译、留证、发现、定位、分类、修和回流、防污染、防退化，再讲自进化和反过来让 Agent 查线上问题。评测体系第 4 题讲过，工具报错第 11 题讲过，RAG 效果差第 15 题讲过，幻觉第 19 题、死循环第 28 专题目录讲，这里只讲它们和定位、回流有关的部分。
 
 ## 一、先把「很蠢」翻译成能查的问题
 
@@ -63,7 +63,7 @@ tags: [x, article]
 
 用户说「变笨」，三个原因都不在模型本身。
 
-面试常问：用户反馈 Agent「很蠢」时怎么定位问题？做智能体，在哪些环节会出问题？影响问答 Agent 效果的因素有哪些？用户觉得 Agent 不好用，让你把体验和成功率提上来，怎么一步步做？你负责的 Agent 工作流出了问题，怎么解决？
+交流常问：用户反馈 Agent「很蠢」时怎么定位问题？做智能体，在哪些环节会出问题？影响问答 Agent 效果的因素有哪些？用户觉得 Agent 不好用，让你把体验和成功率提上来，怎么一步步做？你负责的 Agent 工作流出了问题，怎么解决？
 
 ## 二、留证：Trace 记什么、谁来记、存哪
 
@@ -91,15 +91,15 @@ Trace 和日志的差别在结构。日志是一行行的事件；Trace 有父�
 
 影石那场问：执行监控的主体是什么，也是大模型吗？应该是执行引擎。模型负责决策，Trace 由 Harness 写，模型说错了、没说，都不影响记录。我写 192 倍复盘时就是这样：交卷报告只讲了完成了什么，累计用了 1.92 亿 Token 是事后追问日志才知道的。
 
-百度 Agent 一面问：Trace 的 Hook 怎么设计，分几层？一次请求在 Trace 上是什么形式？可以按 Agent 循环的结构分：一次任务、一轮循环、一次模型调用、一次工具调用、一个子 Agent，再加上压缩、记忆读写、检索这些内部事件。OpenAI Agents SDK 默认就是这么切的：整个运行一个 trace，下面是 task、turn、agent、generation、function、guardrail、handoff 这些 span。Claude Code 的 Hook 按事件切：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PreCompact、SubagentStop、Stop。Anthropic 内部就用一个 PreToolUse Hook 记录 Skill 的使用，找出触发得比预期少的 Skill。
+百度 Agent 一轮问：Trace 的 Hook 怎么设计，分几层？一次请求在 Trace 上是什么形式？可以按 Agent 循环的结构分：一次任务、一轮循环、一次模型调用、一次工具调用、一个子 Agent，再加上压缩、记忆读写、检索这些内部事件。OpenAI Agents SDK 默认就是这么切的：整个运行一个 trace，下面是 task、turn、agent、generation、function、guardrail、handoff 这些 span。Claude Code 的 Hook 按事件切：SessionStart、UserPromptSubmit、PreToolUse、PostToolUse、PostToolUseFailure、PreCompact、SubagentStop、Stop。Anthropic 内部就用一个 PreToolUse Hook 记录 Skill 的使用，找出触发得比预期少的 Skill。
 
-OpenTelemetry 在定 GenAI 的语义约定（还是 Development 状态，已经搬到单独的仓库）：模型调用、检索、记忆、执行工具、调用 Agent、工作流都有对应的 span 和字段。它的好处是不绑厂商，能和后端已有的调用链接到一起。有位候选人答订单失败怎么查时走的就是这条路：失败告警推 webhook，定位日志，沿 trace 看 span 耗时，再归因恢复。这条路能回答哪一步失败、哪一步慢，回答不了答案为什么不对，所以还要加上模型的输入输出。
+OpenTelemetry 在定 GenAI 的语义约定（还是 Development 状态，已经搬到单独的仓库）：模型调用、检索、记忆、执行工具、调用 Agent、工作流都有对应的 span 和字段。它的好处是不绑厂商，能和后端已有的调用链接到一起。有位开发者答订单失败怎么查时走的就是这条路：失败告警推 webhook，定位日志，沿 trace 看 span 耗时，再归因恢复。这条路能回答哪一步失败、哪一步慢，回答不了答案为什么不对，所以还要加上模型的输入输出。
 
 4. 存哪
 
-腾讯社招二面问全链路观测的数据用什么存。这类数据写多读少，要按时间和字段做聚合查询，单条又可能很大。Langfuse 自部署的架构可以当参考：Trace 先整批写进对象存储，Redis 做队列，Worker 异步写入 ClickHouse（存 trace、observation、score），Postgres 存事务数据。要点是元数据进列存，大文本放对象存储，两边的保留期分开定。OpenTelemetry 的约定也推荐生产环境把内容存到外部，span 上只留引用，还能单独控制访问权限。
+腾讯资深二轮问全链路观测的数据用什么存。这类数据写多读少，要按时间和字段做聚合查询，单条又可能很大。Langfuse 自部署的架构可以当参考：Trace 先整批写进对象存储，Redis 做队列，Worker 异步写入 ClickHouse（存 trace、observation、score），Postgres 存事务数据。要点是元数据进列存，大文本放对象存储，两边的保留期分开定。OpenTelemetry 的约定也推荐生产环境把内容存到外部，span 上只留引用，还能单独控制访问权限。
 
-本地跑的 Agent 是另一种情况。快手大模型 Agent 一面问：配置和会话数据放在目录里，会不会有泄露问题？Trace 放在哪里？Claude Code 是在本机明文存到 ~/.claude/projects/ 下，默认留 30 天，周期用 cleanupPeriodDays 调。所以要管好目录权限，别让它进仓库。
+本地跑的 Agent 是另一种情况。快手大模型 Agent 一轮问：配置和会话数据放在目录里，会不会有泄露问题？Trace 放在哪里？Claude Code 是在本机明文存到 ~/.claude/projects/ 下，默认留 30 天，周期用 cleanupPeriodDays 调。所以要管好目录权限，别让它进仓库。
 
 5. 里面有敏感内容
 
@@ -115,7 +115,7 @@ OpenTelemetry 的约定写明，指令、用户消息、模型输出属于敏感
 
 接着会被问「Trace 具体怎么用，有没有通过它分析过中间某个节点出问题」（百度），所以要准备一次真实的查询经历。
 
-面试常问：Agent 的可观测性怎么做？Agent 很容易变成黑盒，任务失败怎么做可观测？执行的时候对你来说是黑盒吗？有没有 Trace、Span 这类调用链记录？Agent 执行 Trace 用什么工具记录？接了 LangSmith 这类轨迹追踪工具吗？Trace 的 Hook 怎么设计，分几层？一次请求在 Trace 上是什么形式？Trace 具体怎么用，会做分析吗？执行监控的主体是大模型，还是固定的脚本或工作流？怎么查看完整执行链路、异常和 Token 消耗？评测时记录哪些 Trace 数据？全链路观测的数据用什么存？配置和会话数据放在目录里会泄露吗，Trace 放在哪里？大量用户上线后，怎么搭观测系统？怎么排查、定位某个订单处理失败？
+交流常问：Agent 的可观测性怎么做？Agent 很容易变成黑盒，任务失败怎么做可观测？执行的时候对你来说是黑盒吗？有没有 Trace、Span 这类调用链记录？Agent 执行 Trace 用什么工具记录？接了 LangSmith 这类轨迹追踪工具吗？Trace 的 Hook 怎么设计，分几层？一次请求在 Trace 上是什么形式？Trace 具体怎么用，会做分析吗？执行监控的主体是大模型，还是固定的脚本或工作流？怎么查看完整执行链路、异常和 Token 消耗？评测时记录哪些 Trace 数据？全链路观测的数据用什么存？配置和会话数据放在目录里会泄露吗，Trace 放在哪里？大量用户上线后，怎么搭观测系统？怎么排查、定位某个订单处理失败？
 
 ## 三、线上怎么发现问题
 
@@ -130,7 +130,7 @@ Anthropic 的评测指南列过用户反馈的缺点：稀疏，用户自己选�
 
 2. 全量看不过来
 
-百度后端 Go/Agent 一面问：最开始怎么自动发现 Agent 执行过程中的问题？ToC 产品每天上万甚至几万条任务，不可能全部再跑一次大模型分析，否则成本翻倍。
+百度后端 Go/Agent 一轮问：最开始怎么自动发现 Agent 执行过程中的问题？ToC 产品每天上万甚至几万条任务，不可能全部再跑一次大模型分析，否则成本翻倍。
 
 一层层筛：
 
@@ -150,9 +150,9 @@ Anthropic 的评测指南列过用户反馈的缺点：稀疏，用户自己选�
 
 4. 剩下那 1%、2%
 
-美团日常一面问：测评只能说明大概率答对，剩下 1%、2% 的错误怎么识别，要不要给最终产出加检测？按能不能校验分。能校验的（SQL 在影子库执行、引用逐条核对、结构化结果查约束）可以在线同步拦；不能校验的异步抽样判。Hamel 的区分是：同步护栏要快，误杀率要低，所以几乎不用又慢又不确定的模型裁判；评估在响应之后异步跑，可以慢。
+美团日常一轮问：测评只能说明大概率答对，剩下 1%、2% 的错误怎么识别，要不要给最终产出加检测？按能不能校验分。能校验的（SQL 在影子库执行、引用逐条核对、结构化结果查约束）可以在线同步拦；不能校验的异步抽样判。Hamel 的区分是：同步护栏要快，误杀率要低，所以几乎不用又慢又不确定的模型裁判；评估在响应之后异步跑，可以慢。
 
-面试常问：用户反馈怎么收集？用户的正负反馈怎么处理？反馈机制有效吗？最开始怎么自动发现 Agent 执行中的问题，每天几万条任务总不能都再跑一遍大模型？任务失败后用户重复提交，从埋点怎么分析？上线后怎么收集对话和 Trace，定时分析生成缺陷报告？是否统计线上有效会话，真实用户的表现和离线评测有什么差异？对复杂执行链和复杂产物，怎么观察线上效果？测评只能说明大概率答对，剩下的错误怎么识别？离线评测全过，线上偶现错误，根因在哪？
+交流常问：用户反馈怎么收集？用户的正负反馈怎么处理？反馈机制有效吗？最开始怎么自动发现 Agent 执行中的问题，每天几万条任务总不能都再跑一遍大模型？任务失败后用户重复提交，从埋点怎么分析？上线后怎么收集对话和 Trace，定时分析生成缺陷报告？是否统计线上有效会话，真实用户的表现和离线评测有什么差异？对复杂执行链和复杂产物，怎么观察线上效果？测评只能说明大概率答对，剩下的错误怎么识别？离线评测全过，线上偶现错误，根因在哪？
 
 ## 四、定位：第一处走偏在哪
 
@@ -166,7 +166,7 @@ Anthropic 的评测指南列过用户反馈的缺点：稀疏，用户自己选�
 
 能不能缩小。Hamel 举的例子：购物助手在第 4 轮答错了退货政策，先把它简化成一句单轮提问，如果还错，说明和对话上下文无关，多半是检索或知识的问题。确实依赖上下文的，可以用 N-1 测试：拿真实对话的前 N-1 轮，只测最后一步。
 
-线上复现不了时，可以看运行痕迹。字节剪映前端一面问：用户反馈 Agent 卡死不动了，怎么排查？那位候选人的答法：本地用断点和二分定位模块；线上按用户 ID 查日志，看最后更新时间，看会话日志有没有循环、内存是否异常、容器是不是一直 running。百度日常实习问的「通过日志能不能定位 Agent 卡在哪里」是同一类。这种多半在 Harness，和模型无关。也可能在前端：Fable 的指南提醒过，用户看不到进度时，先查客户端有没有请求并显示，显示链路没接好，提示词写多少遍「及时汇报」也没用。
+线上复现不了时，可以看运行痕迹。字节剪映前端一轮问：用户反馈 Agent 卡死不动了，怎么排查？那位开发者的拆解思路：本地用断点和二分定位模块；线上按用户 ID 查日志，看最后更新时间，看会话日志有没有循环、内存是否异常、容器是不是一直 running。百度日常项目问的「通过日志能不能定位 Agent 卡在哪里」是同一类。这种多半在 Harness，和模型无关。也可能在前端：Fable 的指南提醒过，用户看不到进度时，先查客户端有没有请求并显示，显示链路没接好，提示词写多少遍「及时汇报」也没用。
 
 2. 找第一处走偏
 
@@ -174,7 +174,7 @@ Anthropic 的评测指南列过用户反馈的缺点：稀疏，用户自己选�
 
 ![](https://pbs.twimg.com/media/HWS05PVbUAAypnS.jpg)
 
-字节二面那一问可以这样答：先端到端判这个任务成没成，再按步骤判：工具选对没有，参数完整吗，空结果和报错处理得怎样，前面的约束还在不在，步数和 Token 正常吗，关键节点到了没有。每一项都算通过率，差的那一段就是方向。第 15 题讲 RAG 排查用的是同一个办法。
+字节二轮那一问可以这样答：先端到端判这个任务成没成，再按步骤判：工具选对没有，参数完整吗，空结果和报错处理得怎样，前面的约束还在不在，步数和 Token 正常吗，关键节点到了没有。每一项都算通过率，差的那一段就是方向。第 15 题讲 RAG 排查用的是同一个办法。
 
 批量看的时候可以做转移失败矩阵：行是最后一个成功的状态，列是第一次失败的状态，格子里是次数。Hamel 和 Shreya 的 Text-to-SQL 例子里，生成 SQL 到执行 SQL 这一格 12 次，决定工具到规划日历只有 2 次，先查哪里一眼就能看出来。
 
@@ -182,7 +182,7 @@ Anthropic 的评测指南列过用户反馈的缺点：稀疏，用户自己选�
 
 快手那一问。对着 Trace 里实际发送的内容，依次问三个问题：
 
-1. 模型看到该看的信息了吗？没有，就是上下文的问题：检索没召回（第 15 题）、压缩丢了（第 5 题）、记忆没取到（第 6 题）、工具结果被截断。这时改提示词、换模型都没用。美团 AI 后端一面问的「RAG 回复差，怎么定位是检索还是生成」就是这一步。
+1. 模型看到该看的信息了吗？没有，就是上下文的问题：检索没召回（第 15 题）、压缩丢了（第 5 题）、记忆没取到（第 6 题）、工具结果被截断。这时改提示词、换模型都没用。美团 AI 后端一轮问的「RAG 回复差，怎么定位是检索还是生成」就是这一步。
 2. 信息都在，指令清楚吗？有没有互相矛盾、含糊的地方？有，就是提示词的问题。
 3. 信息在，指令也清楚，还是错。这时才轮到模型。
 
@@ -208,7 +208,7 @@ Anthropic 的消融用的就是第二行。LangGraph 的 time travel 也能做�
 
 一直好好的突然变差，先把变更时间线和失败率、负反馈曲线叠在一起看。变更包括提示词、模型版本、默认配置、工具定义、依赖、知识库、灰度实验。也可能在服务商那边：Anthropic 2025 年那次是三个基础设施 bug，其中路由错误最高时影响 16% 的 Sonnet 4 请求，约 30% 的 Claude Code 用户至少碰到过一次。自己这边没变，就换个时间、换个区域、换个渠道跑同样的请求对比。
 
-面试常问：用户对一次回答不满意，怎么排查，怎么确定是不是 Prompt 的问题？成功率上不去，怎么区分是大模型的问题，还是 Skill、MCP、工具调用的问题？Agent 返回结果不理想怎么排查？项目怎么构建 Trace，怎么定位问题？有没有通过 Trace 分析过中间某个节点出问题？用户反馈 Agent 卡死不动，怎么排查？通过日志能不能定位 Agent 卡在哪里？输出不按约定输出，和幻觉、降级检索是什么因果关系？
+交流常问：用户对一次回答不满意，怎么排查，怎么确定是不是 Prompt 的问题？成功率上不去，怎么区分是大模型的问题，还是 Skill、MCP、工具调用的问题？Agent 返回结果不理想怎么排查？项目怎么构建 Trace，怎么定位问题？有没有通过 Trace 分析过中间某个节点出问题？用户反馈 Agent 卡死不动，怎么排查？通过日志能不能定位 Agent 卡在哪里？输出不按约定输出，和幻觉、降级检索是什么因果关系？
 
 ## 五、分类：从一条到一类
 
@@ -227,7 +227,7 @@ Nurture Boss（公寓行业的 AI 助手）这么做以后，发现三类问题�
 
 2. 类别怎么定
 
-美团 AI 数据开发一面问：业务反馈零散，表象不同但根因一致，怎么抽象归类？bad case 怎么分类？接着追问：会不会继续往下追，比如意图识别、检索召回、大模型幻觉、权限问题？
+美团 AI 数据开发一轮问：业务反馈零散，表象不同但根因一致，怎么抽象归类？bad case 怎么分类？接着追问：会不会继续往下追，比如意图识别、检索召回、大模型幻觉、权限问题？
 
 可以分两列记：
 
@@ -238,7 +238,7 @@ Nurture Boss（公寓行业的 AI 助手）这么做以后，发现三类问题�
 
 学术上的分类可以当检查清单。MAST 从 150 条多 Agent 轨迹里归出 14 种失败模式，分成系统设计、Agent 之间不对齐、任务校验三大类。
 
-字节前端二面出过一道 AI Coding 题：RAG 知识库收到一批反馈，要做一套机制帮 PM 决定接下来改什么。那位候选人先写脚本清洗归类；关键词匹配有缺陷，想改用 LLM，面试官问成本高怎么办，最后得出设计置信度指标的结论。这和第三节的漏斗是一个思路：规则拿得准的，不花模型的钱。
+字节前端二轮出过一道 AI Coding 题：RAG 知识库收到一批反馈，要做一套机制帮 PM 决定接下来改什么。那位开发者先写脚本清洗归类；关键词匹配有缺陷，想改用 LLM，评审人问成本高怎么办，最后得出设计置信度指标的结论。这和第三节的漏斗是一个思路：规则拿得准的，不花模型的钱。
 
 3. 优先级
 
@@ -250,7 +250,7 @@ Nurture Boss（公寓行业的 AI 助手）这么做以后，发现三类问题�
 
 分类也会过期。Hamel 建议每次大改（新功能、改提示词、换模型、修大 bug）之后重做一遍。
 
-面试常问：bad case 怎么分类，有哪些类别？业务反馈零散，表象不同但根因一致，怎么抽象归类？会不会继续追到意图识别、检索召回、幻觉、权限这些底层问题？Agent 效果一般、有一些 bad case，怎么确定优化方向？怎么按缺陷严重程度定优化优先级？评测结果怎么驱动后续迭代？要把 Agent 效果提上来，除了换模型、加约束，还能怎么优化？RAG 知识库收到一批反馈，怎么做一套机制帮 PM 决定改什么？
+交流常问：bad case 怎么分类，有哪些类别？业务反馈零散，表象不同但根因一致，怎么抽象归类？会不会继续追到意图识别、检索召回、幻觉、权限这些底层问题？Agent 效果一般、有一些 bad case，怎么确定优化方向？怎么按缺陷严重程度定优化优先级？评测结果怎么驱动后续迭代？要把 Agent 效果提上来，除了换模型、加约束，还能怎么优化？RAG 知识库收到一批反馈，怎么做一套机制帮 PM 决定改什么？
 
 ## 六、修和回流：回到哪一层
 
@@ -303,17 +303,17 @@ Anthropic 内部的经验是，Skill 里信号最强的是 Gotchas，从 Claude 
 
 工具上，Langfuse 可以在 Trace 详情里直接把一条加进数据集，数据集每次增删都生成新版本。LangSmith 的规则能把带负反馈的 Trace 自动送进人工标注队列，或者加入数据集。Anthropic 的建议是从 20 到 50 道来自真实失败的题开始，已经上线的产品就翻 bug 记录和客服队列。
 
-面试常问：bad case、good case 是否回流入库？执行失败的结果怎么回流？信息怎么持续积累、更新？用户给了负面反馈，案例要不要沉淀下来？系统怎么根据使用过程和用户反馈持续优化？怎么把线上错例回流到评测集？项目怎么做测试和迭代（测试集、端到端、线上反馈）？发现的代码问题怎么变成新规则，反哺流水线？怎么保证 AI 不重复犯同样的错？
+交流常问：bad case、good case 是否回流入库？执行失败的结果怎么回流？信息怎么持续积累、更新？用户给了负面反馈，案例要不要沉淀下来？系统怎么根据使用过程和用户反馈持续优化？怎么把线上错例回流到评测集？项目怎么做测试和迭代（测试集、端到端、线上反馈）？发现的代码问题怎么变成新规则，反哺流水线？怎么保证 AI 不重复犯同样的错？
 
 ## 七、防污染：哪些不该回流
 
-这个方向只有 3 位作者问到。名创优品：Skill 做 badcase 沉淀时，怎么防止错误的经验和提示词注入，避免个别案例污染？小米：知识准确性由谁校验，从抽取、蒸馏到入库要不要人工审核？一家中厂：网络问题拔网线插一下好了，根因其实是网络波动，这种「假案例」怎么拦？那位候选人当场答没考虑到，面试官明显失望。
+这个方向只有 3 位作者问到。名创优品：Skill 做 badcase 沉淀时，怎么防止错误的经验和提示词注入，避免个别案例污染？小米：知识准确性由谁校验，从抽取、蒸馏到入库要不要人工审核？一家中厂：网络问题拔网线插一下好了，根因其实是网络波动，这种「假案例」怎么拦？那位开发者当场答没考虑到，评审人明显失望。
 
 1. 用户反馈不是真值
 
 2025 年 4 月，OpenAI 的 GPT-4o 更新变得明显谄媚。原因之一是训练里新增了一路点赞点踩的奖励信号，它和另外几项改动合起来，削弱了原本压住谄媚的主信号，用户反馈有时候偏向更顺着自己说的回答。上线前离线评测都好看，小范围 A/B 也显示用户喜欢，只有几位专家说感觉不太对。他们还是上线了，周日晚上先改系统提示词止血，周一开始全量回滚，回滚用了约 24 小时。复盘里的说法是：用户反馈很重要，但正确解读它是自己的责任。
 
-放到 Agent 上也一样。用户点赞的不一定对，点踩的不一定错。美团一场面试问的「有没有用户反馈过 Critic 判断错误，这种 bad case 怎么处理」，就要先判断到底谁错了。反馈是线索，进评测集之前要有人确认期望答案。
+放到 Agent 上也一样。用户点赞的不一定对，点踩的不一定错。美团一场交流问的「有没有用户反馈过 Critic 判断错误，这种 bad case 怎么处理」，就要先判断到底谁错了。反馈是线索，进评测集之前要有人确认期望答案。
 
 2. 有些失败学不到东西
 
@@ -323,7 +323,7 @@ GEPA-Curator（2026 年 10 月的论文）说的就是这件事。失败的来�
 
 3. 案例库里的假案例
 
-拔网线那题的难处在于，操作和恢复同时发生，不等于操作解决了问题。那位候选人事后整理的答法可以参考：入库强制填结构化模板（现象、根因证据、处置方式、验证方法），证明不了命中根因的只算临时规避，标低置信度；案例人工审核；上线后用「命中这条案例之后问题解决了多少」当质量信号，低效的自动下线；带版本，及时清理过期的。
+拔网线那题的难处在于，操作和恢复同时发生，不等于操作解决了问题。那位开发者事后整理的拆解思路可以参考：入库强制填结构化模板（现象、根因证据、处置方式、验证方法），证明不了命中根因的只算临时规避，标低置信度；案例人工审核；上线后用「命中这条案例之后问题解决了多少」当质量信号，低效的自动下线；带版本，及时清理过期的。
 
 小米那一问也落在这里：模型可以抽取和预检，校验责任要落到人，或者有明确负责人的流程上。
 
@@ -333,7 +333,7 @@ GEPA-Curator（2026 年 10 月的论文）说的就是这件事。失败的来�
 
 落到设计上，我会这么做：轨迹和用户内容都当不可信输入；晋升看独立来源的数量，同一来源重复多次不算数；Skill 和规则的改动走审核，能追溯到来源轨迹，能撤销；回流来的规则不能扩大权限（第 20 题）。
 
-面试常问：Skill 做 badcase 沉淀时，怎么防止错误的经验和提示词注入，避免个别案例污染？怎么避免错误知识被持续沉淀？知识准确性由谁校验？从抽取、蒸馏到入库，要不要人工审核？「拔网线就好了」这种假案例怎么拦？有没有用户反馈过 Critic 判断错误，怎么处理？
+交流常问：Skill 做 badcase 沉淀时，怎么防止错误的经验和提示词注入，避免个别案例污染？怎么避免错误知识被持续沉淀？知识准确性由谁校验？从抽取、蒸馏到入库，要不要人工审核？「拔网线就好了」这种假案例怎么拦？有没有用户反馈过 Critic 判断错误，怎么处理？
 
 ## 八、修完怎么防退化
 
@@ -341,11 +341,11 @@ GEPA-Curator（2026 年 10 月的论文）说的就是这件事。失败的来�
 
 字节那一问。同一批题、每题多次，和上一版比（第 4 题第五节），回归集和能力集都跑，按场景分桶看。总分不变可能是一类涨一类跌。过程指标也比：工具调用次数、Token、耗时。
 
-先想清改动的影响范围。提示词和工具定义影响全部任务，Skill 影响触发它的任务，知识库影响相关的检索。字节一场一面问「迭代中怎么保证 Skill 不变差，报告怎么对比新旧」，某大厂测开问「LangChain 升级怎么设计回归测试」，问的都是这个。
+先想清改动的影响范围。提示词和工具定义影响全部任务，Skill 影响触发它的任务，知识库影响相关的检索。字节一场一轮问「迭代中怎么保证 Skill 不变差，报告怎么对比新旧」，某大厂测开问「LangChain 升级怎么设计回归测试」，问的都是这个。
 
 2. 回放和故障注入
 
-美团 AI 后端二面问：自然语言 Skill 怎么测试和调试？会不会回放历史问题或注入已知故障，验证端到端效果？
+美团 AI 后端二轮问：自然语言 Skill 怎么测试和调试？会不会回放历史问题或注入已知故障，验证端到端效果？
 
 回放有两种。录制回放把工具结果固定下来，只测模型和提示词，稳定、便宜，工具变了测不到。活环境回放真调工具，更接近线上，要有沙箱隔离副作用，结果也会变。两种都要，各管一段。故障注入是让工具超时、返回空、返回错误码，看 Agent 怎么处理（第 11 题第十节）。
 
@@ -371,7 +371,7 @@ Anthropic 那次在评测上掉的是 3%，一百条的灰度看不出来。所�
 
 Anthropic 复盘后的新规矩是，可能影响智能水平的改动要加观察期、扩大评测集、逐步放量。OpenAI 的教训是，指标都好看也可能是错的：评测和 A/B 都说好，专家说不对劲，他们现在把定性信号也算作能拦发布的理由。
 
-面试常问：修好一类 bad case 后，怎么发现其他场景有没有退化？迭代中怎么保证 Skill 不变差，报告怎么对比新旧？会回放历史问题或注入已知故障吗？自然语言 Skill 怎么测试和调试？LangChain 升级怎么设计回归测试？Agent 怎么做监控和回滚？波动超过阈值自动回滚，阈值怎么定？自动回滚的触发条件是什么？Agent 服务做了配置热更新、灰度、回滚吗？
+交流常问：修好一类 bad case 后，怎么发现其他场景有没有退化？迭代中怎么保证 Skill 不变差，报告怎么对比新旧？会回放历史问题或注入已知故障吗？自然语言 Skill 怎么测试和调试？LangChain 升级怎么设计回归测试？Agent 怎么做监控和回滚？波动超过阈值自动回滚，阈值怎么定？自动回滚的触发条件是什么？Agent 服务做了配置热更新、灰度、回滚吗？
 
 ## 九、自进化：能不能让它自己回流
 
@@ -396,19 +396,19 @@ Claude Code 的 auto memory 根据用户的纠正和偏好记笔记（第 6 题�
 
 2. 为什么需要门禁
 
-水滴一面问：自进化怎么固定下来，为什么需要门禁？阿里千问二面问：评测结果和 Agent 自动改 Skill 打通了吗？讯飞飞凡计划的面试官直接说：Skill 规模大了，人工维护提示词不可行；模型切换也不能靠人工全量重测，系统要有自进化能力。
+水滴一轮问：自进化怎么固定下来，为什么需要门禁？阿里千问二轮问：评测结果和 Agent 自动改 Skill 打通了吗？讯飞飞凡计划的评审人直接说：Skill 规模大了，人工维护提示词不可行；模型切换也不能靠人工全量重测，系统要有自进化能力。
 
 规模上去以后，这个方向绕不开。可第七节的问题，自动回流一个都少不了，而且没人看着：学到错的，学到一次性的，被注入，越积越长。我那条句式规则就是人手动走完了这条路，自动的只会更快。
 
 我会放三道关：
 
-1. 晋升条件。批量归纳，多次、多来源才写，偶发的丢掉。小厂 zlrs 那场，候选人事后整理的答法是定时扫描案例记忆，把「最近 20 次同类告警处置，15 次都在同一步走错」这种批量归因，一次改写，不逐条打补丁。
-2. 评测不退化。补丁先过回归集。同一份答法里还有给 Skill 调用埋点，统计结果被采纳还是被回退，长期有害的自动降权。
+1. 晋升条件。批量归纳，多次、多来源才写，偶发的丢掉。小厂 zlrs 那场，开发者事后整理的拆解思路是定时扫描案例记忆，把「最近 20 次同类告警处置，15 次都在同一步走错」这种批量归因，一次改写，不逐条打补丁。
+2. 评测不退化。补丁先过回归集。同一份拆解思路里还有给 Skill 调用埋点，统计结果被采纳还是被回退，长期有害的自动降权。
 3. 按影响范围分权限。个人 Agent 写自己的记忆可以放开；共享的 Skill 和系统提示词要人审或者小流量。
 
 没有评测集之前，我不会开全自动：没有尺子，它改好改坏都不知道。我写大扫除那篇时的话是：给个人项目和工程项目投入的验证成本可以不同，但判断效果时，证据该证明什么，不能跟着放宽。
 
-面试常问：Hermes 怎么实现自进化？Agent 自进化的原理是什么，哪些因素会影响它？自进化怎么设计，轨迹层和知识层分别存什么？触发机制是什么，产出有哪些？怎么设计一个自进化的 Agent，怎么判断该形成文档和技能了？Skill 的自我优化怎么设计？Skills 知识进化的流程怎么搭？评测结果和自动改 Skill 打通了吗？自进化怎么固定下来，为什么需要门禁？
+交流常问：Hermes 怎么实现自进化？Agent 自进化的原理是什么，哪些因素会影响它？自进化怎么设计，轨迹层和知识层分别存什么？触发机制是什么，产出有哪些？怎么设计一个自进化的 Agent，怎么判断该形成文档和技能了？Skill 的自我优化怎么设计？Skills 知识进化的流程怎么搭？评测结果和自动改 Skill 打通了吗？自进化怎么固定下来，为什么需要门禁？
 
 ## 十、反过来：让 Agent 查线上问题
 
@@ -440,9 +440,9 @@ Claude Code 的 auto memory 根据用户的纠正和偏好记笔记（第 6 题�
 
 按风险分级：只读分析最安全，先上；提 MR 让人审是第二步；低风险的变更才考虑自动合。Anthropic 那次回测里，给足上下文的 Opus 4.7 能审出那个 bug，Opus 4.6 审不出，审查能不能交给模型，要看模型和上下文。pstack 的作者说可以把用户反馈接进 Slack，bot 自动派 Agent 复现，verification skill 足够好时甚至直接修。我当时持保留态度：这个前提在天天有人维护的代码库里可能成立，在三个月没人碰的项目里大概率不成立。
 
-面试常问：怎么设计一套线上报错自动分析、分类、修复并提 MR 的系统，模块和选型怎么定？实际项目里怎么用 Agent 排查修复线上问题？有没有 AI 线上排查经验？线上只看到一条异常时给 AI 哪些上下文？线上报错或测试结果不符合预期时，怎么用 AI 定位？日志里没打出来的错误怎么办？Agent 分析的根因错了，怎么重新触发诊断？为什么没做自动改代码闭环？上线时有没有修复失败的问题？
+交流常问：怎么设计一套线上报错自动分析、分类、修复并提 MR 的系统，模块和选型怎么定？实际项目里怎么用 Agent 排查修复线上问题？有没有 AI 线上排查经验？线上只看到一条异常时给 AI 哪些上下文？线上报错或测试结果不符合预期时，怎么用 AI 定位？日志里没打出来的错误怎么办？Agent 分析的根因错了，怎么重新触发诊断？为什么没做自动改代码闭环？上线时有没有修复失败的问题？
 
-## 十一、面试怎么答
+## 十一、交流怎么答
 
 两分钟左右的主线：
 
@@ -484,23 +484,23 @@ Claude Code 的 auto memory 根据用户的纠正和偏好记笔记（第 6 题�
 
 ![](https://pbs.twimg.com/media/HWS1NrzaMAA8-gV.jpg)
 
-面试常问：最难定位的一个 bad case 是什么？印象比较深的 bad case？遇到过哪些 bad case，根因是什么，怎么解决？选一个真实的 bad case，讲清 Skill 做了什么判断、工具输出了什么、优化后变了什么？讲一个因为 Harness 没做好导致的问题，怎么排查和解决？讲一个 Agent 效果上的具体问题，怎么迭代改进的？Bad case 怎么优化？这种方式的 bad case 有吗，做得不够好的地方？生成内容会出现哪些质量 bad case？90% 的成功率之外，失败的原因是什么？上线碰到过什么异常，用户有什么反馈？任务先执行再检查，第一个任务就有问题会把错误放大，出现过吗？
+交流常问：最难定位的一个 bad case 是什么？印象比较深的 bad case？遇到过哪些 bad case，根因是什么，怎么解决？选一个真实的 bad case，讲清 Skill 做了什么判断、工具输出了什么、优化后变了什么？讲一个因为 Harness 没做好导致的问题，怎么排查和解决？讲一个 Agent 效果上的具体问题，怎么迭代改进的？Bad case 怎么优化？这种方式的 bad case 有吗，做得不够好的地方？生成内容会出现哪些质量 bad case？90% 的成功率之外，失败的原因是什么？上线碰到过什么异常，用户有什么反馈？任务先执行再检查，第一个任务就有问题会把错误放大，出现过吗？
 
 ## 出处
 
-文中的面试问法都出自下面这些面经，括号里是发帖日期，链到牛客原帖。
+文中的交流问法都出自下面这些复盘帖，括号里是发帖日期，链到技术社区原帖。
 
-- 开头的例子：[快手一面（发券）](https://www.nowcoder.com/feed/main/detail/02dac811205448be9c3b0f146dd68f8b)（10-02） · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17） · [字节二面（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [字节一面（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03）
-- 可观测：[B 站测开一面](https://www.nowcoder.com/feed/main/detail/44d088a151964a17bf46d7b776313253)（08-20） · [上海某独角兽 AI 全栈](https://www.nowcoder.com/feed/main/detail/6468c9ab07664b15901a3470fad6115f)（08-28） · [虾皮 Agent 开发一面（8.27）](https://www.nowcoder.com/feed/main/detail/a4e300dd2c6c47ebb9804c024e8ce5ba)（09-01） · [阿里边缘 BU 一面](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03） · [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [百度 Agent 开发日常实习](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)（09-07） · [格物致信一面](https://www.nowcoder.com/feed/main/detail/f68f0d54184944c391e0d7b6d1bb82c8)（09-07） · [百度 AI 测开一面](https://www.nowcoder.com/feed/main/detail/1992e19e6a3c401e9d07349988f5dbfd)（09-08） · [帆软后端二面](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010)（09-14） · [某 Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)（09-18） · [阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22） · [腾讯社招二面](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)（09-23） · [腾讯社招一面](https://www.nowcoder.com/feed/main/detail/668c7f4007b44fc7b878f55eb01e6e11)（09-23） · [快手大模型 Agent 研发一面](https://www.nowcoder.com/discuss/932315325276618752)（09-23） · [影石移动端一面](https://www.nowcoder.com/discuss/934609223642542080)（09-30） · [快手一面（发券）](https://www.nowcoder.com/feed/main/detail/02dac811205448be9c3b0f146dd68f8b)（10-02） · [字节一面（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [同花顺一面](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10）
-- 讲一个真实的 bad case：[作业帮一面](https://www.nowcoder.com/feed/main/detail/21ca46108ebf479fb8056c6e9f61d42f)（09-05） · [阿里 Token Foundry 二面](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)（09-08） · [百度 Agent Harness 一面](https://www.nowcoder.com/discuss/926928449204129792)（09-08） · [某小厂 Agent 开发实习](https://www.nowcoder.com/feed/main/detail/2f4e4cde4e524a16aae5f55a89c49273)（09-11） · [韶音 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)（09-12） · [金山数娱 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13） · [美团一面（Agent 工作流）](https://www.nowcoder.com/feed/main/detail/9829290b37464ac99152a7b37ee9a2ba)（09-16） · [携程 AI 应用开发二面](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)（09-18） · [4399 Agent 开发](https://www.nowcoder.com/feed/main/detail/b040e00a505344deac8f0d2b4968b171)（09-18） · [vivo Agent 开发线下面](https://www.nowcoder.com/discuss/932016298563809280)（09-22） · [淘天供应链 AI 应用研发一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)（09-23） · [美团 AI 后端一二面（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [海底捞 AI 工程师实习一面](https://www.nowcoder.com/feed/main/detail/17ac832a4f644705a52b007f351bd485)（10-12） · [滴滴企业级算法实习一面](https://www.nowcoder.com/feed/main/detail/ea411234bf9f4e129eb5b8711861d6a3)（10-16）
-- 用户说不好，怎么定位到哪一层：[元戎启行前端三面](https://www.nowcoder.com/feed/main/detail/d7a30a4061eb4da4acf5fca1d6a9b861)（08-27） · [百度秋招 Agent 一二三面](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9)（08-28） · [百度 AI 测开一面](https://www.nowcoder.com/feed/main/detail/1992e19e6a3c401e9d07349988f5dbfd)（09-08） · [字节 TikTok Shop 后端一面](https://www.nowcoder.com/feed/main/detail/7d69dfb74b0e4d90a3231a0283f8233f)（09-08） · [广州某中小厂 Python 后端实习](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf)（09-09） · [某 Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)（09-18） · [字节剪映前端一面](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22） · [快手一面（发券）](https://www.nowcoder.com/feed/main/detail/02dac811205448be9c3b0f146dd68f8b)（10-02） · [字节二面（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
-- 回流：[虾皮 Agent 开发一面（8.27）](https://www.nowcoder.com/feed/main/detail/a4e300dd2c6c47ebb9804c024e8ce5ba)（09-01） · [字节前端二面](https://www.nowcoder.com/discuss/925810899087101952)（09-05） · [帆软后端二面](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010)（09-14） · [度小满 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)（09-30） · [美团 AI 后端一二面（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [字节一面（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [理想汽车 IT 全栈交付培养生一面](https://www.nowcoder.com/discuss/938122023392366592)（10-09） · [拼多多 Agent 一面（10.8）](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de)（10-09） · [美团 Agent 一面](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)（10-12） · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [广州卓越教育后端](https://www.nowcoder.com/feed/main/detail/84ff04f6ff2c4db2bcb62ee60bd6a784)（10-15） · [携程 Agent 一面](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)（10-17）
-- 自进化：[小红书 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/e319aadc79a9479397a6661a7f5ca088)（08-24） · [水滴质量一面](https://www.nowcoder.com/feed/main/detail/13f249a698cb4672992eefb9003d5e07)（09-08） · [小厂 zlrs Agent 工程师一面](https://www.nowcoder.com/discuss/927944523437674496)（09-11） · [新旦智能 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/299d356b23044bf39fb29e7f8569761d)（09-14） · [东方财富一面](https://www.nowcoder.com/feed/main/detail/1de289019a1542659820e66c330795d1)（09-18） · [阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22） · [阿里云 Agent 开发一二面](https://www.nowcoder.com/feed/main/detail/fee780e1140147fbbad0f23a74e265c6)（10-05） · [理想汽车 IT 全栈交付培养生一面](https://www.nowcoder.com/discuss/938122023392366592)（10-09） · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [科大讯飞飞凡计划](https://www.nowcoder.com/feed/main/detail/23401c14bf8f4fc2b4818f6cb8586049)（10-13）
-- 反过来：让 Agent 查线上问题：[途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18） · [百度后端开发二面](https://www.nowcoder.com/discuss/920032929164578816)（08-20） · [字节大模型应用开发一面](https://www.nowcoder.com/discuss/926086211272196096)（09-06） · [百度 Agent Harness 一面](https://www.nowcoder.com/discuss/926928449204129792)（09-08） · [美团容器平台 Java 开发](https://www.nowcoder.com/feed/main/detail/91e3b76eabd140bdbed20dc43724b396)（09-12） · [小米后端二面](https://www.nowcoder.com/discuss/929769764719775744)（09-16） · [无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)（10-10） · [同花顺一面](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10） · [网易互娱 AI 应用开发日常实习](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361)（10-16）
-- 分类、优先级、优化方向：[B 站 Agent 二面](https://www.nowcoder.com/discuss/919630524673458176)（08-19） · [懂车帝 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6)（08-28） · [拼多多 Agent 复活赛一面](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4)（09-03） · [字节前端二面](https://www.nowcoder.com/discuss/925810899087101952)（09-05） · [美团 AI 数据开发一面](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044)（09-23） · [同花顺一面](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10）
-- 修完怎么防退化：[深信服 Agent 三面](https://www.nowcoder.com/feed/main/detail/b64e8fddbfc642ec9aa33bcdb9aab9aa)（08-23） · [蚂蚁 Agent 开发复活赛二面](https://www.nowcoder.com/feed/main/detail/beae35cec366487a918abee5421216f2)（09-09） · [美团 AI 后端二面](https://www.nowcoder.com/discuss/929087871779110912)（09-14） · [字节 AI Infra 一面](https://www.nowcoder.com/feed/main/detail/a1ce24c561874141abe6ba18a466f982)（09-14） · [字节一面](https://www.nowcoder.com/feed/main/detail/b3e46272ca98477a9a58398cf4c02069)（09-22） · [字节一面（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
-- 线上怎么发现问题：[美团 Agent 开发日常一面](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25） · [元戎启行前端三面](https://www.nowcoder.com/feed/main/detail/d7a30a4061eb4da4acf5fca1d6a9b861)（08-27） · [百度后端 Go/Agent 一面](https://www.nowcoder.com/discuss/922907945363349504)（08-28） · [字节一面（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [同花顺一面](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10）
-- 防污染：[名创优品 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [小米后端 Java 一面](https://www.nowcoder.com/feed/main/detail/ec9340e947aa4613a284688e00ec4f5d)（08-27） · [某中厂 AI 全栈一面](https://www.nowcoder.com/discuss/926232883432296448)（09-06）
-- 正文引了但没计数：[美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280)（09-10）
+- 开头的例子：[快手一轮（发券）](https://www.nowcoder.com/feed/main/detail/02dac811205448be9c3b0f146dd68f8b)（10-02） · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17） · [字节二轮（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [字节一轮（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03）
+- 可观测：[B 站测开一轮](https://www.nowcoder.com/feed/main/detail/44d088a151964a17bf46d7b776313253)（08-20） · [上海某独角兽 AI 全栈](https://www.nowcoder.com/feed/main/detail/6468c9ab07664b15901a3470fad6115f)（08-28） · [虾皮 Agent 开发一轮（8.27）](https://www.nowcoder.com/feed/main/detail/a4e300dd2c6c47ebb9804c024e8ce5ba)（09-01） · [阿里边缘 BU 一轮](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03） · [百度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [百度 Agent 开发日常项目](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)（09-07） · [格物致信一轮](https://www.nowcoder.com/feed/main/detail/f68f0d54184944c391e0d7b6d1bb82c8)（09-07） · [百度 AI 测开一轮](https://www.nowcoder.com/feed/main/detail/1992e19e6a3c401e9d07349988f5dbfd)（09-08） · [帆软后端二轮](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010)（09-14） · [某 Agent 开发复盘帖](https://www.nowcoder.com/discuss/930572525178748928)（09-18） · [阿里千问二轮](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22） · [腾讯资深二轮](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)（09-23） · [腾讯资深一轮](https://www.nowcoder.com/feed/main/detail/668c7f4007b44fc7b878f55eb01e6e11)（09-23） · [快手大模型 Agent 研发一轮](https://www.nowcoder.com/discuss/932315325276618752)（09-23） · [影石移动端一轮](https://www.nowcoder.com/discuss/934609223642542080)（09-30） · [快手一轮（发券）](https://www.nowcoder.com/feed/main/detail/02dac811205448be9c3b0f146dd68f8b)（10-02） · [字节一轮（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [同花顺一轮](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10）
+- 讲一个真实的 bad case：[作业帮一轮](https://www.nowcoder.com/feed/main/detail/21ca46108ebf479fb8056c6e9f61d42f)（09-05） · [阿里 Token Foundry 二轮](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)（09-08） · [百度 Agent Harness 一轮](https://www.nowcoder.com/discuss/926928449204129792)（09-08） · [某小厂 Agent 开发实战](https://www.nowcoder.com/feed/main/detail/2f4e4cde4e524a16aae5f55a89c49273)（09-11） · [韶音 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)（09-12） · [金山数娱 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13） · [美团一轮（Agent 工作流）](https://www.nowcoder.com/feed/main/detail/9829290b37464ac99152a7b37ee9a2ba)（09-16） · [携程 AI 应用开发二轮](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)（09-18） · [4399 Agent 开发](https://www.nowcoder.com/feed/main/detail/b040e00a505344deac8f0d2b4968b171)（09-18） · [vivo Agent 开发线下面](https://www.nowcoder.com/discuss/932016298563809280)（09-22） · [淘天供应链 AI 应用研发一轮](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)（09-23） · [美团 AI 后端一二轮（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [海底捞 AI 工程师实战一轮](https://www.nowcoder.com/feed/main/detail/17ac832a4f644705a52b007f351bd485)（10-12） · [滴滴企业级算法实战一轮](https://www.nowcoder.com/feed/main/detail/ea411234bf9f4e129eb5b8711861d6a3)（10-16）
+- 用户说不好，怎么定位到哪一层：[元戎启行前端三轮](https://www.nowcoder.com/feed/main/detail/d7a30a4061eb4da4acf5fca1d6a9b861)（08-27） · [百度年度 Agent 一二三轮](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9)（08-28） · [百度 AI 测开一轮](https://www.nowcoder.com/feed/main/detail/1992e19e6a3c401e9d07349988f5dbfd)（09-08） · [字节 TikTok Shop 后端一轮](https://www.nowcoder.com/feed/main/detail/7d69dfb74b0e4d90a3231a0283f8233f)（09-08） · [广州某中小厂 Python 后端实战](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf)（09-09） · [某 Agent 开发复盘帖](https://www.nowcoder.com/discuss/930572525178748928)（09-18） · [字节剪映前端一轮](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22） · [快手一轮（发券）](https://www.nowcoder.com/feed/main/detail/02dac811205448be9c3b0f146dd68f8b)（10-02） · [字节二轮（10.12）](https://www.nowcoder.com/feed/main/detail/63e2f08340594129b803aa6e6ea43a5f)（10-12） · [某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
+- 回流：[虾皮 Agent 开发一轮（8.27）](https://www.nowcoder.com/feed/main/detail/a4e300dd2c6c47ebb9804c024e8ce5ba)（09-01） · [字节前端二轮](https://www.nowcoder.com/discuss/925810899087101952)（09-05） · [帆软后端二轮](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010)（09-14） · [度小满 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)（09-30） · [美团 AI 后端一二轮（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [字节一轮（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [理想汽车 IT 全栈交付培养生一轮](https://www.nowcoder.com/discuss/938122023392366592)（10-09） · [拼多多 Agent 一轮（10.8）](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de)（10-09） · [美团 Agent 一轮](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)（10-12） · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [广州卓越教育后端](https://www.nowcoder.com/feed/main/detail/84ff04f6ff2c4db2bcb62ee60bd6a784)（10-15） · [携程 Agent 一轮](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)（10-17）
+- 自进化：[小红书 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/e319aadc79a9479397a6661a7f5ca088)（08-24） · [水滴质量一轮](https://www.nowcoder.com/feed/main/detail/13f249a698cb4672992eefb9003d5e07)（09-08） · [小厂 zlrs Agent 工程师一轮](https://www.nowcoder.com/discuss/927944523437674496)（09-11） · [新旦智能 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/299d356b23044bf39fb29e7f8569761d)（09-14） · [东方财富一轮](https://www.nowcoder.com/feed/main/detail/1de289019a1542659820e66c330795d1)（09-18） · [阿里千问二轮](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22） · [阿里云 Agent 开发一二轮](https://www.nowcoder.com/feed/main/detail/fee780e1140147fbbad0f23a74e265c6)（10-05） · [理想汽车 IT 全栈交付培养生一轮](https://www.nowcoder.com/discuss/938122023392366592)（10-09） · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12） · [科大讯飞飞凡计划](https://www.nowcoder.com/feed/main/detail/23401c14bf8f4fc2b4818f6cb8586049)（10-13）
+- 反过来：让 Agent 查线上问题：[途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18） · [百度后端开发二轮](https://www.nowcoder.com/discuss/920032929164578816)（08-20） · [字节大模型应用开发一轮](https://www.nowcoder.com/discuss/926086211272196096)（09-06） · [百度 Agent Harness 一轮](https://www.nowcoder.com/discuss/926928449204129792)（09-08） · [美团容器平台 Java 开发](https://www.nowcoder.com/feed/main/detail/91e3b76eabd140bdbed20dc43724b396)（09-12） · [小米后端二轮](https://www.nowcoder.com/discuss/929769764719775744)（09-16） · [无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)（10-10） · [同花顺一轮](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10） · [网易互娱 AI 应用开发日常项目](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361)（10-16）
+- 分类、优先级、优化方向：[B 站 Agent 二轮](https://www.nowcoder.com/discuss/919630524673458176)（08-19） · [懂车帝 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6)（08-28） · [拼多多 Agent 复活赛一轮](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4)（09-03） · [字节前端二轮](https://www.nowcoder.com/discuss/925810899087101952)（09-05） · [美团 AI 数据开发一轮](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044)（09-23） · [同花顺一轮](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10）
+- 修完怎么防退化：[深信服 Agent 三轮](https://www.nowcoder.com/feed/main/detail/b64e8fddbfc642ec9aa33bcdb9aab9aa)（08-23） · [蚂蚁 Agent 开发复活赛二轮](https://www.nowcoder.com/feed/main/detail/beae35cec366487a918abee5421216f2)（09-09） · [美团 AI 后端二轮](https://www.nowcoder.com/discuss/929087871779110912)（09-14） · [字节 AI Infra 一轮](https://www.nowcoder.com/feed/main/detail/a1ce24c561874141abe6ba18a466f982)（09-14） · [字节一轮](https://www.nowcoder.com/feed/main/detail/b3e46272ca98477a9a58398cf4c02069)（09-22） · [字节一轮（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 线上怎么发现问题：[美团 Agent 开发日常一轮](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df)（08-25） · [元戎启行前端三轮](https://www.nowcoder.com/feed/main/detail/d7a30a4061eb4da4acf5fca1d6a9b861)（08-27） · [百度后端 Go/Agent 一轮](https://www.nowcoder.com/discuss/922907945363349504)（08-28） · [字节一轮（260901）](https://www.nowcoder.com/feed/main/detail/fa50ef5521f84cb788f911cd31e5a98a)（10-03） · [同花顺一轮](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)（10-10）
+- 防污染：[名创优品 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c)（08-26） · [小米后端 Java 一轮](https://www.nowcoder.com/feed/main/detail/ec9340e947aa4613a284688e00ec4f5d)（08-27） · [某中厂 AI 全栈一轮](https://www.nowcoder.com/discuss/926232883432296448)（09-06）
+- 正文引了但没计数：[美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280)（09-10）
 - 外部资料：Anthropic [An update on recent Claude Code quality reports](https://www.anthropic.com/engineering/april-23-postmortem)（2026-04-23）、[A postmortem of three recent issues](https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues)（2025-09-17）、[Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)（2026-01-09）、[Reasoning models don't always say what they think](https://www.anthropic.com/research/reasoning-models-dont-say-think)（2025-04-03）· Thariq Shihipar [Lessons from building Claude Code: How we use skills](https://claude.com/blog/lessons-from-building-claude-code-how-we-use-skills)（2026-06-03）· Claude [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)、[Dreams](https://platform.claude.com/docs/en/managed-agents/dreams)（11-04 读取）· Claude Code 文档 [Monitoring](https://code.claude.com/docs/en/monitoring-usage)、[Hooks](https://code.claude.com/docs/en/hooks)、[Data usage](https://code.claude.com/docs/en/data-usage)、[Memory](https://code.claude.com/docs/en/memory)、[Commands](https://code.claude.com/docs/en/commands)（11-04 读取）· OpenAI [Expanding on what we missed with sycophancy](https://openai.com/index/expanding-on-sycophancy/)（2025-05-02）、[Trace grading](https://developers.openai.com/api/docs/guides/trace-grading)、[Evaluation flywheel cookbook](https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel)（已归档，11-04 读取）· OpenAI Agents SDK [Tracing](https://openai.github.io/openai-agents-python/tracing/)（11-04 读取）· Hamel Husain、Shreya Shankar [AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/)（2026-09-21 更新）· Hamel Husain [A Field Guide to Rapidly Improving AI Products](https://hamel.dev/blog/posts/field-guide/)（2025-03-24）· [OpenTelemetry GenAI 语义约定](https://github.com/open-telemetry/semantic-conventions-genai)（11-04 读取）· Langfuse [Concepts](https://langfuse.com/docs/observability/data-model)、[Self-hosting](https://langfuse.com/self-hosting)、[Datasets](https://langfuse.com/docs/evaluation/experiments/datasets)（11-04 读取）· LangSmith [Observability concepts](https://docs.langchain.com/langsmith/observability-concepts)、[Online evaluations](https://docs.langchain.com/langsmith/online-evaluations)、[Automation rules](https://docs.langchain.com/langsmith/rules)、[Insights](https://docs.langchain.com/langsmith/insights)（11-04 读取）· LangGraph [Use time-travel](https://docs.langchain.com/oss/python/langgraph/use-time-travel)（11-04 读取）· Hermes Agent [README](https://github.com/NousResearch/hermes-agent)、[Skills](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)、[Memory](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory)、[Curator](https://hermes-agent.nousresearch.com/docs/user-guide/features/curator)（11-04 读取）· Google [SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/)（11-04 读取）· 论文 [MAST](https://arxiv.org/abs/2503.13657)、[GEPA](https://arxiv.org/abs/2507.19457)、[Trace2Skill](https://arxiv.org/abs/2603.25158)、[PoisonedEvolution](https://arxiv.org/abs/2608.05563)、[GEPA-Curator](https://arxiv.org/abs/2610.37651)
 - 我自己的文章：[DeepSeek Harness 的「验尸」哲学](https://x.com/cxjwin/article/2087980295001866708)（08-14）· [AI 又升级了，我攒的提示词该大扫除了](https://x.com/cxjwin/article/2096429153461637160)（09-06）· [让 agent 自己验收：pstack 指南解读](https://x.com/cxjwin/article/2096204795732508761)（09-05）· [AI 时代，你为什么要有自己的测试集？](https://x.com/cxjwin/article/2074352457711587796)（07-07）· [谁说学霸 AI 不爱作弊？](https://x.com/cxjwin/article/2071420131725689089)（06-29）· [别再指望 AI 自觉了：用 Hooks 把 Claude Code 管起来](https://x.com/cxjwin/article/2058725874921545782)（05-25）· [X 自动发文 Skill 更新：代码能复制了，还挖出一个分叉](https://x.com/cxjwin/article/2087473434020479407)（08-12）· [62 分钟交卷，Token 用了预算的 192 倍](https://x.com/cxjwin/article/2100289856635383880)（09-17）· [炸裂，Anthropic 给 Opus 5 删掉了 80% 的系统提示词](https://x.com/cxjwin/article/2080750936138625040)（07-25）

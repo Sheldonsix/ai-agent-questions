@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 24. 工具很多怎么选对：二十个和两百个是两种问题"
+title: "Agent 专题 24. 工具很多怎么选对：二十个和两百个是两种问题"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2121798967440871436"
 published: 2026-11-15
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 24. 工具很多怎么选对：二十个和两百个是两种问题
+# Agent 专题 24. 工具很多怎么选对：二十个和两百个是两种问题
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月15日 10:54  
@@ -16,19 +16,19 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 24. 工具很多怎么选对：二十个和两百个是两种问题](https://pbs.twimg.com/media/HXIj3OlaQAEYOHS.jpg)
+![Agent 专题 24. 工具很多怎么选对：二十个和两百个是两种问题](https://pbs.twimg.com/media/HXIj3OlaQAEYOHS.jpg)
 
-百度一场 AIGC 多模态智能体二面，先问现在大约十个工具时怎么识别出正确的 Tool，接着问扩到几百或几千个，怎么保证命中率。深信服一场 Agent 开发实习二面问，现在 100 多个工具，AI 想调用的时候能找到自己想要的接口吗？怎么保障？
+百度一场 AIGC 多模态智能体二轮，先问现在大约十个工具时怎么识别出正确的 Tool，接着问扩到几百或几千个，怎么保证命中率。深信服一场 Agent 开发实战二轮问，现在 100 多个工具，AI 想调用的时候能找到自己想要的接口吗？怎么保障？
 
 假设一个企业助手接了代码托管、工单、聊天、日历、文档五个 MCP Server，加起来 120 个工具。用户说「把昨天那个 bug 的进展同步到群里」。助手得先查到这个 bug，可是名字里带 search 的工具有四个。查到以后要发消息，发到群和发给个人又是两个工具。工具只有十来个时，难处在这种相近的工具之间挑对。到了 120 个，先要处理的是这些定义还放不放得进上下文。
 
-这是 Agent 高频面试题单第 24 题。原题单记了 16 位作者、18 场面试。这次重读了库里留有链接、还能看到正文的 515 篇面经，其中 18 位作者在 21 场面试里遇到了这道题。下表按作者数排序，一场面试可以问到几个方向。
+这是 Agent 核心技术专题第 24 题。原专题目录记了 16 位作者、18 场交流。这次重读了库里留有链接、还能看到正文的 515 篇复盘帖，其中 18 位作者在 21 场交流里遇到了这道题。下表按作者数排序，一场交流可以问到几个方向。
 
 ![](https://pbs.twimg.com/media/HXIjhZnagAAbGCT.jpg)
 
 __XPOSTER_v1f0x_TABLE_1__
 
-「选得对不对怎么评测」的 3 场里，有 2 场来自同一位候选人，问的都是这位候选人做过的 Skill 路由评测。
+「选得对不对怎么评测」的 3 场里，有 2 场来自同一位开发者，问的都是这位开发者做过的 Skill 路由评测。
 
 ## 一、120 个工具，出的是两种问题
 
@@ -36,7 +36,7 @@ __XPOSTER_v1f0x_TABLE_1__
 
 第二种是分不清。同一篇文章写，最常见的失败是选错工具和填错参数，工具名字相近时尤其多，举的例子是 notification-send-user 和 notification-send-channel。Claude 的工具搜索文档给了一个经验值：可用工具超过 30 到 50 个，Claude 选对工具的能力会下降。OpenAI 的 Function Calling 指南建议，一轮开始时可用的函数尽量少于 20 个，并注明这只是软性建议。OpenAI 讲怎么构建 Agent 的那份指南说，问题不只在数量，还在工具之间是否相似、重叠：有的系统能用好 15 个以上界限清楚的工具，有的不到 10 个互相重叠的工具就已经吃力（第 3 题引过）。
 
-所以二十个工具和两百个工具是两种问题。二十个装得下，要处理的是相近工具之间选错。百度一场 Agent 开发一面问的就是这个：Agent 有 20 个 Tool，怎么避免 LLM 选错 Tool？到了两百个，光定义就接近一个窗口，先要决定哪些定义进上下文，进来的那一小批仍然可能相近。
+所以二十个工具和两百个工具是两种问题。二十个装得下，要处理的是相近工具之间选错。百度一场 Agent 开发一轮问的就是这个：Agent 有 20 个 Tool，怎么避免 LLM 选错 Tool？到了两百个，光定义就接近一个窗口，先要决定哪些定义进上下文，进来的那一小批仍然可能相近。
 
 办法按代价从低到高排，下面三节依次讲。
 
@@ -46,7 +46,7 @@ __XPOSTER_v1f0x_IMAGE_3__
 
 ## 二、先把工具本身收拾好
 
-网易一场 Agent 开发一面问，怎么设计 Tool 的 description 来提升调用准确率？写描述之前还有两步：先减，再起名。
+网易一场 Agent 开发一轮问，怎么设计 Tool 的 description 来提升调用准确率？写描述之前还有两步：先减，再起名。
 
 第一步是减。Anthropic 讲工具写法的文章说，一个常见错误是把现成的接口原样一个个包成工具。例子里，工单 Server 把 ticket_list、ticket_get、ticket_list_comments 各包成一个工具，而助手查 bug 进展时三个总是连着调。可以合成一个 ticket_get_progress，一次返回状态、负责人和最近几条评论。那篇文章自己的例子是用一个 schedule_event 代替 list_users、list_events、create_event。Claude 的工具定义文档给了另一种合并方式：create_pr、review_pr、merge_pr 合成一个工具，用 action 参数区分，理由是工具少而全，选的时候歧义就少。助手用不到的管理接口，比如改权限、删项目，就不接进来。假设这样清完，120 个剩下 50 个。
 
@@ -60,7 +60,7 @@ chat_send_channel_message 也一样，写明「往群里发消息，发给个人
 
 ## 三、装不下：延迟加载，先搜再用
 
-快手电商一场后端实习一面，先问模型怎么判断要调哪些工具（原理在第 27 题），接着问：如果 Agent 有几千个工具，怎么避免把所有工具描述都放进上下文？
+快手电商一场后端实战一轮，先问模型怎么判断要调哪些工具（原理在第 27 题），接着问：如果 Agent 有几千个工具，怎么避免把所有工具描述都放进上下文？
 
 做法是只让少数工具常驻，其余的先不进上下文，模型要用时先搜。以 Claude API 为例，请求里照样带上全部工具定义，不常用的加 defer_loading: true，再放一个搜索工具。
 
@@ -74,7 +74,7 @@ __XPOSTER_v1f0x_IMAGE_7__
 
 代价是多一步搜索，会加延迟。文档的建议是，工具有 10 个以上、定义超过 1 万 token、工具越加选得越差，或者聚合了多个 MCP Server，值得开；不到 10 个、每个请求都会用到全部工具，直接加载更合适。Claude Code 默认对 MCP 工具延迟加载，会话开始只带工具名和各 Server 的说明。OpenAI 的 API 也有 tool_search，它建议把延迟的函数按领域放进命名空间：模型一开始只看到命名空间的名字和描述，每个命名空间最好少于 10 个函数。两家都把新找到的工具追加在上下文后面，前面的内容不动，提示词缓存不会因此失效（第 12 题）。
 
-用的平台没有这个能力，或者工具清单要按租户、按项目现查，就得自己做检索。深信服那场二面后面还问了一句：工具检索是怎么做的？
+用的平台没有这个能力，或者工具清单要按租户、按项目现查，就得自己做检索。深信服那场二轮后面还问了一句：工具检索是怎么做的？
 
 做法是给每个工具的名字、描述和参数名建索引，按查询取前几个候选交给模型。触发方式有两种：应用在调模型之前，拿用户这句话去检索；或者把检索包成一个工具，让模型自己决定什么时候搜、搜什么。后一种两家的 API 都支持，Claude 允许自定义的搜索工具返回工具引用、由 API 展开，OpenAI 有由应用执行查找的模式。
 
@@ -82,12 +82,12 @@ __XPOSTER_v1f0x_IMAGE_7__
 
 1. 搜不到就选不到。模型只能在候选里选，检索的召回率就是选对率的上限。用户说「同步到群里」，工具描述写的是「向指定频道发送消息」，关键词对不上。描述同时是索引。Claude 文档的建议是，描述里要有用户描述任务时会用的词，找不到工具时先往描述里补常用关键词。Claude Code 的文档还提醒，匹配时只读描述靠前的部分，要被搜到的词得放在前面。
 2. 一句话要用几个工具，一次检索不够。应用拿整句话去检索，前五个可能全是聊天工具，查工单的那个进不来。让模型自己搜，它可以先搜工单，查到 bug 以后再搜发消息的工具。
-3. 搜空了不报错。Claude 的搜索工具没有匹配时返回空列表，不算错误，模型可能就此认为没有这个能力。文档的做法是在系统提示词里写明有哪几类工具可以搜，给的例句是「You can search for tools to interact with Slack, GitHub, and Jira.」，并且观察模型实际搜到了哪些工具，据此改描述。深信服那场二面还问，当前给的工具解决不了问题怎么办？可以让模型换个说法再搜一次，确实没有，就告诉用户缺哪种能力，不拿相近的工具硬凑。
+3. 搜空了不报错。Claude 的搜索工具没有匹配时返回空列表，不算错误，模型可能就此认为没有这个能力。文档的做法是在系统提示词里写明有哪几类工具可以搜，给的例句是「You can search for tools to interact with Slack, GitHub, and Jira.」，并且观察模型实际搜到了哪些工具，据此改描述。深信服那场二轮还问，当前给的工具解决不了问题怎么办？可以让模型换个说法再搜一次，确实没有，就告诉用户缺哪种能力，不拿相近的工具硬凑。
 4. 候选回来还是相近。上面那次搜索同时返回了发到群和发给个人两个工具，模型还得靠第二节写的名字和描述来分。
 
 ## 四、还分不清：按领域分层，或者换一种接口
 
-顺丰一场 AI 全栈二面问，工具数量多的时候，你是怎么控制大模型选哪个工具的，有没有做控制？
+顺丰一场 AI 全栈二轮问，工具数量多的时候，你是怎么控制大模型选哪个工具的，有没有做控制？
 
 能由代码决定的先由代码决定。流程走到某一步只该用某几个工具，就只开放那几个。OpenAI 的 allowed_tools 可以不改工具列表，只把模型能调的范围限制在一个子集里，文档说这样做是为了保住提示词缓存。某一步必须调某个工具，两家都能用 tool_choice 指定，Claude 的文档注明不是每个模型和设置都支持强制调用。
 
@@ -99,19 +99,19 @@ __XPOSTER_v1f0x_IMAGE_7__
 
 ## 五、Skill 很多时怎么办
 
-字节业务中台一场 AI 全栈日常实习面问，有 100 个 Skill 和 100 个 MCP 该怎么处理，怎么让 Agent 精确匹配到你写的 MCP？一家小厂的 AI Agent 工程师一面出了道开放题：runtime 里有 500 到 800 个 Skill，怎么管理、保证上下文健康、一次调用命中该命中的？字节泛抖音一场 Agent 全栈一面问，一个项目里最多能加载多少个 Skill？
+字节业务中台一场 AI 全栈日常实战轮问，有 100 个 Skill 和 100 个 MCP 该怎么处理，怎么让 Agent 精确匹配到你写的 MCP？一家小厂的 AI Agent 工程师一轮出了道开放题：runtime 里有 500 到 800 个 Skill，怎么管理、保证上下文健康、一次调用命中该命中的？字节泛抖音一场 Agent 全栈一轮问，一个项目里最多能加载多少个 Skill？
 
 Skill 常驻在上下文里的只有名字和描述，正文用到才加载（第 8 题）。数量上去以后，碰到的还是那两种问题。以 Claude Code 为例，文档没有给「最多多少个」的数，给的是清单的预算：按模型上下文窗口的 1% 算，超了就从最少调用的 Skill 开始丢描述，只留名字。每条的描述加 when_to_use 最多 1,536 个字符。名字都还在，模型用来匹配请求的关键词少了。
 
-办法和工具是同一个顺序。先清理：Claude Code 的 /skill-doctor 会列出每个 Skill 占多少上下文、被调用过几次，从没用过又占得多的先关。再合并相近的，在描述里写明什么时候不用。然后按目录、项目或角色挂载，不相关的不让模型看到。到了几百个，和工具一样，先检索候选再让模型选。度小满一场一面问，系统有几十个 Skill，每次调用都把它们放进上下文，Token 消耗大、命中率下降，怎么优化？如果放进去的是全文，先改成只常驻名字和描述，再做上面的前两步。几十个还用不到检索。
+办法和工具是同一个顺序。先清理：Claude Code 的 /skill-doctor 会列出每个 Skill 占多少上下文、被调用过几次，从没用过又占得多的先关。再合并相近的，在描述里写明什么时候不用。然后按目录、项目或角色挂载，不相关的不让模型看到。到了几百个，和工具一样，先检索候选再让模型选。度小满一场一轮问，系统有几十个 Skill，每次调用都把它们放进上下文，Token 消耗大、命中率下降，怎么优化？如果放进去的是全文，先改成只常驻名字和描述，再做上面的前两步。几十个还用不到检索。
 
-美团一场 AI 后端二面连着问了四句。怎么路由、冲突怎么处理、怎么持续提升准确率这三句，和清单预算、换模型后路由会变，都在第 17 题第八节。第四句是 Skill 增多导致上下文膨胀怎么办，答的就是上面的预算和清理。三层治理和两阶段检索的细节在第 8 题。
+美团一场 AI 后端二轮连着问了四句。怎么路由、冲突怎么处理、怎么持续提升准确率这三句，和清单预算、换模型后路由会变，都在第 17 题第八节。第四句是 Skill 增多导致上下文膨胀怎么办，答的就是上面的预算和清理。三层治理和两阶段检索的细节在第 8 题。
 
 至于「精确匹配到你写的 MCP」，回到第二节：工具名加服务前缀，描述写清什么时候用。Claude Code 里还可以写 Server 说明，告诉模型这个 Server 管哪类任务、什么时候该来搜它的工具。
 
 ## 六、怎么知道选对了
 
-科大讯飞一场 AI 应用一面问，Skill 路由评测主要评什么、怎么做？路由差是不是只改 description，Skill 很多或功能重叠时怎么办？同一位候选人在东方财富的 AI 应用一面被问：除了描述，误路由还有什么原因，Skill 数量有影响吗？路由怎么量化，什么阈值放行？百度那场 Agent 开发一面问，Agent 的 Tool Calling 应该怎么评估？Skill 的触发评测怎么配正反例，第 8 题讲过，这里讲工具这一侧。
+科大讯飞一场 AI 应用一轮问，Skill 路由评测主要评什么、怎么做？路由差是不是只改 description，Skill 很多或功能重叠时怎么办？同一位开发者在东方财富的 AI 应用一轮被问：除了描述，误路由还有什么原因，Skill 数量有影响吗？路由怎么量化，什么阈值放行？百度那场 Agent 开发一轮问，Agent 的 Tool Calling 应该怎么评估？Skill 的触发评测怎么配正反例，第 8 题讲过，这里讲工具这一侧。
 
 评测集从真实请求里取，每条标上期望调用的工具。例子那句话期望的是 ticket_search、ticket_get_progress、chat_send_channel_message。还要配上长得像、答案不同的请求，比如「把那个开源库 issue 的进展发给小王」，期望的是 repo_issue_search 和 chat_send_direct_message。Anthropic 提醒，一个任务可能有几条都对的路径，期望工具别标得太死。
 
@@ -129,7 +129,7 @@ __XPOSTER_v1f0x_IMAGE_8__
 
 阈值没有通用的数，可以这样定。改之前先跑一遍当基线。改描述只对着一部分用例改，留一部分不看，Anthropic 优化自己的工具时就用留出的测试集防过拟合。每条多跑几次，他们讲子 Agent 的那篇文章里，有个回归只在两次运行中的一次出现。除了总分，还要看哪些用例从对变成了错。放行的条件可以定成：留出的用例不比基线差，要治的那一对混淆确实少了。发消息、改数据这类有副作用的工具，选错的代价高，光靠准确率不够，要在执行前加确认和拦截（第 11 题第七节）。
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 **两分钟主线**
 
@@ -156,13 +156,13 @@ __XPOSTER_v1f0x_IMAGE_9__
 
 ## 出处
 
-面经按发帖人记述转述。原题单和本次复核的样本范围、收录条件有差别。
+复盘帖按发帖人记述转述。原专题目录和本次复核的样本范围、收录条件有差别。
 
-- 工具多了怎么选对：[快手一面](https://www.nowcoder.com/feed/main/detail/8b684580bd464a19b45bcf600e004f82) · [深信服 Agent 开发实习一二面](https://www.nowcoder.com/feed/main/detail/14b2c379ae434062a009aefea9fc5df9) · [金山数娱 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88) · [拼多多 Agent 一面](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba) · [去哪儿一面](https://www.nowcoder.com/discuss/931958559204470784) · [金 9 银 10 真的是 28 的天堂吗](https://www.nowcoder.com/feed/main/detail/c7bb3d5f19104b4b8d2c0866ca9655b4) · [百度 AIGC 多模态智能体二面](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc) · [字节业务中台 AI 全栈日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [顺丰 AI 全栈二面](https://www.nowcoder.com/discuss/939846943163826176)。
-- Skill 多了怎么管、怎么路由：[快手一面](https://www.nowcoder.com/feed/main/detail/8b684580bd464a19b45bcf600e004f82) · [小厂 AI Agent 工程师一面](https://www.nowcoder.com/discuss/927944523437674496) · [美团 AI 后端二面](https://www.nowcoder.com/discuss/929087871779110912) · [度小满一面](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574) · [去哪儿一面](https://www.nowcoder.com/discuss/931958559204470784) · [科大讯飞 AI 应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886) · [东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf) · [字节业务中台 AI 全栈日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [字节 Agent 全栈一面（泛抖音）](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113) · [快手 AI 全栈一面（10-14）](https://www.nowcoder.com/discuss/939918937486016512)。
-- 定义占上下文和按需加载：[B 站 AI 应用 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [九号公司 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/c0b53fdd38e041d2bc779753d04ee2ce) · [深信服 Agent 开发实习一二面](https://www.nowcoder.com/feed/main/detail/14b2c379ae434062a009aefea9fc5df9) · [快手电商后端实习一面](https://www.nowcoder.com/feed/main/detail/78fc3b815b4a4b3bb27d642fb53da16b) · [小厂 AI Agent 工程师一面](https://www.nowcoder.com/discuss/927944523437674496) · [美团 AI 后端二面](https://www.nowcoder.com/discuss/929087871779110912) · [度小满一面](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574) · [百度后端开发一面](https://www.nowcoder.com/discuss/932313667943616512) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 描述怎么写，重叠冲突怎么办：[美团 AI 后端二面](https://www.nowcoder.com/discuss/929087871779110912) · [去哪儿一面](https://www.nowcoder.com/discuss/931958559204470784) · [科大讯飞 AI 应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886) · [东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf) · [快手 AI 全栈一面（10-14）](https://www.nowcoder.com/discuss/939918937486016512) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 选得对不对怎么评测：[科大讯飞 AI 应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886) · [金 9 银 10 真的是 28 的天堂吗](https://www.nowcoder.com/feed/main/detail/c7bb3d5f19104b4b8d2c0866ca9655b4) · [东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)。
+- 工具多了怎么选对：[快手一轮](https://www.nowcoder.com/feed/main/detail/8b684580bd464a19b45bcf600e004f82) · [深信服 Agent 开发实战一二轮](https://www.nowcoder.com/feed/main/detail/14b2c379ae434062a009aefea9fc5df9) · [金山数娱 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88) · [拼多多 Agent 一轮](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba) · [去哪儿一轮](https://www.nowcoder.com/discuss/931958559204470784) · [金 9 银 10 真的是 28 的天堂吗](https://www.nowcoder.com/feed/main/detail/c7bb3d5f19104b4b8d2c0866ca9655b4) · [百度 AIGC 多模态智能体二轮](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc) · [字节业务中台 AI 全栈日常项目](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [顺丰 AI 全栈二轮](https://www.nowcoder.com/discuss/939846943163826176)。
+- Skill 多了怎么管、怎么路由：[快手一轮](https://www.nowcoder.com/feed/main/detail/8b684580bd464a19b45bcf600e004f82) · [小厂 AI Agent 工程师一轮](https://www.nowcoder.com/discuss/927944523437674496) · [美团 AI 后端二轮](https://www.nowcoder.com/discuss/929087871779110912) · [度小满一轮](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574) · [去哪儿一轮](https://www.nowcoder.com/discuss/931958559204470784) · [科大讯飞 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886) · [东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf) · [字节业务中台 AI 全栈日常项目](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [字节 Agent 全栈一轮（泛抖音）](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113) · [快手 AI 全栈一轮（10-14）](https://www.nowcoder.com/discuss/939918937486016512)。
+- 定义占上下文和按需加载：[B 站 AI 应用 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [九号公司 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/c0b53fdd38e041d2bc779753d04ee2ce) · [深信服 Agent 开发实战一二轮](https://www.nowcoder.com/feed/main/detail/14b2c379ae434062a009aefea9fc5df9) · [快手电商后端实战一轮](https://www.nowcoder.com/feed/main/detail/78fc3b815b4a4b3bb27d642fb53da16b) · [小厂 AI Agent 工程师一轮](https://www.nowcoder.com/discuss/927944523437674496) · [美团 AI 后端二轮](https://www.nowcoder.com/discuss/929087871779110912) · [度小满一轮](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574) · [百度后端开发一轮](https://www.nowcoder.com/discuss/932313667943616512) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 描述怎么写，重叠冲突怎么办：[美团 AI 后端二轮](https://www.nowcoder.com/discuss/929087871779110912) · [去哪儿一轮](https://www.nowcoder.com/discuss/931958559204470784) · [科大讯飞 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886) · [东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf) · [快手 AI 全栈一轮（10-14）](https://www.nowcoder.com/discuss/939918937486016512) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 选得对不对怎么评测：[科大讯飞 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886) · [金 9 银 10 真的是 28 的天堂吗](https://www.nowcoder.com/feed/main/detail/c7bb3d5f19104b4b8d2c0866ca9655b4) · [东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)。
 
 外部资料按正文用到的顺序分组。文中的数字都带着原文的条件，换一组工具就不是这个数。
 

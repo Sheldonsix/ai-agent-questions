@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 23. Workflow 和 Agent 怎么选：哪些步骤写死，哪些交给模型"
+title: "Agent 专题 23. Workflow 和 Agent 怎么选：哪些步骤写死，哪些交给模型"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2121443670566322342"
 published: 2026-11-14
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 23. Workflow 和 Agent 怎么选：哪些步骤写死，哪些交给模型
+# Agent 专题 23. Workflow 和 Agent 怎么选：哪些步骤写死，哪些交给模型
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月14日 11:22  
@@ -16,17 +16,17 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 23. Workflow 和 Agent 怎么选：哪些步骤写死，哪些交给模型](https://pbs.twimg.com/media/HXDgiNnaAAAZHyz.jpg)
+![Agent 专题 23. Workflow 和 Agent 怎么选：哪些步骤写死，哪些交给模型](https://pbs.twimg.com/media/HXDgiNnaAAAZHyz.jpg)
 
-千问一场 AI 研发一面，记下来的第一问是：你理解的 Agent 是什么？什么样的场景适合用 Agent，什么样的场景适合固定的 Workflow？第二问里接着问，哪些部分做固定流程，哪些交给模型决策？阿里 Token Foundry 一场 AI 应用研发二面，候选人讲项目时用了「受控 Agent Workflow」这个说法，面试官追问：具体受控在哪里？
+千问一场 AI 研发一轮，记下来的第一问是：你理解的 Agent 是什么？什么样的场景适合用 Agent，什么样的场景适合固定的 Workflow？第二问里接着问，哪些部分做固定流程，哪些交给模型决策？阿里 Token Foundry 一场 AI 应用研发二轮，开发者讲项目时用了「受控 Agent Workflow」这个说法，评审人追问：具体受控在哪里？
 
 拿一张退款申请来说。把分类、查订单、按规则判断、生成回复写成几步依次调用，这是 Workflow。给模型查订单、查政策、追问用户、发起退款几个工具，让它自己定下一步，这是 Agent。样本里被追问的项目，有几个是两样拼在一起的，追问也就落在哪几步写死、哪几步交给模型、各自为什么。
 
-这是 Agent 高频面试题单第 23 题。原题单记了 17 位作者、23 场面试。这次重读了库里留有链接、还能看到正文的 515 篇面经，其中 26 位作者在 37 场面试里遇到了这道题。下表按作者数排序，一场面试可以问到几个方向。
+这是 Agent 核心技术专题第 23 题。原专题目录记了 17 位作者、23 场交流。这次重读了库里留有链接、还能看到正文的 515 篇复盘帖，其中 26 位作者在 37 场交流里遇到了这道题。下表按作者数排序，一场交流可以问到几个方向。
 
 ![](https://pbs.twimg.com/media/HXDgkYFbYAAf84G.jpg)
 
-第四行的 8 场里，有 6 场是同一位候选人带着同一段改造经历去不同公司面的，这一行按 3 位作者看。
+第四行的 8 场里，有 6 场是同一位开发者带着同一段改造经历去不同公司面的，这一行按 3 位作者看。
 
 ## 一、同一张退款申请，两种写法
 
@@ -50,7 +50,7 @@ Workflow 没写到的情况，落在开发和人工客服身上。Agent 能接�
 
 ## 二、区别在哪：下一步由谁定
 
-字节一场 AI Agent 开发一面问，你怎么理解 Agent 和 Workflow 的区别？B 站一场 Agent 二面问的是 Workflow 和一个整体的 Agent 有什么区别。
+字节一场 AI Agent 开发一轮问，你怎么理解 Agent 和 Workflow 的区别？B 站一场 Agent 二轮问的是 Workflow 和一个整体的 Agent 有什么区别。
 
 Anthropic 2024 年 12 月的文章「Building effective agents」把两者都归在 agentic systems 下面，再按架构分开：Workflow 是用预先定义的代码路径把模型和工具编排起来的系统；Agent 是模型动态地指挥自己的流程和工具使用、对怎么完成任务保有控制权的系统。LangGraph 文档的说法差不多：Workflow 有预先确定的代码路径，按一定的顺序运行；Agent 是动态的，自己定流程和工具的用法。
 
@@ -58,17 +58,17 @@ Anthropic 2024 年 12 月的文章「Building effective agents」把两者都归
 
 Workflow 里模型也在做决定。Anthropic 那篇文章列了五种 Workflow 模式：提示链（prompt chaining）、路由（routing）、并行（parallelization）、编排者与工作者（orchestrator-workers）、评估者与优化者（evaluator-optimizer）。路由是让模型或者传统分类器选一条分支。编排者与工作者这一种，子任务有几个、各是什么，由负责编排的模型按输入现拆。这些决定都发生在代码留好的位置上：分支就那几条，拆完派出去、收回来再汇总，这个骨架不变。Agent 的循环里，调哪个工具、调几次、什么时候停，没有事先画好的线。
 
-字节电商一场日常一面追问：用户是在和 Agent 对话，还是直接和大模型对话？你的系统到底属于 Agent、Workflow 还是 Skill？（Skill 是写给模型看的做事说明，三者的关系第六节讲。）小红书一场 Product Engineer 一面的问法是：现在更像是把 LLM 当一个功能点使用，还是 Agent？
+字节电商一场日常一轮追问：用户是在和 Agent 对话，还是直接和大模型对话？你的系统到底属于 Agent、Workflow 还是 Skill？（Skill 是写给模型看的做事说明，三者的关系第六节讲。）小红书一场 Product Engineer 一轮的问法是：现在更像是把 LLM 当一个功能点使用，还是 Agent？
 
 判断自己的系统算哪一种，可以去找决定下一步的那段代码。是 if/else 或者固定的调用顺序，这一段是 Workflow。是「模型返回了工具调用就执行，没有就结束」的循环，这一段是 Agent。只调一次模型、输出直接给用户，两种都算不上。OpenAI 的 Agent 构建指南说，接了模型但不用它来控制流程执行的应用，比如简单聊天机器人、单轮调用、情感分类器，不算 agent。一个系统里可以几种都有，按段说。
 
-这份指南里 workflow 一词的用法和 Anthropic 不同，指的是为了达成用户目标要执行的那串步骤，agent 是用模型来管这串步骤怎么走的系统。面试里对方说的 Workflow 是哪个意思，拿不准可以先确认。
+这份指南里 workflow 一词的用法和 Anthropic 不同，指的是为了达成用户目标要执行的那串步骤，agent 是用模型来管这串步骤怎么走的系统。交流里对方说的 Workflow 是哪个意思，拿不准可以先确认。
 
 这题只讲路径由谁定。Agent 这个词怎么定义在第 21 题，Agent 内部是每步现定还是先列计划在第 14 题，多 Agent 怎么拆在第 3 题，入口怎么分流在第 17 题，LangGraph 怎么把流程画成图、拖拽式平台搭的流程算哪一种在第 10 题。
 
 ## 三、怎么选
 
-美团一场 AI 后端一面和淘天一场 AI 一面，都把区别和适用场景放在一句里问：两者有什么区别，分别适合哪些场景？
+美团一场 AI 后端一轮和淘天一场 AI 一轮，都把区别和适用场景放在一句里问：两者有什么区别，分别适合哪些场景？
 
 先问能不能更简单。Anthropic 那篇文章建议找尽可能简单的方案，只在需要时加复杂度，这可能意味着根本不做 agentic 系统。它的理由是这类系统常常拿延迟和成本去换任务表现，而很多应用把单次模型调用配上检索和示例优化好，通常就够了。
 
@@ -82,17 +82,17 @@ OpenAI 的指南列了三类适合做成 agent 的流程：要做复杂决策的
 
 退款这件事拆开看，两边都占。7 天内没拆封这一类，步骤列得出来，量大，用户在线等，适合写死。「左耳有杂音」「少发了充电线」这一类，说法各不相同，要读聊天记录和照片，适合交给模型判断。钱退出去撤不回，不管前面是谁判的，退款这一步都留在代码里。
 
-同一位候选人在两场面试里被从两头问过。小鹏汽车一场端侧 Agent 一面先问，同一个问题多次运行，工具调用的先后顺序会不会不一样？接着问，为什么不用固定代码的 Workflow，而是用 prompt 描述流程？美团一场 Agent 一面先问，两个 QA 同时输入相同的查询，Agent 给出的报告是否一致？接着问，整体流程用的是 Workflow，为什么这个场景适合 Workflow？
+同一位开发者在两场交流里被从两头问过。小鹏汽车一场端侧 Agent 一轮先问，同一个问题多次运行，工具调用的先后顺序会不会不一样？接着问，为什么不用固定代码的 Workflow，而是用 prompt 描述流程？美团一场 Agent 一轮先问，两个 QA 同时输入相同的查询，Agent 给出的报告是否一致？接着问，整体流程用的是 Workflow，为什么这个场景适合 Workflow？
 
 两场都是先问结果稳不稳定，再问为什么这么选。答的时候把「一致」说细。Workflow 能保证的是步骤和顺序不变。分支由模型选的地方、节点里由模型生成的文字，两次仍然可能不一样。业务要的如果是两个人查同一件事拿到同样的结论，固定步骤再加上结构化的结论字段更容易做到。只要求最后答案对、不在乎中间怎么查的，可以接受 Agent 每次路径不同，用评测盯结果（第 4 题）。
 
-蚂蚁一场 AI Agent 开发一面问，项目为什么采用 Agent Teams 架构，相比 Workflow 编排有什么优势？下一问是，线上要求全流程自动化、不依赖人工审核，怎么保证系统稳定、结果可靠？选了更自主的一边，接下来要回答的就是靠什么兜住。
+蚂蚁一场 AI Agent 开发一轮问，项目为什么采用 Agent Teams 架构，相比 Workflow 编排有什么优势？下一问是，线上要求全流程自动化、不依赖人工审核，怎么保证系统稳定、结果可靠？选了更自主的一边，接下来要回答的就是靠什么兜住。
 
 ## 四、两样怎么拼，「受控」在哪
 
-字节一场全栈二面先问：你说 Agent 应该自主判断、决策，实际又用固定的 Workflow 编排，这是怎么考虑的？是否希望整个流程的骨架和功能点固定下来？隔了几问又问：冲突处理、失败处理这些链路，是提前用 Workflow 编排好的，还是部分交给大模型判断，只在关键节点做约束？
+字节一场全栈二轮先问：你说 Agent 应该自主判断、决策，实际又用固定的 Workflow 编排，这是怎么考虑的？是否希望整个流程的骨架和功能点固定下来？隔了几问又问：冲突处理、失败处理这些链路，是提前用 Workflow 编排好的，还是部分交给大模型判断，只在关键节点做约束？
 
-拼法有两种，阿里优酷一场二面的一问把两种都点到了：Workflow 是由程序直接触发，还是封装成工具交给 Agent 调用？
+拼法有两种，阿里优酷一场二轮的一问把两种都点到了：Workflow 是由程序直接触发，还是封装成工具交给 Agent 调用？
 
 第一种，外层是 Workflow，某个节点里放一个 Agent。退款可以这么写：
 
@@ -121,7 +121,7 @@ Anthropic 2026 年 10 月有一篇讲把子 Agent 并回主循环的文章，分
 
 ## 五、Workflow 改成 Agent 加 Skill，什么时候再写回去
 
-这个方向只有 3 位作者。百度一场 Agent 后端三面问：原来的 Workflow 是什么样，后来为什么改成 Agent 和 Skill？同一位候选人在快手一场 AI 全栈一面被要求把 Workflow 和 Skill 的优缺点各说一遍，在度小满一场 AI 全栈二面被问，两种方式哪一种回答更准确？另外两位，无锡赫玛科技一场面试问的是，为什么后期取消了独立的分类器，改成把各个分类沉淀为独立的 Skill 动态挂载；帆软一场后端二面问的是，从 Workflow 改造成 LangGraph 中心调度 Agent，思路是什么。
+这个方向只有 3 位作者。百度一场 Agent 后端三轮问：原来的 Workflow 是什么样，后来为什么改成 Agent 和 Skill？同一位开发者在快手一场 AI 全栈一轮被要求把 Workflow 和 Skill 的优缺点各说一遍，在度小满一场 AI 全栈二轮被问，两种方式哪一种回答更准确？另外两位，无锡赫玛科技一场交流问的是，为什么后期取消了独立的分类器，改成把各个分类沉淀为独立的 Skill 动态挂载；帆软一场后端二轮问的是，从 Workflow 改造成 LangGraph 中心调度 Agent，思路是什么。
 
 为什么改。设想退款的 Workflow 上线半年，质量问题、少发配件、签收人不对、过了 7 天但物流延误，每种例外一条分支，改一条要把别的分支重测一遍。这是 OpenAI 指南里规则难维护的那一类。改法是把退款怎么判写成一份 Skill，政策条款、要哪些证据、什么情况转人工都写在里面，模型按情况走。Anthropic 2026 年那篇文章提到，他们常见到的方案里有意图分类器和固定的多步推理流水线，得到的反馈往往是，这些结构大多在替模型做它已经不需要别人代劳的事。无锡赫玛那一问里去掉分类器的做法，第 17 题第七节讲过。
 
@@ -129,7 +129,7 @@ Anthropic 2026 年 10 月有一篇讲把子 Agent 并回主循环的文章，分
 
 度小满那一问，哪种更准确，要拿数据答。同一批历史工单两边各跑一遍，常规单和例外单分开统计：常规单看 Agent 加 Skill 有没有比原来差，例外单看它接住了多少、又新错了多少。没跑过这个对比，就说没跑过。百度那场还追问，如果多花约一分钟能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？可以按单子分：用户在线等的常规单走快的路径；本来就要人工复核的疑难单，多等一分钟换准确率。
 
-什么时候再写回去。阿里优酷那场二面问过：为什么现阶段还需要较多人工交互？如果流程已经稳定，是不是该进一步提高自动化程度？这一问说的是少让人参与。流程稳定以后，同样的话也可以对着模型问：这几步还需要它每次现定吗？
+什么时候再写回去。阿里优酷那场二轮问过：为什么现阶段还需要较多人工交互？如果流程已经稳定，是不是该进一步提高自动化程度？这一问说的是少让人参与。流程稳定以后，同样的话也可以对着模型问：这几步还需要它每次现定吗？
 
 翻 Agent 的运行记录。某一类单子每次都是同样的工具顺序、没有追问，比如 7 天内没拆封的，这条路径可以写成代码：每一步少一次模型调用，延迟和成本降下来，步骤也能复现。做法是在入口加一个判断，命中的走写死的路径，其余的留给 Agent，这又回到了路由（第 17 题）。除了路径反复一样，还有几个信号：这类输入量大，省下的延迟和成本算得出来；出过一次不该发生的写操作；合规要求每步留痕。这一段是我的判断，手头几份资料没有给过固化的标准。
 
@@ -137,15 +137,15 @@ Anthropic 2026 年 10 月有一篇讲把子 Agent 并回主循环的文章，分
 
 ## 六、Skill、Workflow、Agent 是什么关系
 
-字节一场后端一面问，Skill、Workflow、Agent 三者的联系和区别是什么？懂车帝一场 AI Agent 一面把 Tool 也加进来，问四样东西各自承担什么职责、有什么区别。
+字节一场后端一轮问，Skill、Workflow、Agent 三者的联系和区别是什么？懂车帝一场 AI Agent 一轮把 Tool 也加进来，问四样东西各自承担什么职责、有什么区别。
 
-第 7 题第四节的答法是三个词不在一层：系统是 Agent，因为有循环在跑；Skill 是它的说明书；Workflow 是其中某几段写死的链路。放到退款的例子里，Agent 是读消息、调工具、看结果的那个循环，Skill 是退款怎么判的那份说明，Workflow 是从校验结论到退款的那段代码，Tool 是 get_order 这样的单个动作。字节电商那场问系统到底属于哪一种，可以按这个答：三样都有，各在哪一段。
+第 7 题第四节的拆解思路是三个词不在一层：系统是 Agent，因为有循环在跑；Skill 是它的说明书；Workflow 是其中某几段写死的链路。放到退款的例子里，Agent 是读消息、调工具、看结果的那个循环，Skill 是退款怎么判的那份说明，Workflow 是从校验结论到退款的那段代码，Tool 是 get_order 这样的单个动作。字节电商那场问系统到底属于哪一种，可以按这个答：三样都有，各在哪一段。
 
 懂车帝那场接着问：什么情况下更适合用 Skill，什么情况下需要设计 Workflow？有哪些业务场景必须依赖 Workflow 才能实现？Skill 和 Workflow 写的都是一件事按什么步骤做，差别在谁来执行这些步骤。Skill 由模型读了照着做，能跳过用不上的步骤，能应付没写到的情况，也可能漏掉一步。Workflow 由代码执行，一步不多，一步不少。步骤是经验和建议、允许看情况调整的，写成 Skill。顺序本身是规定、漏一步要赔钱或者要追责的，写成 Workflow，比如退款前的校验和审批、每步都要留痕的合规流程。
 
 字节后端那场还问，项目为什么要用一个 Agent，而不是直接写一个 Skill 嵌进去？Skill 自己不会跑，要有一个循环来读它、用它，第 7 题第四节展开过。
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 **两分钟主线**
 
@@ -172,13 +172,13 @@ Anthropic 2026 年 10 月有一篇讲把子 Agent 并回主循环的文章，分
 
 ## 出处
 
-面经按发帖人记述转述。原题单和本次复核的样本范围、收录条件有差别。
+复盘帖按发帖人记述转述。原专题目录和本次复核的样本范围、收录条件有差别。
 
-- 两者的区别：[淘天 AI 一面](https://www.nowcoder.com/feed/main/detail/8e5fb9efdc154b9e913a2c8bde2a2a0b) · [B 站 Agent 二面](https://www.nowcoder.com/discuss/919630524673458176) · [小红书 Agent 开发二面](https://www.nowcoder.com/feed/main/detail/9f7361c709f4413396988b4f334a0d6f) · [名创优品 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c) · [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280) · [字节抖音电商客户端一面](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9) · [字节电商日常一面（中国交易与广告）](https://www.nowcoder.com/feed/main/detail/45e715fbedcb4c1c93a968647823214c) · [小红书 Product Engineer 一面](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4) · [美团 Agent 一面](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace) · [字节业务中台 AI 全栈日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [字节 AI Agent 开发一面](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 选型和适用场景：[淘天 AI 一面](https://www.nowcoder.com/feed/main/detail/8e5fb9efdc154b9e913a2c8bde2a2a0b) · [虾皮 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/79fe3fc8f8cb4c4d9beca478f4279e3a) · [小红书与百度合帖（百度部分）](https://www.nowcoder.com/feed/main/detail/e319aadc79a9479397a6661a7f5ca088) · [蚂蚁 AI Agent 开发一面](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [懂车帝 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6) · [阿里 Token Foundry AI 应用研发二面](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61) · [阿里优酷二面](https://www.nowcoder.com/feed/main/detail/13bdf306b95f4cc9b6fafeec2e74ad70) · [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280) · [小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [经纬恒润 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b) · [美团 Agent 一面](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace) · [字节业务中台 AI 全栈日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)。
-- 哪些固定、哪些交给模型：[百度后端 Go/Agent 一面](https://www.nowcoder.com/discuss/922907945363349504) · [阿里国际 Agent 开发三面](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd) · [百度一面（9.1）](https://www.nowcoder.com/feed/main/detail/22468da481974784bb19116f5b0134c1) · [抖音电商后端开发一面](https://www.nowcoder.com/discuss/925065999378829312) · [阿里 Token Foundry AI 应用研发二面](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61) · [阿里优酷二面](https://www.nowcoder.com/feed/main/detail/13bdf306b95f4cc9b6fafeec2e74ad70) · [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [字节抖音电商 Agent 开发一二三面（二面）](https://www.nowcoder.com/discuss/937314680270311424) · [百度前端面试](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d) · [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)。
-- 从 Workflow 改成 Agent 或 Skill：[快手 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491) · [百度后端一面](https://www.nowcoder.com/discuss/924730985210458112) · [快手 AI 全栈二面](https://www.nowcoder.com/discuss/926528416512315392) · [帆软后端二面](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010) · [美团 AI 后端二面](https://www.nowcoder.com/discuss/929087871779110912) · [百度 Agent 后端三面](https://www.nowcoder.com/discuss/931476137576845312) · [度小满 AI 全栈二面](https://www.nowcoder.com/discuss/931952631340077056) · [无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)。
-- Skill、Workflow、Agent 的关系：[懂车帝 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6) · [字节电商日常一面（中国交易与广告）](https://www.nowcoder.com/feed/main/detail/45e715fbedcb4c1c93a968647823214c) · [字节后端一面](https://www.nowcoder.com/feed/main/detail/6b68d99d9ff74e4f920d7527a8fb27c0)。
+- 两者的区别：[淘天 AI 一轮](https://www.nowcoder.com/feed/main/detail/8e5fb9efdc154b9e913a2c8bde2a2a0b) · [B 站 Agent 二轮](https://www.nowcoder.com/discuss/919630524673458176) · [小红书 Agent 开发二轮](https://www.nowcoder.com/feed/main/detail/9f7361c709f4413396988b4f334a0d6f) · [名创优品 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c) · [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280) · [字节抖音电商客户端一轮](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9) · [字节电商日常一轮（中国交易与广告）](https://www.nowcoder.com/feed/main/detail/45e715fbedcb4c1c93a968647823214c) · [小红书 Product Engineer 一轮](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4) · [美团 Agent 一轮](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace) · [字节业务中台 AI 全栈日常项目](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [字节 AI Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 选型和适用场景：[淘天 AI 一轮](https://www.nowcoder.com/feed/main/detail/8e5fb9efdc154b9e913a2c8bde2a2a0b) · [虾皮 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/79fe3fc8f8cb4c4d9beca478f4279e3a) · [小红书与百度合帖（百度部分）](https://www.nowcoder.com/feed/main/detail/e319aadc79a9479397a6661a7f5ca088) · [蚂蚁 AI Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [懂车帝 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6) · [阿里 Token Foundry AI 应用研发二轮](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61) · [阿里优酷二轮](https://www.nowcoder.com/feed/main/detail/13bdf306b95f4cc9b6fafeec2e74ad70) · [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280) · [小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [经纬恒润 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b) · [美团 Agent 一轮](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace) · [字节业务中台 AI 全栈日常项目](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447) · [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)。
+- 哪些固定、哪些交给模型：[百度后端 Go/Agent 一轮](https://www.nowcoder.com/discuss/922907945363349504) · [阿里国际 Agent 开发三轮](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd) · [百度一轮（9.1）](https://www.nowcoder.com/feed/main/detail/22468da481974784bb19116f5b0134c1) · [抖音电商后端开发一轮](https://www.nowcoder.com/discuss/925065999378829312) · [阿里 Token Foundry AI 应用研发二轮](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61) · [阿里优酷二轮](https://www.nowcoder.com/feed/main/detail/13bdf306b95f4cc9b6fafeec2e74ad70) · [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [字节抖音电商 Agent 开发一二三轮（二轮）](https://www.nowcoder.com/discuss/937314680270311424) · [百度前端交流](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d) · [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)。
+- 从 Workflow 改成 Agent 或 Skill：[快手 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491) · [百度后端一轮](https://www.nowcoder.com/discuss/924730985210458112) · [快手 AI 全栈二轮](https://www.nowcoder.com/discuss/926528416512315392) · [帆软后端二轮](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010) · [美团 AI 后端二轮](https://www.nowcoder.com/discuss/929087871779110912) · [百度 Agent 后端三轮](https://www.nowcoder.com/discuss/931476137576845312) · [度小满 AI 全栈二轮](https://www.nowcoder.com/discuss/931952631340077056) · [无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)。
+- Skill、Workflow、Agent 的关系：[懂车帝 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6) · [字节电商日常一轮（中国交易与广告）](https://www.nowcoder.com/feed/main/detail/45e715fbedcb4c1c93a968647823214c) · [字节后端一轮](https://www.nowcoder.com/feed/main/detail/6b68d99d9ff74e4f920d7527a8fb27c0)。
 
 外部资料按用途分组。
 

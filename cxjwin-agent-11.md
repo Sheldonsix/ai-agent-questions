@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 11. 工具调用失败、超时、参数出错怎么处理"
+title: "Agent 专题 11. 工具调用失败、超时、参数出错怎么处理"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2117430813214298597"
 published: 2026-11-03
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 11. 工具调用失败、超时、参数出错怎么处理
+# Agent 专题 11. 工具调用失败、超时、参数出错怎么处理
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月3日 09:37  
@@ -16,19 +16,19 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 11. 工具调用失败、超时、参数出错怎么处理](https://pbs.twimg.com/media/HXpcUvibsAAZ8J4.jpg)
+![Agent 专题 11. 工具调用失败、超时、参数出错怎么处理](https://pbs.twimg.com/media/HXpcUvibsAAZ8J4.jpg)
 
-OPPO 一面问过一个很直接的问题：Agent 调用工具时，如果参数错误、执行失败或超时，你会怎么处理？
+OPPO 一轮问过一个很直接的问题：Agent 调用工具时，如果参数错误、执行失败或超时，你会怎么处理？
 
-百度 Agent 一面把这一问拆成了一串：错误重试是所有错误都会重试吗？参数错误怎么处理？工具有超时吗？工具是并发调用的吗？幂等性具体怎么保证？
+百度 Agent 一轮把这一问拆成了一串：错误重试是所有错误都会重试吗？参数错误怎么处理？工具有超时吗？工具是并发调用的吗？幂等性具体怎么保证？
 
 这两场合起来，差不多就是这道题的全部。它考的是你有没有把「工具会失败」当成常态来设计：失败分几种，哪种该重试、哪种该改参数、哪种该停下来问人，重试之前有没有想过会不会重复执行。
 
-这是 Agent 高频面试题单第 11 题的详解。题单里这题是 32 位作者、33 场面试。这次我把本地能还原的题单样本重新数了一遍。284 场里按失败、超时、重试、参数、幂等、兜底这些关键词找出 163 篇，逐条读过；问的是消息队列幂等、Redis 降级这类后端八股的，和不是面经的帖子，都去掉了。剩下问到这道题的有 39 场、36 位作者。追问分九个方向（按作者数，一场可以算进几类）：
+这是 Agent 核心技术专题第 11 题的详解。专题目录里这题是 32 位作者、33 场交流。这次我把本地能还原的专题目录样本重新数了一遍。284 场里按失败、超时、重试、参数、幂等、兜底这些关键词找出 163 篇，逐条读过；问的是消息队列幂等、Redis 降级这类后端基础概念的，和不是复盘帖的帖子，都去掉了。剩下问到这道题的有 39 场、36 位作者。追问分九个方向（按作者数，一场可以算进几类）：
 
 ![](https://pbs.twimg.com/media/HXpcXDibgAAjroD.jpg)
 
-问得最多的是最泛的那一问「失败了怎么办」。它最容易答成「重试加兜底」五个字。面试官想听的是你把失败分了类，每一类有不同的处理，并且知道重试的代价。
+问得最多的是最泛的那一问「失败了怎么办」。它最容易答成「重试加兜底」五个字。评审人想听的是你把失败分了类，每一类有不同的处理，并且知道重试的代价。
 
 ## 一、先把失败分类
 
@@ -66,11 +66,11 @@ Claude API 的做法对应：工具执行出错，把错误信息放进 tool_res
 
 Anthropic 那篇《Building effective agents》说 Agent 的循环要有停止条件，比如最大迭代次数。LangChain 的中间件把这个分工做成了现成的东西：工具报错中间件把异常转成模型能看到的错误消息，而不是让整个 Agent 跑挂；工具重试中间件按指数退避重试，重试用完以后默认也是把错误交给模型处理，而不是抛出来。
 
-面试常问：工具调用失败怎么处理？工具调用错误怎么处理，重试策略怎么设计？Agent 调用工具时如果参数错误、执行失败或超时，你会怎么处理？Function Calling 做了哪些参数校验，超时、调用失败、降级以及异常调用怎么处理？错误重试是所有错误都会重试吗？你说的工具层「兜底」具体是做什么？本地 Agent 工作流遇到异常、边界场景，有没有专门设计处理机制？
+交流常问：工具调用失败怎么处理？工具调用错误怎么处理，重试策略怎么设计？Agent 调用工具时如果参数错误、执行失败或超时，你会怎么处理？Function Calling 做了哪些参数校验，超时、调用失败、降级以及异常调用怎么处理？错误重试是所有错误都会重试吗？你说的工具层「兜底」具体是做什么？本地 Agent 工作流遇到异常、边界场景，有没有专门设计处理机制？
 
 ## 二、参数出错：先让它少出错，再让它能改对
 
-恒生电子的面试问：如何解决大模型生成的函数调用参数不符合后端 API 规范、参数错误、格式非法的问题？字节 9 月 3 日那场 Agent 开发一面把问题往前推了一步：工具都有固定的入参，需要模型结合上下文去填，这个过程怎么保障可靠？
+恒生电子的交流问：如何解决大模型生成的函数调用参数不符合后端 API 规范、参数错误、格式非法的问题？字节 9 月 3 日那场 Agent 开发一轮把问题往前推了一步：工具都有固定的入参，需要模型结合上下文去填，这个过程怎么保障可靠？
 
 这题要分两段答：怎么让模型少出错，以及出错以后怎么让它改对。
 
@@ -83,14 +83,14 @@ Claude 文档的排障页有一张表，把参数问题和原因对上了：调�
 2. 从源头减少：严格模式、示例、把活从模型手里拿走
 
 - 严格模式。Claude 的 strict: true 用约束采样保证工具输入严格符合你的 JSON Schema，工具名也一定合法，现在所有模型都支持。OpenAI 的 strict: true 同样，文档的建议是「总是开启」，代价是 schema 要满足一些要求：每个对象都要 additionalProperties: false，所有字段都要标 required，可选字段用 null 类型表示。两家都有不支持的 schema 特性，比如 Claude 的严格模式编译不了带回溯引用、环视这类正则。
-- 严格模式只管格式，不管语义。蚂蚁一面追问过一层：参数格式上的错误暂时不考虑，针对业务上的错误怎么处理？比如两个字段的取值存在隐性限制。这种约束 schema 表达不了，要么在工具里校验、返回能改的提示，要么改接口，把隐性约束变成显性的：拆成两个工具，或者把合法组合做成枚举。
+- 严格模式只管格式，不管语义。蚂蚁一轮追问过一层：参数格式上的错误暂时不考虑，针对业务上的错误怎么处理？比如两个字段的取值存在隐性限制。这种约束 schema 表达不了，要么在工具里校验、返回能改的提示，要么改接口，把隐性约束变成显性的：拆成两个工具，或者把合法组合做成枚举。
 - 给示例。Anthropic 的 Tool Use Examples 允许在工具定义里直接放几个合法的调用样例，他们内部测试里复杂参数的准确率从 72% 提到 90%。OpenAI 的文档也建议加示例和边界情况，但提醒对推理模型可能反而有害。
 - 把能用代码做的事从模型手里拿走。OpenAI 的文档列了几条做法：不要让模型填你已经知道的参数，订单号在上一步已经有了，就别再让模型传一遍；总是先后调用的两个函数合成一个；用枚举和对象结构让非法状态表达不出来，toggle_light(on: bool, off: bool) 这种签名就允许出现非法调用。Anthropic 叫它 poka-yoke，防呆：改参数设计，让错误更难发生。他们做 SWE-bench 的 Agent 时发现模型在离开根目录后会用错相对路径，改成只接受绝对路径，问题就没了。
-- 工具少一点、名字清楚一点。初始可用的工具少，准确率高；相关工具用前缀分组，asana_search、jira_search 这样。工具多了怎么选对，第 24 题单讲。
+- 工具少一点、名字清楚一点。初始可用的工具少，准确率高；相关工具用前缀分组，asana_search、jira_search 这样。工具多了怎么选对，第 24 专题目录讲。
 
 3. 出错以后：校验失败也是一条给模型的消息
 
-参数到了工具这边，先按 schema 和业务规则校验。校验不通过，不要抛异常把循环打断，把它作为一条标了错误的工具结果回给模型。字节剪映前端一面有位候选人就是这么答的：执行前做参数校验，出错就抛 error，把 error 追加回上下文，让模型知道自己犯错了自我纠错，非致命错误不中断循环。
+参数到了工具这边，先按 schema 和业务规则校验。校验不通过，不要抛异常把循环打断，把它作为一条标了错误的工具结果回给模型。字节剪映前端一轮有位开发者就是这么答的：执行前做参数校验，出错就抛 error，把 error 追加回上下文，让模型知道自己犯错了自我纠错，非致命错误不中断循环。
 
 Claude 文档说，工具调用无效或缺参数时，模型会带着修正重试两三次，然后再向用户道歉。前提是错误信息要能看懂。文档给的对比是：不要只返回「failed」，要写清楚出了什么错、下一步该试什么，比如「Rate limit exceeded. Retry after 60 seconds.」。MCP 规范里的例子是「Invalid departure date: must be in the future. Current date is 08/08/2025.」，把当前日期一起给出来，模型下一次就能填对。
 
@@ -98,7 +98,7 @@ Claude 文档说，工具调用无效或缺参数时，模型会带着修正重�
 
 还有一个细节。错误信息要能区分不同的错。我写 DeepSeek Harness 验尸那篇时，他们的 postmortem 里有一条：两个互相独立的 bug 藏在同一条错误信息后面。人排查都会被带偏，模型更会。
 
-面试常问：如何解决大模型生成的函数调用参数不符合后端 API 规范、参数错误、格式非法的问题？参数类型、枚举值错误怎么解决，要不要在函数内部做兼容？工具调用输出不是标准 JSON 怎么办？模型生成工具参数出错如何处理？AI Native 的平台，接口参数校验和报错处理该怎么设计？参数格式之外，业务上的错误怎么处理？大模型生成的内容如何与后续工具代码对接，如何约束输出规范？
+交流常问：如何解决大模型生成的函数调用参数不符合后端 API 规范、参数错误、格式非法的问题？参数类型、枚举值错误怎么解决，要不要在函数内部做兼容？工具调用输出不是标准 JSON 怎么办？模型生成工具参数出错如何处理？AI Native 的平台，接口参数校验和报错处理该怎么设计？参数格式之外，业务上的错误怎么处理？大模型生成的内容如何与后续工具代码对接，如何约束输出规范？
 
 ## 三、超时：先定多长，再定超了怎么办
 
@@ -112,7 +112,7 @@ Claude 文档说，工具调用无效或缺参数时，模型会带着修正重�
 
 2. 工具要跑 100 秒，Agent 只等 50 秒
 
-抖音电商后端一面有一串追问很具体：工具需要执行 100 秒，但 Agent 只能容忍 50 秒，会发生什么？主节点必须等工具结果时，长耗时任务怎么处理，有没有心跳或进度反馈？途游二面也问：工具服务启动慢，比如 Pod 要起很久，用同步还是异步调用，异步的话后台任务和结果回调怎么做？
+抖音电商后端一轮有一串追问很具体：工具需要执行 100 秒，但 Agent 只能容忍 50 秒，会发生什么？主节点必须等工具结果时，长耗时任务怎么处理，有没有心跳或进度反馈？途游二轮也问：工具服务启动慢，比如 Pod 要起很久，用同步还是异步调用，异步的话后台任务和结果回调怎么做？
 
 长任务不该同步等。改成提交后立刻返回一个句柄，Agent 拿着句柄轮询或者等回调。MCP 今年把这个模式做成了官方扩展：工具调用可能很长时，服务端返回一个持久的任务句柄而不是阻塞，客户端用 tasks/get 轮询，中途断线重连还能用同一个 ID 接着查。规范给的理由里有一条正是超时：很多客户端和中间链路本来就有超时限制，长时间阻塞的调用会被掐断。
 
@@ -130,9 +130,9 @@ Claude 文档说，工具调用无效或缺参数时，模型会带着修正重�
 
 跳过以后要做的，是把「这个工具暂时不可用」明确告诉模型，而不是悄悄省掉。模型拿到这条信息，可以换一个工具、改一条路径，或者告诉用户这一步现在做不了。悄悄跳过的结果是模型以为那一步做了。
 
-降级也是同一个思路。虾皮那场问：Reranker 超时时返回哪个阶段的结果，怎样标记降级？答法是返回上一阶段的结果，同时在结果里标明 degraded，让下游和日志都知道这次没有精排。标记这一步不能省：不标，你事后分析 bad case 时根本不知道哪些是降级产生的。
+降级也是同一个思路。虾皮那场问：Reranker 超时时返回哪个阶段的结果，怎样标记降级？拆解思路是返回上一阶段的结果，同时在结果里标明 degraded，让下游和日志都知道这次没有精排。标记这一步不能省：不标，你事后分析 bad case 时根本不知道哪些是降级产生的。
 
-面试常问：工具有超时吗？工具需要执行 100 秒但 Agent 只能容忍 50 秒会怎样？长耗时任务怎么处理，有没有心跳或进度反馈？工具服务启动慢，同步还是异步调用，后台任务和回调怎么实现？如果一个工具始终超时怎么办？跳过自己提供的工具会有什么影响？Reranker 超时时返回哪个阶段的结果，怎样标记降级？
+交流常问：工具有超时吗？工具需要执行 100 秒但 Agent 只能容忍 50 秒会怎样？长耗时任务怎么处理，有没有心跳或进度反馈？工具服务启动慢，同步还是异步调用，后台任务和回调怎么实现？如果一个工具始终超时怎么办？跳过自己提供的工具会有什么影响？Reranker 超时时返回哪个阶段的结果，怎样标记降级？
 
 ## 四、重试：重试是自私的
 
@@ -161,10 +161,10 @@ AWS 还提了一条：只在一层重试。他们的例子是五层调用链，�
 另外几道闸：
 
 - 工具调用次数上限。LangChain 的工具调用上限中间件可以按单次运行、按整个会话、按具体工具分别设上限，超了可以停下来。第 9 题讲过的步数和预算是同一件事。
-- 重复调用检测。同一个工具、同样的参数连续调用几次，就该拦下来提醒模型。字节剪映那位候选人答的是参考 Claude Code 的做法：检测重复调用同一命令的行为，注入提示警告它，或者强行中断。这部分第 28 题「死循环怎么防」会单讲。
+- 重复调用检测。同一个工具、同样的参数连续调用几次，就该拦下来提醒模型。字节剪映那位开发者答的是参考 Claude Code 的做法：检测重复调用同一命令的行为，注入提示警告它，或者强行中断。这部分第 28 题「死循环怎么防」会单讲。
 - 重试不是修复。金山数娱那场问：置信度低就重试，重试以后置信度还是很低，怎么办？同样的输入再跑一遍，结果大概率一样。这时候要换的是路径：换模型、换工具、补上下文、问用户，或者降级交付。滴滴问的「Agent 一直重试怎么办」也是这个意思：它一直在重试，说明它拿到的信息不足以让它换一条路。
 
-面试常问：怎么避免工具调用失败后陷入无限重复调用？重试次数上限怎么控制，什么条件下停止重试？Agent 一直重试怎么办？置信度低重试以后还是低，有没有别的方案？怎么避免 Agent 死循环或者工具连续超时？
+交流常问：怎么避免工具调用失败后陷入无限重复调用？重试次数上限怎么控制，什么条件下停止重试？Agent 一直重试怎么办？置信度低重试以后还是低，有没有别的方案？怎么避免 Agent 死循环或者工具连续超时？
 
 ## 五、幂等：重试之前先问会不会重复执行
 
@@ -190,13 +190,13 @@ AWS 那篇把这件事说成原则：有副作用的 API，除非提供幂等性
 
 3. 副作用分级
 
-药明康德二面的一问把这件事问全了：工具副作用分级授权模型，两阶段提交加执行期零信任二次校验，具体指什么，怎么落地？
+药明康德二轮的一问把这件事问全了：工具副作用分级授权模型，两阶段提交加执行期零信任二次校验，具体指什么，怎么落地？
 
 分级的意思是，不是所有工具都按同一套规则处理。只读工具随便调、随便并行、随便重试；可逆的写操作可以自动执行，但要留回滚的办法；不可逆的写操作，比如发出去的邮件、打出去的款、删掉的数据，执行前要经过确认，可以是人确认，也可以是先 dry-run 看结果再提交。MCP 的工具定义里有一组标注，readOnlyHint、destructiveHint、idempotentHint，描述工具是不是只读、是不是破坏性、是不是幂等；规范同时说明这些只是提示，客户端不能根据不可信服务端给的标注做工具使用决策。LangChain 的人工介入中间件、Claude Code 的权限和钩子，都是在执行前插这一道。
 
 两阶段的意思是先计划再提交：第一阶段把要做什么算出来给人或者给校验逻辑看，第二阶段才真的执行。执行期二次校验，是在真正执行那一刻再检查一次前提还成不成立，因为从模型决定到工具执行之间，状态可能已经变了。
 
-面试常问：幂等性具体怎么保证？工具调用成功但 Checkpoint 写入失败，系统如何恢复并避免重复执行？同一任务回调两次怎么办？工具副作用分级授权、两阶段提交、执行期二次校验具体指什么，怎么落地？
+交流常问：幂等性具体怎么保证？工具调用成功但 Checkpoint 写入失败，系统如何恢复并避免重复执行？同一任务回调两次怎么办？工具副作用分级授权、两阶段提交、执行期二次校验具体指什么，怎么落地？
 
 ## 六、并行与依赖：先问独立不独立
 
@@ -204,13 +204,13 @@ AWS 那篇把这件事说成原则：有副作用的 API，除非提供幂等性
 
 模型一轮可以发出多个工具调用。Claude 文档的说法是：怎么执行这些调用是你的决定，API 不规定顺序，可以并行、可以串行、可以分批。文档给的判断标准是：独立的只读操作通常可以并行，换来更低的延迟；有副作用、共享状态、有顺序要求的工具，串行更稳妥。第 9 题那句「只读并发，写串行」就是这个意思。
 
-阿里云一面问候选人：调用某工具为什么选串行不选并行，并行会带来什么问题？拼多多一面问：模型调用工具时怎么保证不出冲突？答案都在这条标准里：两个写操作碰同一份状态，并行就会冲突；一个调用的输入依赖另一个的输出，并行就拿不到输入。
+阿里云一轮问开发者：调用某工具为什么选串行不选并行，并行会带来什么问题？拼多多一轮问：模型调用工具时怎么保证不出冲突？答案都在这条标准里：两个写操作碰同一份状态，并行就会冲突；一个调用的输入依赖另一个的输出，并行就拿不到输入。
 
 有一个格式上的要求容易踩坑：每个 tool_use 都要有一个对应的 tool_result，并且要在同一条用户消息里一起返回。Claude 文档的排障页说，如果你把结果拆成一条条分别返回，模型之后就会倾向于串行调用。
 
 2. 有依赖怎么办
 
-东方财富一面问：工具之间有依赖，怎么并行执行并处理错误？那场的手撕题正好是拓扑排序。
+东方财富一轮问：工具之间有依赖，怎么并行执行并处理错误？那场的手写题正好是拓扑排序。
 
 有依赖的一批调用，就是一张有向图。按拓扑序执行：没有依赖的先并行跑，谁的依赖都完成了谁就可以开始。一个节点失败了，依赖它的下游不要再执行，标成「因上游失败跳过」；和它无关的分支继续跑。最后把每个调用的结果，成功的、失败的、跳过的，都回给模型。Claude 文档也给了一个保守的选项：如果工具有顺序依赖，按顺序执行、第一个失败就停，是一种合理的策略。
 
@@ -220,11 +220,11 @@ AWS 那篇把这件事说成原则：有副作用的 API，除非提供幂等性
 
 一批调用里有的成功有的失败，不要因为一个失败就把整批当失败重来。成功的结果照常返回，失败的标错误，让模型看到全貌决定下一步：只补做失败的那一个，还是整个方案要改。这也是上一节幂等的另一个用处：重做失败的那一个，不会把成功的再做一遍。
 
-面试常问：工具之间有依赖，怎么并行执行并处理错误？模型一次调一个工具还是能调多个，多个是并行还是串行？调用某工具为什么选串行不选并行，并行会带来什么问题？模型调用工具时怎么保证不出冲突？工具是并发调用的吗？
+交流常问：工具之间有依赖，怎么并行执行并处理错误？模型一次调一个工具还是能调多个，多个是并行还是串行？调用某工具为什么选串行不选并行，并行会带来什么问题？模型调用工具时怎么保证不出冲突？工具是并发调用的吗？
 
 ## 七、调错了工具、不该调的调了：事前拦截
 
-老虎国际二面连着问了两句：Agent 错误调用了某些接口，有什么方法可以发现并及时制止？从工具层面看，怎么识别和拦截模型因幻觉或理解偏差导致的错误操作？小米一面问的是：模型会判断错误、Agent 选错、工具选错，工程上应该如何兜底？美团 AI 后端一面问：Skill 执行时出现错误路由或幻觉，系统怎么识别和兜底？执行或输出后还有校验、门禁吗？
+老虎国际二轮连着问了两句：Agent 错误调用了某些接口，有什么方法可以发现并及时制止？从工具层面看，怎么识别和拦截模型因幻觉或理解偏差导致的错误操作？小米一轮问的是：模型会判断错误、Agent 选错、工具选错，工程上应该如何兜底？美团 AI 后端一轮问：Skill 执行时出现错误路由或幻觉，系统怎么识别和兜底？执行或输出后还有校验、门禁吗？
 
 这些问题的共同点是：错的不是工具，是模型的决定。处理它要靠执行前的几道闸，而不是事后重试。
 
@@ -235,47 +235,47 @@ AWS 那篇把这件事说成原则：有副作用的 API，除非提供幂等性
 
 这几道闸的顺序是固定的：先让它拿不到，再在调用时拦，最后在输出前查。全靠最后一道，前面放进去的错误已经发生了副作用。
 
-面试常问：Agent 错误调用了某些接口，怎么发现并及时制止？从工具层面怎么识别和拦截因幻觉导致的错误操作？模型选错工具，工程上怎么兜底？Skill 执行时出现错误路由或幻觉，系统怎么识别和兜底？执行或输出后还有校验、门禁吗？执行期零信任二次校验怎么落地？
+交流常问：Agent 错误调用了某些接口，怎么发现并及时制止？从工具层面怎么识别和拦截因幻觉导致的错误操作？模型选错工具，工程上怎么兜底？Skill 执行时出现错误路由或幻觉，系统怎么识别和兜底？执行或输出后还有校验、门禁吗？执行期零信任二次校验怎么落地？
 
 ## 八、某一步崩了：子 Agent 和流程节点的容错
 
-百度 Agent 算法岗的面试问：如果某个子 Agent 运行异常，出现崩溃、超时或任务执行失败，系统会设计什么样的容错兜底机制？字节全栈二面追得更细：多 Agent 之间出现调度冲突、输出冲突或者其他异常怎么处理？失败处理链路是提前用 Workflow 编排好的，还是部分交给大模型判断、只在关键节点做约束？以「测试环境拉不起来」为例，重试三次、失败后存储信息并通知研发，这条链路是固定的 Skill 吗？
+百度 Agent 算法岗的交流问：如果某个子 Agent 运行异常，出现崩溃、超时或任务执行失败，系统会设计什么样的容错兜底机制？字节全栈二轮追得更细：多 Agent 之间出现调度冲突、输出冲突或者其他异常怎么处理？失败处理链路是提前用 Workflow 编排好的，还是部分交给大模型判断、只在关键节点做约束？以「测试环境拉不起来」为例，重试三次、失败后存储信息并通知研发，这条链路是固定的 Skill 吗？
 
 第 3 题讲过子 Agent 失败的几条，这里只补和失败处理直接相关的：
 
 - 每个子任务都有自己的超时和步数上限。没有上限的子任务，主流程就没法对它的失败做任何处理。
-- 失败也要带着做完的部分回来。回传字段固定：状态（完成、部分完成、失败）、结论、证据、哪些没核实。主 Agent 据此决定重派、换一个子 Agent、跳过，还是降级交付。有一场面经的候选人答了一个具体做法：某个 Stage 失败时，把失败信息的摘要加进下一次的提示词或消息里，避免同样的失败反复发生。
+- 失败也要带着做完的部分回来。回传字段固定：状态（完成、部分完成、失败）、结论、证据、哪些没核实。主 Agent 据此决定重派、换一个子 Agent、跳过，还是降级交付。有一场复盘帖的开发者答了一个具体做法：某个 Stage 失败时，把失败信息的摘要加进下一次的提示词或消息里，避免同样的失败反复发生。
 - 状态要落盘。子任务做到哪一步、拿到了什么，存在外面，进程挂了才能从那一步接着跑，而不是整个任务重来。第 9 题讲 Runtime、第 10 题讲检查点，都是这件事。
 - 失败路径也要设计。字节那问的答案框架是：确定性的失败处理（重试几次、失败后记录、通知谁）写成固定链路，用 Workflow 或 Skill 编排；需要判断的部分（这个失败能不能绕过去、要不要改方案）交给模型，在关键节点加约束。LangGraph 现在节点级别就有 error_handler，重试用完以后交给一个处理函数决定去哪。死信队列和人工介入是最后一层。
 
-面试常问：子 Agent 崩溃、超时或任务执行失败，系统怎么容错兜底？多 Agent 之间出现调度冲突、输出冲突或者其他异常，怎么处理？失败处理链路是编排好的还是交给模型判断？工具调用失败或任务被中断，怎么设计恢复机制：失败重试、状态保存、任务恢复？
+交流常问：子 Agent 崩溃、超时或任务执行失败，系统怎么容错兜底？多 Agent 之间出现调度冲突、输出冲突或者其他异常，怎么处理？失败处理链路是编排好的还是交给模型判断？工具调用失败或任务被中断，怎么设计恢复机制：失败重试、状态保存、任务恢复？
 
 ## 九、模型调用本身失败：限流、过载、超时
 
-拼多多提前批一面问：使用大模型 API 时如果调用失败，一般有哪些可能原因？怎么判断请求成功？LLM 调用异常怎么定位？除了限流还可能遇到什么问题？网易互娱一面问：实习中遇到过模型限流吗？错误码是多少？怎么处理？对大模型 API 的并发调用怎么控制？
+拼多多提前批一轮问：使用大模型 API 时如果调用失败，一般有哪些可能原因？怎么判断请求成功？LLM 调用异常怎么定位？除了限流还可能遇到什么问题？网易互娱一轮问：实战中遇到过模型限流吗？错误码是多少？怎么处理？对大模型 API 的并发调用怎么控制？
 
 工具会失败，模型调用也会。按 Claude API 的错误码：429 是限流，可能是速率、月度花费上限，也可能是用量突增触发的加速限制；500 是服务端内部错误，文档建议指数退避重试；504 是请求处理超时，建议长请求用流式；529 是 API 过载。官方 SDK 对这几类自动重试，前面说过。
 
 工程上要做的：
 
-- 并发控制。信号量或队列限制同时在飞的模型请求数，别靠被限流以后再退。阿里云二面问的「模型是怎么做负载、排队调度的」，就是这一问。
+- 并发控制。信号量或队列限制同时在飞的模型请求数，别靠被限流以后再退。阿里云二轮问的「模型是怎么做负载、排队调度的」，就是这一问。
 - 回退模型。主模型一直 529，切到备用模型。LangChain 有现成的模型回退中间件，Claude Code 也有回退模型的设置。
 - 判断请求是否成功，不只看 HTTP 状态码。要看 stop_reason：如果是 max_tokens，输出可能被截断，包括截断在一个工具调用块的中间，这时候的参数是不完整的，不能拿去执行。
 - 定位靠 trace。每次模型调用的输入、输出、耗时、错误码记下来。拼多多问的「怎么定位」，答案是先看 trace 里是哪一次调用、什么错误码、请求体长什么样，再判断是限流、是请求体有问题，还是服务端问题。我在验尸那篇里引过 DeepSeek 团队 postmortem 的一句：相信 trace，别迷信理论。
 
-面试常问：大模型 API 调用失败有哪些可能原因？怎么判断请求成功？LLM 调用异常怎么定位，排查流程是什么？遇到过模型限流吗，错误码是多少，怎么处理？对大模型 API 的并发调用怎么控制？大模型调用出现超时等异常怎么处理？大模型 API 超时、限流，系统层面怎么处理？
+交流常问：大模型 API 调用失败有哪些可能原因？怎么判断请求成功？LLM 调用异常怎么定位，排查流程是什么？遇到过模型限流吗，错误码是多少，怎么处理？对大模型 API 的并发调用怎么控制？大模型调用出现超时等异常怎么处理？大模型 API 超时、限流，系统层面怎么处理？
 
 ## 十、失败路径怎么测、怎么评
 
-某大厂测开那场三轮面试问了一串：故障注入验证异常重试链路，故障点怎么设计？Function Calling 调用失败会有哪些情况，针对 Agent 工具调用怎么设计测试用例？重试次数上限怎么控制、什么条件下停止？大模型 API 超时、限流怎么自动化模拟？
+某大厂测开那场三轮交流问了一串：故障注入验证异常重试链路，故障点怎么设计？Function Calling 调用失败会有哪些情况，针对 Agent 工具调用怎么设计测试用例？重试次数上限怎么控制、什么条件下停止？大模型 API 超时、限流怎么自动化模拟？
 
 失败处理写了，不测就等于没写。测的办法是故障注入：让工具故意返回错误、超时、限流、畸形结果、超大结果，看循环是不是按设计走：该重试的重试了几次、该停的停了没有、有副作用的操作有没有被重复执行、模型拿到的错误信息是不是能看懂。这些都能写成固定用例，因为失败处理本来就应该是确定性的。
 
 评估侧有两件事。一是把工具错误当指标。《Writing effective tools for agents》建议在评测里跟踪工具调用次数、耗时、Token 和工具错误，错误集中在参数无效，就回头改定义。二是区分答案和过程。腾讯大模型算法岗那场问：工具调用或参数输出出错时，怎么评估模型输出的答案与执行过程？最后答对了但中间调错了三次工具，和一次调对，不该拿同一个分。过程分要看调用是否正确、参数是否合法、出错后有没有改对。第 4 题讲评测时说过，Agent 的评测要评轨迹，不只评结果。
 
-面试常问：故障注入验证异常重试链路，你设计了哪些故障点？Function Calling 调用失败会有哪些情况，怎么设计测试用例？怎么自动化模拟限流？工具调用或参数出错时，怎么评估模型的答案和执行过程？
+交流常问：故障注入验证异常重试链路，你设计了哪些故障点？Function Calling 调用失败会有哪些情况，怎么设计测试用例？怎么自动化模拟限流？工具调用或参数出错时，怎么评估模型的答案和执行过程？
 
-## 十一、面试怎么答
+## 十一、交流怎么答
 
 两分钟左右的主线：
 
@@ -300,21 +300,21 @@ AWS 那篇把这件事说成原则：有副作用的 API，除非提供幂等性
 
 ![](https://pbs.twimg.com/media/HXpckH2bUAAANCL.jpg)
 
-**系列导航**：这是 Agent 高频题系列第 11 题。上一题：[10｜LangGraph、LangChain：为什么用，为什么不用](https://x.com/cxjwin/status/2117040468005671384)；下一题：[12｜Token 成本怎么控，缓存命中率为什么不同](https://x.com/cxjwin/status/2117784212170592720)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 11 题。上一题：[10｜LangGraph、LangChain：为什么用，为什么不用](https://x.com/cxjwin/status/2117040468005671384)；下一题：[12｜Token 成本怎么控，缓存命中率为什么不同](https://x.com/cxjwin/status/2117784212170592720)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-文中的面试问法都出自下面这些面经，括号里是发帖日期，链到牛客原帖。
+文中的交流问法都出自下面这些复盘帖，括号里是发帖日期，链到技术社区原帖。
 
-- 开头的例子：[OPPO 一面](https://www.nowcoder.com/feed/main/detail/5a94fd0b4f924b8b903f28087b28d701)（08-21）· [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）
-- 失败、超时怎么处理：[途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [华为 OD Agent 应用开发岗](https://www.nowcoder.com/discuss/921761916530196480)（08-25）· [小厂全栈面经（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26）· [抖音电商后端开发一面](https://www.nowcoder.com/discuss/925065999378829312)（09-03）· [百度 Agent 开发日常实习](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)（09-07）· [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [金山数娱 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [小红书 Agentic 端侧推理优化实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [美团 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b)（09-15）· [Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)（09-18）· [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)（09-21）· [金 9 银 10 真的是 28 的天堂吗](https://www.nowcoder.com/feed/main/detail/c7bb3d5f19104b4b8d2c0866ca9655b4)（09-24）· [阿里云二面](https://www.nowcoder.com/feed/main/detail/640ec3ff1d7d4e9c8e42f5ededb1e4a6)（09-29）· [虾皮秋招研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12）· [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
-- 参数不对、格式非法：[小厂全栈面经（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26）· [字节 Agent 开发一面（9.3）](https://www.nowcoder.com/discuss/925342611194286080)（09-04）· [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [韶音 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)（09-12）· [小红书 Agentic 端侧推理优化实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [蚂蚁一面](https://www.nowcoder.com/feed/main/detail/754ac010a05e4090a05d7ba4d06c757f)（09-15）· [Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)（09-18）· [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)（09-21）· [字节剪映前端一面](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22）· [恒生电子 AI 应用开发岗 AI 面试](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)（09-24）· [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
-- 无限重试、死循环：[百度广告投放大模型研发二面](https://www.nowcoder.com/discuss/920349833402011648)（08-21）· [抖音电商后端开发一面](https://www.nowcoder.com/discuss/925065999378829312)（09-03）· [金山数娱 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [字节剪映前端一面](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [滴滴企业级算法实习一面](https://www.nowcoder.com/feed/main/detail/ea411234bf9f4e129eb5b8711861d6a3)（10-16）
-- 调错了工具：[小米后端 Java 一面](https://www.nowcoder.com/feed/main/detail/ec9340e947aa4613a284688e00ec4f5d)（08-27）· [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [金山数娱 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [药明康德 AI 数据方向二面](https://www.nowcoder.com/feed/main/detail/365904cd189149ffb52c36286ab23b37)（09-23）· [老虎国际后端实习一二面](https://www.nowcoder.com/discuss/933053709867577344)（09-25）
-- 并行与依赖：[百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [拼多多 Agent 一面](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)（09-22）· [东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24）· [阿里云一面](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)（09-28）
-- 某一步崩了：[途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)（09-18）· [百度 Agent 算法岗一二面](https://www.nowcoder.com/feed/main/detail/8a52d4f70093426fb8fc32e6825466e3)（09-23）· [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
-- 模型调用失败、限流：[拼多多提前批 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/328260668ec94ebda5c84de205d13a58)（08-18）· [杭州微链词元 AI 应用开发](https://www.nowcoder.com/feed/main/detail/0fa200b70a5442f2aad559323802d889)（09-22）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [网易互娱 AI 应用开发日常实习](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361)（10-16）
-- 幂等与副作用：[阿里边缘 BU 一面](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03）· [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [药明康德 AI 数据方向二面](https://www.nowcoder.com/feed/main/detail/365904cd189149ffb52c36286ab23b37)（09-23）
-- 测与评：[腾讯大模型算法岗一二面](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
+- 开头的例子：[OPPO 一轮](https://www.nowcoder.com/feed/main/detail/5a94fd0b4f924b8b903f28087b28d701)（08-21）· [百度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）
+- 失败、超时怎么处理：[途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [华为 OD Agent 应用开发岗](https://www.nowcoder.com/discuss/921761916530196480)（08-25）· [小厂全栈复盘帖（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26）· [抖音电商后端开发一轮](https://www.nowcoder.com/discuss/925065999378829312)（09-03）· [百度 Agent 开发日常项目](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)（09-07）· [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [金山数娱 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [小红书 Agentic 端侧推理优化实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [美团 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b)（09-15）· [Agent 开发复盘帖](https://www.nowcoder.com/discuss/930572525178748928)（09-18）· [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)（09-21）· [金 9 银 10 真的是 28 的天堂吗](https://www.nowcoder.com/feed/main/detail/c7bb3d5f19104b4b8d2c0866ca9655b4)（09-24）· [阿里云二轮](https://www.nowcoder.com/feed/main/detail/640ec3ff1d7d4e9c8e42f5ededb1e4a6)（09-29）· [虾皮年度研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)（10-09）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)（10-12）· [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）· [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
+- 参数不对、格式非法：[小厂全栈复盘帖（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26）· [字节 Agent 开发一轮（9.3）](https://www.nowcoder.com/discuss/925342611194286080)（09-04）· [百度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [韶音 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)（09-12）· [小红书 Agentic 端侧推理优化实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f)（09-14）· [蚂蚁一轮](https://www.nowcoder.com/feed/main/detail/754ac010a05e4090a05d7ba4d06c757f)（09-15）· [Agent 开发复盘帖](https://www.nowcoder.com/discuss/930572525178748928)（09-18）· [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)（09-21）· [字节剪映前端一轮](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22）· [恒生电子 AI 应用开发岗 AI 交流](https://www.nowcoder.com/feed/main/detail/e7981675c7a44b098d97e90a854f9c3c)（09-24）· [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
+- 无限重试、死循环：[百度广告投放大模型研发二轮](https://www.nowcoder.com/discuss/920349833402011648)（08-21）· [抖音电商后端开发一轮](https://www.nowcoder.com/discuss/925065999378829312)（09-03）· [金山数娱 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [字节剪映前端一轮](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [滴滴企业级算法实战一轮](https://www.nowcoder.com/feed/main/detail/ea411234bf9f4e129eb5b8711861d6a3)（10-16）
+- 调错了工具：[小米后端 Java 一轮](https://www.nowcoder.com/feed/main/detail/ec9340e947aa4613a284688e00ec4f5d)（08-27）· [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [金山数娱 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13）· [药明康德 AI 数据方向二轮](https://www.nowcoder.com/feed/main/detail/365904cd189149ffb52c36286ab23b37)（09-23）· [老虎国际后端实战一二轮](https://www.nowcoder.com/discuss/933053709867577344)（09-25）
+- 并行与依赖：[百度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [拼多多 Agent 一轮](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)（09-22）· [东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24）· [阿里云一轮](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)（09-28）
+- 某一步崩了：[途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18）· [Agent 开发复盘帖](https://www.nowcoder.com/discuss/930572525178748928)（09-18）· [百度 Agent 算法岗一二轮](https://www.nowcoder.com/feed/main/detail/8a52d4f70093426fb8fc32e6825466e3)（09-23）· [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
+- 模型调用失败、限流：[拼多多提前批 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/328260668ec94ebda5c84de205d13a58)（08-18）· [杭州微链词元 AI 应用开发](https://www.nowcoder.com/feed/main/detail/0fa200b70a5442f2aad559323802d889)（09-22）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）· [网易互娱 AI 应用开发日常项目](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361)（10-16）
+- 幂等与副作用：[阿里边缘 BU 一轮](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03）· [百度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06）· [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280)（09-10）· [药明康德 AI 数据方向二轮](https://www.nowcoder.com/feed/main/detail/365904cd189149ffb52c36286ab23b37)（09-23）
+- 测与评：[腾讯大模型算法岗一二轮](https://www.nowcoder.com/feed/main/detail/21495a0c52c74f5bac93ae94129de7f6)（10-02）· [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12）
 - 外部资料：Claude API 文档 [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls)、[Troubleshooting tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use)、[Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use)、[Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use)、[Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools)、[Errors](https://platform.claude.com/docs/en/api/errors)（11-03 读取）· Claude Code 文档 [Environment variables](https://code.claude.com/docs/en/env-vars)、[Hooks](https://code.claude.com/docs/en/hooks)（11-03 读取）· Anthropic [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)（2024-12-19）、[Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents)（2025-09-11）、[Introducing advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use)（2025-11-24）· MCP 规范 2026-07-28 版 [Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)、[Cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/utilities/cancellation)、[Progress](https://modelcontextprotocol.io/specification/2026-07-28/basic/utilities/progress)、[Schema](https://modelcontextprotocol.io/specification/2026-07-28/schema)、[Key changes](https://modelcontextprotocol.io/specification/2026-07-28/changelog) 和 [Tasks 扩展](https://modelcontextprotocol.io/extensions/tasks/overview)（11-03 读取）· LangChain 文档 [Built-in middleware](https://docs.langchain.com/oss/python/langchain/middleware/built-in)、[Tools](https://docs.langchain.com/oss/python/langchain/tools)，LangGraph 文档 [Fault tolerance](https://docs.langchain.com/oss/python/langgraph/fault-tolerance)、[Use the graph API](https://docs.langchain.com/oss/python/langgraph/use-graph-api)（11-03 读取）· OpenAI [Function calling](https://developers.openai.com/api/docs/guides/function-calling)（11-03 读取）· AWS Builders' Library [Timeouts, retries, and backoff with jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/)（2019-12-05）· Stripe [Idempotent requests](https://docs.stripe.com/api/idempotent_requests)（11-03 读取）· Microsoft Azure 架构中心 [Circuit Breaker pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)（11-03 读取）
 - 我自己的文章：[让 agent 自己验收：一个月 2000 个 PR 是怎么来的](https://x.com/cxjwin/article/2096204795732508761)（09-05）· [别再指望 AI 自觉了：用 Hooks 把 Claude Code 管起来](https://x.com/cxjwin/article/2058725874921545782)（05-25）· [DeepSeek Harness 的「验尸」哲学](https://x.com/cxjwin/article/2087980295001866708)（08-14）· [62 分钟交卷，Token 用了预算的 192 倍](https://x.com/cxjwin/article/2100289856635383880)（09-17）

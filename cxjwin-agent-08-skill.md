@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 08. Skill 怎么设计：由什么组成、怎么按需加载"
+title: "Agent 专题 08. Skill 怎么设计：由什么组成、怎么按需加载"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2116171741504602363"
 published: 2026-10-30
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 08. Skill 怎么设计：由什么组成、怎么按需加载
+# Agent 专题 08. Skill 怎么设计：由什么组成、怎么按需加载
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年10月30日 22:13  
@@ -16,33 +16,33 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 08. Skill 怎么设计：由什么组成、怎么按需加载](https://pbs.twimg.com/media/HXletVIa4AEe4oM.jpg)
+![Agent 专题 08. Skill 怎么设计：由什么组成、怎么按需加载](https://pbs.twimg.com/media/HXletVIa4AEe4oM.jpg)
 
-9 月中旬有位同学面[腾讯营销后端一面](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)（09-24），简历上写了自己做过一套公司内部的 Agent 基建。面试官顺着项目里的 Skill 模块连问了四句：「Skill 是怎样被发现和按需加载的？」「加载后的 Skill 正文放在模型上下文的什么位置？」「Skill 使用完后，什么时候从上下文里卸载，下一轮还会带上吗？」「如果下一轮不再带 Skill 正文，会不会影响模型的 Prefix Cache？」追问完这四句，面试官又补了一题：「业务知识库和可复用的 SOP，怎样沉淀给 Agent 使用？」
+9 月中旬有位同学面[腾讯营销后端一轮](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)（09-24），项目文档上写了自己做过一套公司内部的 Agent 基建。评审人顺着项目里的 Skill 模块连问了四句：「Skill 是怎样被发现和按需加载的？」「加载后的 Skill 正文放在模型上下文的什么位置？」「Skill 使用完后，什么时候从上下文里卸载，下一轮还会带上吗？」「如果下一轮不再带 Skill 正文，会不会影响模型的 Prefix Cache？」追问完这四句，评审人又补了一题：「业务知识库和可复用的 SOP，怎样沉淀给 Agent 使用？」
 
-这四连问把很多只停留在「写过几个 Markdown 提示词文件夹」的候选人直接问住了。
+这四连问把很多只停留在「写过几个 Markdown 提示词文件夹」的开发者直接问住了。
 
-在牛客 757 篇面经里，「Skill 怎么设计、由什么组成、怎么按需加载」被 45 位作者在 52 场面试里问到，排在题单 29 道高频题的第 8 位（字节 13、阿里 7、快手 5、百度 3、美团 3、腾讯 2，一面占了 29 场）。如果把题单第 24 题里关于「几百个 Skill 怎么路由、怎么评测命中率」的追问并进来，覆盖面还要更广。
+在技术社区 757 篇复盘帖里，「Skill 怎么设计、由什么组成、怎么按需加载」被 45 位作者在 52 场交流里问到，排在专题目录 29 道核心专题的第 8 位（字节 13、阿里 7、快手 5、百度 3、美团 3、腾讯 2，一轮占了 29 场）。如果把专题目录第 24 题里关于「几百个 Skill 怎么路由、怎么评测命中率」的追问并进来，覆盖面还要更广。
 
 我自己每天都在跟这个问题打交道。一方面，我现在写文章的这个 Obsidian 仓库里常驻了 6 个自己打磨的 Skill（写作结构、去 AI 味、深度阅读、自动发推排期 x-post-scheduler、梗图生成、文章配图），其中 [x-post-scheduler](https://x.com/cxjwin/article/2077659518343970841) 还开源到了 GitHub；另一方面，在团队的多端工程仓库里，随着不同业务线往里塞规范，Skill 数量很快从十几个涨到了上百个，重名覆盖、描述打架、上下文挤爆和双份拷贝分叉的坑我全都踩过一遍。
 
-翻完命中的真实面经，我发现面试官围绕 Skill 设计的提问主要集中在四个方向：
+翻完命中的真实复盘帖，我发现评审人围绕 Skill 设计的提问主要集中在四个方向：
 
 **一、Skill 的本质、组成与定位**：写进系统提示词也能跑，为什么要单独拆出 Skill？一个标准 Skill 文件夹里装了什么，和普通 Prompt、CLAUDE.md、MCP、SubAgent 怎么分工？
 
-代表面经：[斑头雁 Agent 一面](https://www.nowcoder.com/discuss/930139676764102656)、[字节业务中台一面](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)、[阿里千问二面](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c)
+代表复盘帖：[斑头雁 Agent 一轮](https://www.nowcoder.com/discuss/930139676764102656)、[字节业务中台一轮](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)、[阿里千问二轮](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c)
 
 **二、渐进式加载与上下文生命周期**：三级渐进披露怎么实现？从扫描磁盘、注入目录到触发读取，正文插在上下文哪个位置？用完卸载吗，怎么保住 Prefix Cache？
 
-代表面经：[腾讯营销后端一面](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)、[OPPO IT 开发一面](https://www.nowcoder.com/discuss/923561467092160512)、[理想汽车一面](https://www.nowcoder.com/discuss/938122023392366592)
+代表复盘帖：[腾讯营销后端一轮](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)、[OPPO IT 开发一轮](https://www.nowcoder.com/discuss/923561467092160512)、[理想汽车一轮](https://www.nowcoder.com/discuss/938122023392366592)
 
 **三、怎么写好一个 Skill**：description 怎么写才不乱触发？正文写什么、不写什么，自由度怎么定？为什么说踩坑清单（Gotchas）和确定性脚本最值钱？
 
-代表面经：[某中厂 AI 全栈一面](https://www.nowcoder.com/discuss/926232883432296448)、[蚂蚁复活赛一面](https://www.nowcoder.com/feed/main/detail/39451cad5d2245b491d16778f2a9ca01)、[猎聘一面](https://www.nowcoder.com/feed/main/detail/9416ce6a43584ad59807737c042f6e1a)
+代表复盘帖：[某中厂 AI 全栈一轮](https://www.nowcoder.com/discuss/926232883432296448)、[蚂蚁复活赛一轮](https://www.nowcoder.com/feed/main/detail/39451cad5d2245b491d16778f2a9ca01)、[猎聘一轮](https://www.nowcoder.com/feed/main/detail/9416ce6a43584ad59807737c042f6e1a)
 
 **四、大规模路由、评测与治理自演进**：100～800 个 Skill 怎么管、怎么选对？路由评测的正反例怎么构造，产出质量怎么量化？线上 Skill 怎么防分叉、做自演进？
 
-代表面经：[小厂 Agent 一面](https://www.nowcoder.com/discuss/927944523437674496)、[科大讯飞一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)、[东方财富一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)、[蚂蚁一面](https://www.nowcoder.com/feed/main/detail/b4b8431d196a4e92b92b2b1b64c9d7d7)
+代表复盘帖：[小厂 Agent 一轮](https://www.nowcoder.com/discuss/927944523437674496)、[科大讯飞一轮](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)、[东方财富一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)、[蚂蚁一轮](https://www.nowcoder.com/feed/main/detail/b4b8431d196a4e92b92b2b1b64c9d7d7)
 
 这篇文章顺着这四个方向，把 Skill 的内部结构、加载生命周期、编写铁律以及大规模路由治理拆开讲透。关于「有了 MCP 为什么还要 Skill」的协议层深水区对比，我们在[第 7 题](https://x.com/cxjwin/status/2115229460459069543)专门展开，这篇重点放在 Skill 本身的工程设计与落地上。
 
@@ -50,17 +50,17 @@ tags: [x, article]
 
 1. 写进系统提示词也能跑，为什么要拆出 Skill
 
-[斑头雁 Agent 实习一面](https://www.nowcoder.com/discuss/930139676764102656)（09-17）上来就问了一个特别实在的问题：「Skills 的能力直接写进系统提示词也能实现，为什么要单独拆出 Skills？」[字节全栈一面](https://www.nowcoder.com/feed/main/detail/d8822fc2b4ae4b2fbdb03c95fa2a427d)（10-17）也追问过：「Skill 和普通 Prompt 的区别是什么？」
+[斑头雁 Agent 实战一轮](https://www.nowcoder.com/discuss/930139676764102656)（09-17）上来就问了一个特别实在的问题：「Skills 的能力直接写进系统提示词也能实现，为什么要单独拆出 Skills？」[字节全栈一轮](https://www.nowcoder.com/feed/main/detail/d8822fc2b4ae4b2fbdb03c95fa2a427d)（10-17）也追问过：「Skill 和普通 Prompt 的区别是什么？」
 
 最直接的原因是上下文预算和注意力稀释。
 
 我们在[第 5 题（上下文太长怎么办）](https://x.com/cxjwin/status/2114578501588398239)里算过账：系统提示词和根目录的 CLAUDE.md / AGENTS.md 是会话级常驻开销，不管你这一轮是让 Agent 改一行拼写错误，还是写一份数据库迁移方案，常驻区里的每一个字都会在每一轮推理时全量算一遍注意力。当团队把代码评审规范、PR 提交模板、SQL 慢查询排查手册、双端发版流程、周报格式全都塞进常驻提示词时，还没开始干活，两三万 token 就没了；更糟的是，规则之间还会互相串味。
 
-我在今年 9 月做那次[提示词大扫除](https://x.com/cxjwin/article/2096429153461637160)时，给自己定过一条很简单的裁剪标准：上下文是高速缓存，不是仓库。判断一条规则该留在 AGENTS.md 还是下沉成 Skill，就问一个问题：**100 次会话里，它能用上几次？** 每次都要遵守的底线（比如项目构建命令、目录红线、基础标点规范），留在 AGENTS.md 常驻；使用频率低于个位数、只有特定任务才触发的专门流程（比如长文去 AI 味检查、把文章转成卡片并排期发推、按固定维度拆解候选人简历出面试题），全部拆成独立的 Skill 按需加载。
+我在今年 9 月做那次[提示词大扫除](https://x.com/cxjwin/article/2096429153461637160)时，给自己定过一条很简单的裁剪标准：上下文是高速缓存，不是仓库。判断一条规则该留在 AGENTS.md 还是下沉成 Skill，就问一个问题：**100 次会话里，它能用上几次？** 每次都要遵守的底线（比如项目构建命令、目录红线、基础标点规范），留在 AGENTS.md 常驻；使用频率低于个位数、只有特定任务才触发的专门流程（比如长文去 AI 味检查、把文章转成卡片并排期发推、按固定维度拆解开发者项目文档出技术题），全部拆成独立的 Skill 按需加载。
 
 除了省窗口，Skill 和普通 Prompt 还有一个工程形态上的分水岭：**普通 Prompt 往往只是一段纯文本，而 Skill 是一个可以同时打包「操作指南（Markdown）+ 确定性脚本（Scripts）+ 参考资料（References）+ 静态模板（Assets）」的自包含目录。**
 
-在面试里被问到[懂车帝一面](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6)（08-28）或[美团 Agent 一面](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)（10-12）那种「Prompt、AGENTS.md、Skill、MCP/Tool、SubAgent 分别管什么」时，可以用一张表把位置对齐：
+在交流里被问到[懂车帝一轮](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6)（08-28）或[美团 Agent 一轮](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)（10-12）那种「Prompt、AGENTS.md、Skill、MCP/Tool、SubAgent 分别管什么」时，可以用一张表把位置对齐：
 
 ![](https://pbs.twimg.com/media/HXlevsAaAAAXXCL.jpg)
 
@@ -70,7 +70,7 @@ tags: [x, article]
 
 2025 年 10 月 Anthropic 推出 [Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)，并在同年 12 月将其整理为跨平台的 [Agent Skills 开放标准（agentskills.io）](https://agentskills.io/specification)，随后 Claude Code、OpenAI Codex、Cursor、GitHub Copilot 等主流客户端都接入了这一目录规范。
 
-回答[字节业务中台一面](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12）「SKILL 由哪些部分组成」时，直接画出标准目录结构最清楚：
+回答[字节业务中台一轮](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12）「SKILL 由哪些部分组成」时，直接画出标准目录结构最清楚：
 
 这里面每一层都有明确的规范约束：
 
@@ -92,7 +92,7 @@ tags: [x, article]
 
 1. 三级渐进披露：把目录留在窗口，把正文留在磁盘
 
-[OPPO 27 届 IT 开发一面](https://www.nowcoder.com/discuss/923561467092160512)（08-30）和[小红书 Product Engineer 一面](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24）都直接考了：「怎么理解 Skill 的渐进式加载（Progressive Disclosure），具体是怎么实现的？」[理想汽车一面](https://www.nowcoder.com/discuss/938122023392366592)（10-09）也问：「Skill 是一开始就整个读进去吗？」
+[OPPO 27 届 IT 开发一轮](https://www.nowcoder.com/discuss/923561467092160512)（08-30）和[小红书 Product Engineer 一轮](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24）都直接考了：「怎么理解 Skill 的渐进式加载（Progressive Disclosure），具体是怎么实现的？」[理想汽车一轮](https://www.nowcoder.com/discuss/938122023392366592)（10-09）也问：「Skill 是一开始就整个读进去吗？」
 
 答案当然是不。Anthropic 在设计 [Agent Skills 架构](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)时，把信息加载严格拆成了三层（Three-level Progressive Disclosure）：
 
@@ -104,7 +104,7 @@ check.py 里面几百行正则表达式和段落长度统计代码根本不需�
 
 2. 客户端怎么发现、怎么激活
 
-在[斑头雁 Agent 一面](https://www.nowcoder.com/discuss/930139676764102656)（09-17）里，面试官追问了一个动手题：「如果要让你自己的 Agent 框架实现加载 Skill，你打算怎么做？」
+在[斑头雁 Agent 一轮](https://www.nowcoder.com/discuss/930139676764102656)（09-17）里，评审人追问了一个动手题：「如果要让你自己的 Agent 框架实现加载 Skill，你打算怎么做？」
 
 按照 [Agent Skills 客户端实现指南](https://agentskills.io/client-implementation/adding-skills-support)，完整的发现与激活链路分三步走：
 
@@ -123,7 +123,7 @@ check.py 里面几百行正则表达式和段落长度统计代码根本不需�
 
 3. 进了上下文放在哪，用完卸载吗，会不会伤缓存
 
-现在我们来正面回答文章开头[腾讯营销后端一面](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)（09-24）那四个最见功底的追问。
+现在我们来正面回答文章开头[腾讯营销后端一轮](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)（09-24）那四个最见功底的追问。
 
 **追问一：加载后的 Skill 正文放在模型上下文的什么位置？** 放在**对话历史后部（Message History 的当前轮次）**，作为一条 Tool Result 消息或紧跟用户消息的注入块追加进去，**绝对不要去动态改写最前面的 System Prompt**。
 
@@ -165,7 +165,7 @@ check.py 里面几百行正则表达式和段落长度统计代码根本不需�
 
 Anthropic 在指南里反复强调一条原则：**只写模型原本不知道的信息。** Claude 和 GPT 本来就熟知怎么写 Python、什么是 PDF、怎么调标准 REST 接口，在 Skill 里花两百行解释这些常识纯属浪费 token；真正值得写进 SKILL.md 的，是你这个仓库特有的目录约定、内部接口的非标字段、团队偏好的取舍标准，以及以前翻过车的边界条件。
 
-[某中厂 AI 全栈社招一面](https://www.nowcoder.com/discuss/926232883432296448)（09-06）问过一道很有意思的题：「Skill 里哪些是固定的、哪些随观察动态调整？」这其实是在考你对**指令自由度（Degrees of Freedom）**的拿捏。你可以把任务按脆弱程度分成三档：
+[某中厂 AI 全栈资深一轮](https://www.nowcoder.com/discuss/926232883432296448)（09-06）问过一道很有意思的题：「Skill 里哪些是固定的、哪些随观察动态调整？」这其实是在考你对**指令自由度（Degrees of Freedom）**的拿捏。你可以把任务按脆弱程度分成三档：
 
 ![](https://pbs.twimg.com/media/HXle1Gaa0AAiEnY.jpg)
 
@@ -210,7 +210,7 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 1. 从十几个到几百个 Skill，怎么选对
 
-当团队里的 Skill 只有十来个时，把所有 name 和 description 塞进系统提示词列表，模型挑得又快又准。但就像[字节业务中台一面](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12）问的「如果有 100 个 Skill 和 100 个 MCP 怎么处理」，或者[小厂 Agent 一面](https://www.nowcoder.com/discuss/927944523437674496)（09-11）和[百度二面](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc)（09-29）问的「Runtime 里有 500～800 个 Skill 怎么管理、保证上下文健康并一次命中」，数量一上去，平铺直叙的目录模式就会撞上三面墙：
+当团队里的 Skill 只有十来个时，把所有 name 和 description 塞进系统提示词列表，模型挑得又快又准。但就像[字节业务中台一轮](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)（10-12）问的「如果有 100 个 Skill 和 100 个 MCP 怎么处理」，或者[小厂 Agent 一轮](https://www.nowcoder.com/discuss/927944523437674496)（09-11）和[百度二轮](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc)（09-29）问的「Runtime 里有 500～800 个 Skill 怎么管理、保证上下文健康并一次命中」，数量一上去，平铺直叙的目录模式就会撞上三轮墙：
 
 1. **常驻开销膨胀与截断**：500 个 Skill 的描述哪怕每条只占 80 token，加起来也是 4 万 token 的起步开销；而在设置了目录长度上限的客户端里，排在后面的几百个 Skill 会被直接静默丢弃。
 2. **描述重叠导致误路由**：不同业务组各自写了一个 sql-check、db-query-helper、mysql-analyzer，描述里全写着「当需要分析 SQL 语句时使用」，模型在里面抓阄。
@@ -218,7 +218,7 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 在工程落地上，解决百级以上 Skill 路由靠的是三层治理：
 
-**第一层：合并粒度与划清正反边界（几十个规模）。** 很多时候 Skill 暴涨是因为把每一个细碎动作都拆成了独立 Skill（这也是[百度二面](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc)问「散功能属于 Skill 还是 Tool」的原因）。原子操作应该收进 Tool 或同一个 Skill 的不同脚本参数里，Skill 对应的是完整的业务场景 SOP。对于职责相邻的 Skill，在各自的 description 里必须写明互斥条件（「本技能仅用于离线数仓 Hive SQL 调优；在线事务 MySQL 慢查询请使用 oltp-mysql-tuning」）。
+**第一层：合并粒度与划清正反边界（几十个规模）。** 很多时候 Skill 暴涨是因为把每一个细碎动作都拆成了独立 Skill（这也是[百度二轮](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc)问「散功能属于 Skill 还是 Tool」的原因）。原子操作应该收进 Tool 或同一个 Skill 的不同脚本参数里，Skill 对应的是完整的业务场景 SOP。对于职责相邻的 Skill，在各自的 description 里必须写明互斥条件（「本技能仅用于离线数仓 Hive SQL 调优；在线事务 MySQL 慢查询请使用 oltp-mysql-tuning」）。
 
 **第二层：按目录作用域与角色动态挂载（百级规模）。** 不需要让所有人在所有目录下都看到全量 500 个 Skill。利用客户端的**路径级按需发现**机制：前端组件的 Skill 放在 packages/web/.agents/skills/ 下，后端账务的 Skill 放在 services/billing/.agents/skills/ 下，只有当 Agent 工作在对应子目录或打开对应模块文件时，才把该子树的 Skill 挂进 <available_skills>。如果结合多 Agent 架构，还可以按 SubAgent 角色分桶——代码审查 Agent 只挂载 5 个评审类 Skill，数据 Agent 只挂载 8 个数仓类 Skill，每个窗口看到的目录永远不超过 15 个。
 
@@ -229,7 +229,7 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 2. 怎么评测一个 Skill：一测触发率，二测产出质量
 
-[科大讯飞一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)（09-24）、[东方财富一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24）和[携程二面](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)（09-18）不约而同地深挖了同一个问题：「Skill 路由评测评什么、正反例怎么构造？」「调整 Skill 后，怎么量化判断效果真的变好了？」
+[科大讯飞一轮](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)（09-24）、[东方财富一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24）和[携程二轮](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)（09-18）不约而同地深挖了同一个问题：「Skill 路由评测评什么、正反例怎么构造？」「调整 Skill 后，怎么量化判断效果真的变好了？」
 
 我们在[第 4 题（Agent 评测）](https://x.com/cxjwin/status/2114176760539697490)里讲过通用框架，落到 Skill 上，评测严格拆成上下半场（详见 [Optimizing skill descriptions](https://agentskills.io/skill-creation/optimizing-descriptions) 与 [Evaluating skill output quality](https://agentskills.io/skill-creation/evaluating-skills)）：
 
@@ -252,11 +252,11 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 3. 治理、安全与自演进
 
-最后看[蚂蚁一面](https://www.nowcoder.com/feed/main/detail/b4b8431d196a4e92b92b2b1b64c9d7d7)（10-12）的「如何治理 Skill」和[小厂一面](https://www.nowcoder.com/discuss/927944523437674496)（09-11）的「Skill 的自我优化/自我演进怎么设计」。
+最后看[蚂蚁一轮](https://www.nowcoder.com/feed/main/detail/b4b8431d196a4e92b92b2b1b64c9d7d7)（10-12）的「如何治理 Skill」和[小厂一轮](https://www.nowcoder.com/discuss/927944523437674496)（09-11）的「Skill 的自我优化/自我演进怎么设计」。
 
 **第一，单源维护与防快照污染。** 既然 SKILL.md 是源代码，就必须遵守软件工程的单源原则（Single Source of Truth）。我早期把 x-post-scheduler 拆出去开源时，本地写作库留了一份，开源仓库又拷了一份，结果才过了三周，两边各自顺手修小问题，硬生生分叉成了两条演进线（见[《代码图复制与 Skill 分叉》](https://x.com/cxjwin/article/2087473434020479407)）。更隐蔽的一个坑是：我之前做评测时，把旧版备份放在 .agents/skills/de-ai-flavor-workspace/skill-snapshot-v1/SKILL.md，里面有着一模一样的 name 和 description，结果客户端递归扫描目录时把这份历史快照也当成活体 Skill 加载了进来。**所有评测快照、归档备份必须移出 `.agents/skills/` 扫描树（比如放到独立的 `.agents/skill-evals/` 下），活跃目录里每个 Skill 只能有一份 `main`。**
 
-**第二，基于线上轨迹的闭环自演进（Self-Evolution）。** 面试官问「Skill 怎么自我优化」，千万别回答「让模型每次跑完自己直接改写线上 SKILL.md」。如果让模型在没有人工把关和回归测试的情况下直接全量覆写 SKILL.md，跑不了五次，它就会为了迎合某一次偶发报错而把原有的边界约束删得干干净净。
+**第二，基于线上轨迹的闭环自演进（Self-Evolution）。** 评审人问「Skill 怎么自我优化」，千万别回答「让模型每次跑完自己直接改写线上 SKILL.md」。如果让模型在没有人工把关和回归测试的情况下直接全量覆写 SKILL.md，跑不了五次，它就会为了迎合某一次偶发报错而把原有的边界约束删得干干净净。
 
 稳妥的工程自演进流水线分四步：
 
@@ -272,11 +272,11 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 ![](https://pbs.twimg.com/media/HXle6hHa8AAVfsm.jpg)
 
-## 五、面试怎么答
+## 五、交流怎么答
 
 两分钟回答主线
 
-如果面试官问：「你们项目里的 Skill 是怎么设计的？由什么组成、怎么按需加载、多了怎么管？」建议按下面这六步一层层往下讲，既有标准规范又有工程细节：
+如果评审人问：「你们项目里的 Skill 是怎么设计的？由什么组成、怎么按需加载、多了怎么管？」建议按下面这六步一层层往下讲，既有标准规范又有工程细节：
 
 1. **先定性（为什么拆 Skill）**：系统提示词和 AGENTS.md 是每轮必算的常驻开销，只适合放 100 次会话里每次都用得上的全局底线。低频、成体系的专门领域 SOP 如果全塞进常驻区，既烧 token 又稀释注意力。所以把这类「操作指南 + 参考文档 + 确定性脚本」打包成自包含的 Skill 目录，按需加载。
 2. **讲组成（里面装了什么）**：遵循 Agent Skills 开放标准，核心是 SKILL.md（顶部 YAML Frontmatter 放 name、description 和调用控制开关，正文写步骤与规范），外加三个可选目录：references/ 放按需深读的参考资料，assets/ 放静态模板，scripts/ 放 Python/Node 确定性校验与执行脚本。
@@ -290,7 +290,7 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 最好带上的真实踩坑例子
 
-面试官听完理论框架，最喜欢追问：「你们在实际写和管 Skill 的时候踩过什么坑？」你可以挑下面这几个细节讲：
+评审人听完理论框架，最喜欢追问：「你们在实际写和管 Skill 的时候踩过什么坑？」你可以挑下面这几个细节讲：
 
 - **规则打架与随模型升级做减法**：早期在两个不同的 Skill 里分别写了冲突的句式规定，导致生成和检查左右互搏；后来把共享规范抽成单一 references/voice.md，并把弥补老模型缺陷的「能力型拐杖」删掉，单文件直接从 289 行瘦身到 47 行。
 - **备份快照混入扫描路径导致幽灵覆盖**：做评测时把旧版快照留在 .agents/skills/ 子目录里，因为 YAML 头的 name 一样，被自动发现逻辑当成正式 Skill 扫了进去；后来把评测工作区彻底挪出扫描目录才根治。
@@ -300,7 +300,7 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 常见失分点
 
 1. **把 Skill 等同于「换个地方存的长 Prompt」**：完全没提 scripts/ 确定性脚本执行（源码不进窗口只回 stdout）和 references/ 按需深读，也没讲清和 AGENTS.md、MCP 的边界。
-2. **以为渐进式加载就是「把 Skill 正文动态塞进 System Prompt，用完下一轮立刻删掉」**：忽略了动态改写系统提示词或从历史消息中间抠除内容会彻底打碎大模型 Prefix Cache（KV Cache），在腾讯、字节这类抠推理成本的面试官面前一问就露馅。
+2. **以为渐进式加载就是「把 Skill 正文动态塞进 System Prompt，用完下一轮立刻删掉」**：忽略了动态改写系统提示词或从历史消息中间抠除内容会彻底打碎大模型 Prefix Cache（KV Cache），在腾讯、字节这类抠推理成本的评审人面前一问就露馅。
 3. **`description` 随便写一句话，或者写满几千字**：不知道客户端对初始技能目录有总字符预算上限（超长会先截断描述再丢弃技能），也不写触发条件与反例边界。
 4. **把所有细碎原子函数都拆成独立 Skill**：导致团队很快膨胀出几百个一两句话的「残废 Skill」，把路由准确率彻底搞崩。
 5. **路由评测只测正例，或者反例全用无关闲聊**：没有构造带相同关键词的「近邻难负例（Hard Negatives）」，也没有切分训练/验证集，改出来的 description 全是过拟合。
@@ -311,32 +311,32 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 
 ---
 
-**系列导航**：这是 Agent 高频题系列第 8 题。上一题：[07｜Skill、MCP、Function Calling 的边界：有了 MCP 为什么还要 Skill](https://x.com/cxjwin/status/2115229460459069543)；下一题：[09｜Harness、Agent Loop、Runtime 是什么，怎么搭](https://x.com/cxjwin/status/2116824170621501625)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 8 题。上一题：[07｜Skill、MCP、Function Calling 的边界：有了 MCP 为什么还要 Skill](https://x.com/cxjwin/status/2115229460459069543)；下一题：[09｜Harness、Agent Loop、Runtime 是什么，怎么搭](https://x.com/cxjwin/status/2116824170621501625)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-**题单统计与代表面经：** [Agent 高频面试题单](https://x.com/cxjwin/status/2111644503341953409)（第 8 题：45 位作者 · 52 场；并入第 24 题 Skill 路由部分）
+**专题目录统计与代表复盘帖：** [Agent 核心技术专题](https://x.com/cxjwin/status/2111644503341953409)（第 8 题：45 位作者 · 52 场；并入第 24 题 Skill 路由部分）
 
-**真实面经原帖**
+**真实复盘帖原帖**
 
-- [9.18腾讯营销一面后端](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)
-- [斑头雁 Agent 实习生面试一面](https://www.nowcoder.com/discuss/930139676764102656)
-- [字节 Agent 全栈一面-Date 泛抖音](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113)
-- [字节业务中台 AI 全栈日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)
-- [快手 AI 全栈一面](https://www.nowcoder.com/discuss/939918937486016512)
-- [小厂 AI Agent 工程师一面](https://www.nowcoder.com/discuss/927944523437674496)
-- [9.15科大讯飞AI应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)
-- [9.15 秋招东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)
-- [蚂蚁 AI 应用研发一面](https://www.nowcoder.com/feed/main/detail/b4b8431d196a4e92b92b2b1b64c9d7d7)
-- [携程 AI 应用开发二面](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)
-- [OPPO 27届 IT 开发一面](https://www.nowcoder.com/discuss/923561467092160512)
-- [小红书 Product Engineer（AI与全栈方向）一面](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)
-- [理想汽车 IT 全栈交付培养生一面](https://www.nowcoder.com/discuss/938122023392366592)
-- [阿里千问 Agent 开发二面](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c)
-- [字节 AI Agent 开发一面](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495)
-- [某中厂 AI 全栈一面（社招）](https://www.nowcoder.com/discuss/926232883432296448)
-- [百度 AIGC 多模态智能体二面](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc)
-- [27秋招懂车帝 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6)
+- [9.18腾讯营销一轮后端](https://www.nowcoder.com/feed/main/detail/c51f363514734218bcc5bb69fd655cd5)
+- [斑头雁 Agent 开发者交流一轮](https://www.nowcoder.com/discuss/930139676764102656)
+- [字节 Agent 全栈一轮-Date 泛抖音](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113)
+- [字节业务中台 AI 全栈日常项目](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)
+- [快手 AI 全栈一轮](https://www.nowcoder.com/discuss/939918937486016512)
+- [小厂 AI Agent 工程师一轮](https://www.nowcoder.com/discuss/927944523437674496)
+- [9.15科大讯飞AI应用一轮](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)
+- [9.15 年度东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)
+- [蚂蚁 AI 应用研发一轮](https://www.nowcoder.com/feed/main/detail/b4b8431d196a4e92b92b2b1b64c9d7d7)
+- [携程 AI 应用开发二轮](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)
+- [OPPO 27届 IT 开发一轮](https://www.nowcoder.com/discuss/923561467092160512)
+- [小红书 Product Engineer（AI与全栈方向）一轮](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)
+- [理想汽车 IT 全栈交付培养生一轮](https://www.nowcoder.com/discuss/938122023392366592)
+- [阿里千问 Agent 开发二轮](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c)
+- [字节 AI Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495)
+- [某中厂 AI 全栈一轮（资深）](https://www.nowcoder.com/discuss/926232883432296448)
+- [百度 AIGC 多模态智能体二轮](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc)
+- [27年度懂车帝 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/69e209d77a4647b7896ef3fd835239b6)
 
 **官方技术文档与开放标准**
 
@@ -352,4 +352,4 @@ Anthropic 工程师在总结内部几百个 Skill 的实战经验时提到：**�
 - [《Anthropic 给 Opus 5 删掉 80% 系统提示词》](https://x.com/cxjwin/article/2080750936138625040)
 - [《丢个链接自动发推：我把推文排期做成了 Claude Skill》](https://x.com/cxjwin/article/2077659518343970841)
 - [《代码图复制与 Skill 分叉》](https://x.com/cxjwin/article/2087473434020479407)
-- [《一个大厂 leader 的面试 SKILL，和给同学的 3 条建议》](https://x.com/cxjwin/article/2056231835408191665)
+- [《一个大厂 leader 的交流 SKILL，和给同学的 3 条建议》](https://x.com/cxjwin/article/2056231835408191665)

@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 18. MCP 原理和传输协议：一次工具调用是怎么走的"
+title: "Agent 专题 18. MCP 原理和传输协议：一次工具调用是怎么走的"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2119930804499615961"
 published: 2026-11-09
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 18. MCP 原理和传输协议：一次工具调用是怎么走的
+# Agent 专题 18. MCP 原理和传输协议：一次工具调用是怎么走的
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月10日 07:11  
@@ -16,13 +16,13 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 18. MCP 原理和传输协议：一次工具调用是怎么走的](https://pbs.twimg.com/media/HXtkdcdbQAA6waD.jpg)
+![Agent 专题 18. MCP 原理和传输协议：一次工具调用是怎么走的](https://pbs.twimg.com/media/HXtkdcdbQAA6waD.jpg)
 
-百度一场 Agent 实习面问，MCP 的 stdio 和 Streamable HTTP 怎么实现？后者一定会流式返回吗？同一位候选人在北京一家小厂还被问过，客户端一直收不到进度事件，该从哪儿查？
+百度一场 Agent 实战轮问，MCP 的 stdio 和 Streamable HTTP 怎么实现？后者一定会流式返回吗？同一位开发者在北京一家小厂还被问过，客户端一直收不到进度事件，该从哪儿查？
 
 查一条步行路线，地图服务算完直接回一个 JSON，完全符合 Streamable HTTP 的约定。要是一次查一百条，页面想显示已经算完几条，就得看客户端有没有请求进度、服务端又是怎么回的。
 
-这是 Agent 高频面试题单第 18 题。原题单记了 25 位作者、26 场面试。这次重读了库里留有链接、还能看到正文的 515 篇面经，其中 34 位作者在 38 场面试里遇到了这道题。下表按作者数排序，一场面试可以问到几个方向。
+这是 Agent 核心技术专题第 18 题。原专题目录记了 25 位作者、26 场交流。这次重读了库里留有链接、还能看到正文的 515 篇复盘帖，其中 34 位作者在 38 场交流里遇到了这道题。下表按作者数排序，一场交流可以问到几个方向。
 
 ![](https://pbs.twimg.com/media/HXtkftDacAAELSM.jpg)
 
@@ -38,7 +38,7 @@ tags: [x, article]
 
 比如日志里已经有了工具名、起点和终点，地图服务却没收到请求。先看这条日志是谁写的：如果记录的是模型的回复，只能确定模型选了工具。Host 可能还在等用户授权。要知道请求发出去没有，得看 Client 的发送记录。
 
-百度一场后端面追问，模型、Agent、Client 和 Server 里，谁发起调用，谁执行？字节剪映一面单问了 Client 和 Server 各管什么。
+百度一场后端面追问，模型、Agent、Client 和 Server 里，谁发起调用，谁执行？字节剪映一轮单问了 Client 和 Server 各管什么。
 
 ## 二、模型怎么知道路线工具要填哪些参数
 
@@ -56,7 +56,7 @@ Server 校验参数、查询地图，再把结果交回来。它可以用 output
 
 Client 看到响应里的 17，就能对上刚才那次查询。Host 把结果交回模型，这时它才有依据回答要走多久。工具定义还得说清楚终点算到哪里：如果地图只算到了园区，用户要去的是展馆门口，就得先问清楚哪个入口。
 
-面试常问：一个 MCP 服务的完整调用过程是什么？外部工具的参数怎么变成本地工具格式？
+交流常问：一个 MCP 服务的完整调用过程是什么？外部工具的参数怎么变成本地工具格式？
 
 ## 三、同一条消息，怎么送到 Server
 
@@ -88,7 +88,7 @@ server/discover 回答的是「你支持哪几版协议、哪些能力」。即�
 
 ## 五、收不到进度，先看哪一段
 
-回到北京那场面试。假设地图服务正在算一批目的地，用户看着页面等了几秒，一条进度都没有。手边只有客户端日志，先找这次调用发出去的请求。
+回到北京那场交流。假设地图服务正在算一批目的地，用户看着页面等了几秒，一条进度都没有。手边只有客户端日志，先找这次调用发出去的请求。
 
 看 params._meta 里有没有 progressToken。Client 用它告诉 Server 自己想收进度，Server 发通知时再带回这个 token，Client 才知道是哪一批路线。最终响应靠 JSON-RPC 的 id 和请求对应。即使给了 token，Server 也可以一次进度都不报。如果响应类型是 JSON，这次就只会拿到最终结果。
 
@@ -98,7 +98,7 @@ server/discover 回答的是「你支持哪几版协议、哪些能力」。即�
 
 ## 六、如果地图 MCP 由你设计
 
-OPPO 一面让候选人来设计高德地图的 MCP。光说「把地图 API 包一层」还回答不了几个接口上的问题：起终点收地址，还是要求调用方先拿到地点 ID？搜到两个同名地方，工具直接取第一个，还是把两个都交回来让用户挑？如果下游要按用时给路线排序，接口就得给数值和单位。只回一句「大概一会儿就到」，下游没法排。
+OPPO 一轮让开发者来设计高德地图的 MCP。光说「把地图 API 包一层」还回答不了几个接口上的问题：起终点收地址，还是要求调用方先拿到地点 ID？搜到两个同名地方，工具直接取第一个，还是把两个都交回来让用户挑？如果下游要按用时给路线排序，接口就得给数值和单位。只回一句「大概一会儿就到」，下游没法排。
 
 字节一场后端面问，怎么防工具出入参出错？除了核对工具定义，还要看调用失败时 Server 回了什么。假设工具改了名，Host 还在用缓存里的旧名，Server 找不到它，回的是 JSON-RPC 的 error。Host 这时该重新核对清单。
 
@@ -106,7 +106,7 @@ OPPO 一面让候选人来设计高德地图的 MCP。光说「把地图 API 包
 
 如果再加一个「修改已保存的行程」工具，Server 可以按用户权限列清单。Host 也可以把具体改动展示出来，让用户确认。用户点了确定，Server 还得按行程 ID 查这位用户有没有权改这份行程，必要时让下游业务服务再校验一次。
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 **两分钟主线**
 
@@ -130,17 +130,17 @@ OPPO 一面让候选人来设计高德地图的 MCP。光说「把地图 API 包
 
 ![](https://pbs.twimg.com/media/HXtk0RdaoAEJkw7.jpg)
 
-**系列导航**：这是 Agent 高频题系列第 18 题。上一题：[17｜意图识别和路由：怎么分、交给谁、分错了怎么办](https://x.com/cxjwin/status/2119425474090999808)；下一题：[19｜幻觉怎么减少：给依据、定流程、核结果](https://x.com/cxjwin/status/2120360725743063321)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 18 题。上一题：[17｜意图识别和路由：怎么分、交给谁、分错了怎么办](https://x.com/cxjwin/status/2119425474090999808)；下一题：[19｜幻觉怎么减少：给依据、定流程、核结果](https://x.com/cxjwin/status/2120360725743063321)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-面经按发帖人记述转述。原题单和本次复核的样本范围、收录条件有差别。
+复盘帖按发帖人记述转述。原专题目录和本次复核的样本范围、收录条件有差别。
 
-- 协议的作用和原理：[要务科技 AI 应用开发一面](https://www.nowcoder.com/discuss/922574588683227136) · [蚂蚁 Agent 一面](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [阿里千问二面](https://www.nowcoder.com/feed/main/detail/9124b0efb14349d2a60ee58a26c1ccbd) · [钉钉一面](https://www.nowcoder.com/discuss/923765750446202880) · [淘天技术一面](https://www.nowcoder.com/discuss/924497771812397056) · [抖音电商 Agent 全栈一面](https://www.nowcoder.com/discuss/925066865183858688) · [万兴科技一面](https://www.nowcoder.com/feed/main/detail/d8486ad1e6814878b3eaafc6ec262a94) · [百度 AI 测开一面](https://www.nowcoder.com/feed/main/detail/1992e19e6a3c401e9d07349988f5dbfd) · [广州 Python 后端实习面试](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf) · [美团容器平台面试](https://www.nowcoder.com/feed/main/detail/91e3b76eabd140bdbed20dc43724b396) · [小米后端二面](https://www.nowcoder.com/discuss/929769764719775744) · [招银云创后端一面](https://www.nowcoder.com/discuss/930047006045720576) · [斑头雁 Agent 实习一面](https://www.nowcoder.com/discuss/930139676764102656) · [字节 AI 算力基础设施面试](https://www.nowcoder.com/discuss/930155293864914944) · [阿里云 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed) · [腾讯云一面](https://www.nowcoder.com/feed/main/detail/8759c7fadd0a44a9be17d803646d029e) · [宏图智能一面](https://www.nowcoder.com/discuss/934206754898866176) · [百度 AIGC 多模态二面](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc) · [合肥软件开发实习面试](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808) · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da) · [美团与阿里二面合帖（阿里部分）](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 消息格式和传输：[OPPO IT 开发一面](https://www.nowcoder.com/discuss/923561467092160512) · [北京小厂 AI 日常实习面试](https://www.nowcoder.com/feed/main/detail/acd9a6c18142403b89398366cd4bbadd) · [拼多多 Agent 复活赛一面](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4) · [百度 Agent 日常实习面试](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60) · [广州 Python 后端实习面试](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf) · [迅雷 Agent 一面](https://www.nowcoder.com/discuss/932392798559432704) · [合肥软件开发实习面试](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808) · [网易互娱 AI 应用日常实习](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361) · [字节 AI Agent 开发一面](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495)。
-- 角色分工和调用过程：[淘天技术一面](https://www.nowcoder.com/discuss/924497771812397056) · [百度后端一面](https://www.nowcoder.com/discuss/924730985210458112) · [拼多多 Agent 复活赛一面](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4) · [字节剪映前端一面](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d) · [拼多多秋招 Agent 一面](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de) · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da) · [美团与阿里二面合帖（阿里部分）](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)。
-- 服务设计和工具接口：[B 站测开一面](https://www.nowcoder.com/feed/main/detail/44d088a151964a17bf46d7b776313253) · [OPPO IT 开发一面](https://www.nowcoder.com/discuss/923561467092160512) · [快手 AI 全栈三面](https://www.nowcoder.com/discuss/929747739645136896) · [美团后端开发一面](https://www.nowcoder.com/discuss/932016310274228224) · [迅雷 Agent 一面](https://www.nowcoder.com/discuss/932392798559432704) · [字节后端一面](https://www.nowcoder.com/feed/main/detail/6b68d99d9ff74e4f920d7527a8fb27c0) · [小红书日常一面](https://www.nowcoder.com/feed/main/detail/4ab62221668140c8bad86f75a4fb02d2) · [58 同城 Agent 开发一面](https://www.nowcoder.com/discuss/941138590514356224)。
-- 权限、状态和调用风险：[拼多多 Agent 复活赛一面](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4) · [美团容器平台面试](https://www.nowcoder.com/feed/main/detail/91e3b76eabd140bdbed20dc43724b396) · [快手 AI 全栈三面](https://www.nowcoder.com/discuss/929747739645136896)。
+- 协议的作用和原理：[要务科技 AI 应用开发一轮](https://www.nowcoder.com/discuss/922574588683227136) · [蚂蚁 Agent 一轮](https://www.nowcoder.com/feed/main/detail/6490526c86124f92b79a993e171f7222) · [阿里千问二轮](https://www.nowcoder.com/feed/main/detail/9124b0efb14349d2a60ee58a26c1ccbd) · [钉钉一轮](https://www.nowcoder.com/discuss/923765750446202880) · [淘天技术一轮](https://www.nowcoder.com/discuss/924497771812397056) · [抖音电商 Agent 全栈一轮](https://www.nowcoder.com/discuss/925066865183858688) · [万兴科技一轮](https://www.nowcoder.com/feed/main/detail/d8486ad1e6814878b3eaafc6ec262a94) · [百度 AI 测开一轮](https://www.nowcoder.com/feed/main/detail/1992e19e6a3c401e9d07349988f5dbfd) · [广州 Python 后端技术交流](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf) · [美团容器平台交流](https://www.nowcoder.com/feed/main/detail/91e3b76eabd140bdbed20dc43724b396) · [小米后端二轮](https://www.nowcoder.com/discuss/929769764719775744) · [招银云创后端一轮](https://www.nowcoder.com/discuss/930047006045720576) · [斑头雁 Agent 实战一轮](https://www.nowcoder.com/discuss/930139676764102656) · [字节 AI 算力基础设施交流](https://www.nowcoder.com/discuss/930155293864914944) · [阿里云 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed) · [腾讯云一轮](https://www.nowcoder.com/feed/main/detail/8759c7fadd0a44a9be17d803646d029e) · [宏图智能一轮](https://www.nowcoder.com/discuss/934206754898866176) · [百度 AIGC 多模态二轮](https://www.nowcoder.com/feed/main/detail/2d033fd6daa04e2aaad2282b75531bbc) · [合肥软件开发技术交流](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808) · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da) · [美团与阿里二轮合帖（阿里部分）](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 消息格式和传输：[OPPO IT 开发一轮](https://www.nowcoder.com/discuss/923561467092160512) · [北京小厂 AI 日常项目交流](https://www.nowcoder.com/feed/main/detail/acd9a6c18142403b89398366cd4bbadd) · [拼多多 Agent 复活赛一轮](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4) · [百度 Agent 日常项目交流](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60) · [广州 Python 后端技术交流](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf) · [迅雷 Agent 一轮](https://www.nowcoder.com/discuss/932392798559432704) · [合肥软件开发技术交流](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808) · [网易互娱 AI 应用日常项目](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361) · [字节 AI Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/9cd459d87a754e07a490ba7f1c03b495)。
+- 角色分工和调用过程：[淘天技术一轮](https://www.nowcoder.com/discuss/924497771812397056) · [百度后端一轮](https://www.nowcoder.com/discuss/924730985210458112) · [拼多多 Agent 复活赛一轮](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4) · [字节剪映前端一轮](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d) · [拼多多年度 Agent 一轮](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de) · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da) · [美团与阿里二轮合帖（阿里部分）](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)。
+- 服务设计和工具接口：[B 站测开一轮](https://www.nowcoder.com/feed/main/detail/44d088a151964a17bf46d7b776313253) · [OPPO IT 开发一轮](https://www.nowcoder.com/discuss/923561467092160512) · [快手 AI 全栈三轮](https://www.nowcoder.com/discuss/929747739645136896) · [美团后端开发一轮](https://www.nowcoder.com/discuss/932016310274228224) · [迅雷 Agent 一轮](https://www.nowcoder.com/discuss/932392798559432704) · [字节后端一轮](https://www.nowcoder.com/feed/main/detail/6b68d99d9ff74e4f920d7527a8fb27c0) · [小红书日常一轮](https://www.nowcoder.com/feed/main/detail/4ab62221668140c8bad86f75a4fb02d2) · [58 同城 Agent 开发一轮](https://www.nowcoder.com/discuss/941138590514356224)。
+- 权限、状态和调用风险：[拼多多 Agent 复活赛一轮](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4) · [美团容器平台交流](https://www.nowcoder.com/feed/main/detail/91e3b76eabd140bdbed20dc43724b396) · [快手 AI 全栈三轮](https://www.nowcoder.com/discuss/929747739645136896)。
 
 协议资料按修订日期列，方便对照自己的项目。
 

@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 19. 幻觉怎么减少：给依据、定流程、核结果"
+title: "Agent 专题 19. 幻觉怎么减少：给依据、定流程、核结果"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2120360725743063321"
 published: 2026-11-11
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 19. 幻觉怎么减少：给依据、定流程、核结果
+# Agent 专题 19. 幻觉怎么减少：给依据、定流程、核结果
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月11日 11:39  
@@ -16,19 +16,19 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 19. 幻觉怎么减少：给依据、定流程、核结果](https://pbs.twimg.com/media/HXtlbkwbIAAJ91u.jpg)
+![Agent 专题 19. 幻觉怎么减少：给依据、定流程、核结果](https://pbs.twimg.com/media/HXtlbkwbIAAJ91u.jpg)
 
-字节一场大数据开发岗的面试问，假设用户查一个指标，比如 DAU，十次回答里八次正确，两次因为幻觉、执行链路不符合预期，怎么强控？字节抖音电商一场 Agent 开发二面问，业务强约束 AI 不能基于虚构信息得出关系和结论，工程上怎么设计？判断结论是否基于事实，一定要经过 AI 吗？
+字节一场大数据开发岗的交流问，假设用户查一个指标，比如 DAU，十次回答里八次正确，两次因为幻觉、执行链路不符合预期，怎么强控？字节抖音电商一场 Agent 开发二轮问，业务强约束 AI 不能基于虚构信息得出关系和结论，工程上怎么设计？判断结论是否基于事实，一定要经过 AI 吗？
 
 设想一个查数 Agent，用户问「上周华东区的退货率是多少」。它可能没查库就给一个数，可能把退货率算成另一种口径，可能填一张不存在的表，也可能回一句「已查询」而根本没调工具。只靠提示词里一句「不要编造」压不住这几种错。工程上分三处下手：给它依据，把能确定的步骤从它手里拿走，对它交回来的结果再核一遍。
 
-这是 Agent 高频面试题单第 19 题。原题单记了 24 位作者、28 场面试。这次重读了库里留有链接、还能看到正文的 515 篇面经，其中 36 位作者在 39 场面试里遇到了这道题。下表按作者数排序，一场面试可以问到几个方向。
+这是 Agent 核心技术专题第 19 题。原专题目录记了 24 位作者、28 场交流。这次重读了库里留有链接、还能看到正文的 515 篇复盘帖，其中 36 位作者在 39 场交流里遇到了这道题。下表按作者数排序，一场交流可以问到几个方向。
 
 ![](https://pbs.twimg.com/media/HXtleAHaAAAN2r5.jpg)
 
 ## 一、同样叫幻觉，错的地方不一样
 
-阿里云一场 AI 应用开发一面，自我介绍完的头两问就是：什么叫大模型幻觉，有什么方法减少或者避免。
+阿里云一场 AI 应用开发一轮，自我介绍完的头两问就是：什么叫大模型幻觉，有什么方法减少或者避免。
 
 Anthropic 文档的说法是，模型有时会生成事实上不正确、或者和给定上下文不一致的内容。Agent 接了工具，又多出几种和工具有关的错。还是查退货率那个问题，按出错的位置可以分五种。
 
@@ -36,11 +36,11 @@ Anthropic 文档的说法是，模型有时会生成事实上不正确、或者�
 
 ![](https://pbs.twimg.com/media/HXtlkBvbsAAj8nV.jpg)
 
-字节一场全栈二面问有没有遇到过模型幻觉，举的例子是需求识别不准确、执行偏离预期，更接近表里的「走错链路」。五种的解法不在一处，回答时先说自己讲的是哪一种，再讲对应的办法。
+字节一场全栈二轮问有没有遇到过模型幻觉，举的例子是需求识别不准确、执行偏离预期，更接近表里的「走错链路」。五种的解法不在一处，回答时先说自己讲的是哪一种，再讲对应的办法。
 
 ## 二、它为什么不说「不知道」
 
-WXG 一场一面连着问：了解大模型的幻觉问题吗？幻觉是怎么产生的？下一问就是大模型的训练过程。这个方向的 6 场里，有 5 场问完是什么、为什么，紧接着就问怎么减少。
+WXG 一场一轮连着问：了解大模型的幻觉问题吗？幻觉是怎么产生的？下一问就是大模型的训练过程。这个方向的 6 场里，有 5 场问完是什么、为什么，紧接着就问怎么减少。
 
 成因可以分两层答：模型本身，和交给它的上下文。
 
@@ -48,11 +48,11 @@ WXG 一场一面连着问：了解大模型的幻觉问题吗？幻觉是怎么�
 
 后训练阶段的问题出在评分上。多数评测只按对错给分：答对得 1 分，空着或者答「不知道」得 0 分。这种规则下，不确定时猜一个的期望分更高。论文的说法是，模型一直处在「应试」状态。它还专门提了检索：检索增强能减少幻觉，但检索没拿到有把握的答案时，只按对错给分照样在奖励猜。这是接了 RAG 以后还会编的一个原因。
 
-上下文这一层是工程上改得动的，可以分三种情况。缺依据：上下文里没有「退货率」的口径，模型就按自己的理解拼一个。依据冲突：新旧两版口径都被召回，第 15 题讲过这种情况怎么取舍。依据被污染：前一步的猜测留在上下文里，后面几步把它当事实用，第 5 题叫它上下文中毒。美团一场 AI Agent 一面问长任务场景容易产生幻觉、项目里遇到过没有，可以从第三种讲起。
+上下文这一层是工程上改得动的，可以分三种情况。缺依据：上下文里没有「退货率」的口径，模型就按自己的理解拼一个。依据冲突：新旧两版口径都被召回，第 15 题讲过这种情况怎么取舍。依据被污染：前一步的猜测留在上下文里，后面几步把它当事实用，第 5 题叫它上下文中毒。美团一场 AI Agent 一轮问长任务场景容易产生幻觉、项目里遇到过没有，可以从第三种讲起。
 
 ## 三、先给依据：数从哪来，口径从哪来
 
-B 站一场 AI 应用 Agent 开发一面问，除了在 Prompt 里加约束，还有哪些工程上的办法能降低幻觉？钉钉一场一面，候选人答完以后，面试官追问还有没有别的办法。「怎么减少」这个方向的 22 场里，至少 5 场是在 RAG 的语境里问的。
+B 站一场 AI 应用 Agent 开发一轮问，除了在 Prompt 里加约束，还有哪些工程上的办法能降低幻觉？钉钉一场一轮，开发者答完以后，评审人追问还有没有别的办法。「怎么减少」这个方向的 22 场里，至少 5 场是在 RAG 的语境里问的。
 
 提示词能做的事，Anthropic 文档「Reduce hallucinations」列了几条：
 
@@ -63,17 +63,17 @@ B 站一场 AI 应用 Agent 开发一面问，除了在 Prompt 里加约束，�
 
 文档在末尾提醒，这些做法能明显减少幻觉，但消除不了，关键信息还要另外校验。
 
-放到查数上，依据有两样。数字的依据是工具这一次返回的结果。口径的依据是指标字典，也就是一张写着每个指标的名字、ID 和计算公式的表。华为 OD 一场 Agent 应用开发的技术一面，问完怎么保证回答不瞎编，下一句是：用户问「上个月销售额」这种实时数据怎么办？这类数不在知识库里，也不该靠模型的记忆，要走工具去查，回答里的每个数都能指回这次查询的结果。
+放到查数上，依据有两样。数字的依据是工具这一次返回的结果。口径的依据是指标字典，也就是一张写着每个指标的名字、ID 和计算公式的表。华为 OD 一场 Agent 应用开发的技术一轮，问完怎么保证回答不瞎编，下一句是：用户问「上个月销售额」这种实时数据怎么办？这类数不在知识库里，也不该靠模型的记忆，要走工具去查，回答里的每个数都能指回这次查询的结果。
 
 口径说明、业务制度这类写在文档里的依据，可以要求回答带引用。引用可以靠提示词约定，第 1 题第四节讲过，也可以用模型接口自带的。Claude 的 Citations 是后一种：被引的原文由 API 直接从你给的文档里取，文档写的是引用保证指向文档里的有效位置。用的时候记两条限制。它不能和结构化输出同时开，同时用会返回 400。文档讲怎么从带引用的回答里解析字段时也提醒，API 不保证每个字段都有值、都带引用，要自己检查。位置有效，只说明这段原文确实在文档里。它撑不撑得住结论，要另外核。
 
-拿不准的时候先问用户。美团那场 AI Agent 一面追问过：置信度通过什么规则、约束来判断，什么情况需要二次确认用户？查数场景里可以用代码算得出的信号：一个名字在字典里对上两个指标，比如退货率有按订单和按金额两种；时间范围没说；大区不在枚举里。命中任何一条，先反问，不往下查。检索不到依据时怎么拒答、资料互相矛盾时怎么取舍，第 15 题第四节讲过。
+拿不准的时候先问用户。美团那场 AI Agent 一轮追问过：置信度通过什么规则、约束来判断，什么情况需要二次确认用户？查数场景里可以用代码算得出的信号：一个名字在字典里对上两个指标，比如退货率有按订单和按金额两种；时间范围没说；大区不在枚举里。命中任何一条，先反问，不往下查。检索不到依据时怎么拒答、资料互相矛盾时怎么取舍，第 15 题第四节讲过。
 
-面试常问：模型出现幻觉怎么解决？RAG 有哪些手段解决幻觉问题？设计提示词时要注意什么，才能降低幻觉？
+交流常问：模型出现幻觉怎么解决？RAG 有哪些手段解决幻觉问题？设计提示词时要注意什么，才能降低幻觉？
 
 ## 四、十次里两次走错链路，怎么强控
 
-回到开头字节那场大数据开发岗的面试。面试官先确认了两件事：候选人的智能问数 Skill 是让用户查平台内的表、指标和指标的组合口径；核心目标是让 Agent 的思考和 Skill 的执行流程符合预期。然后问十次里两次走错怎么强控。千问一场 AI 研发一面问：Agent 动态调用工具，怎么解决模型幻觉？哪些部分做固定流程，哪些交给模型决策？
+回到开头字节那场大数据开发岗的交流。评审人先确认了两件事：开发者的智能问数 Skill 是让用户查平台内的表、指标和指标的组合口径；核心目标是让 Agent 的思考和 Skill 的执行流程符合预期。然后问十次里两次走错怎么强控。千问一场 AI 研发一轮问：Agent 动态调用工具，怎么解决模型幻觉？哪些部分做固定流程，哪些交给模型决策？
 
 强控的意思是，这一步怎么走不再由模型临场决定。可以按一条线来分：同样的输入应该得到同样结果的步骤，交给代码；需要听懂人话的步骤留给模型，但只让它在给定的选项里选。
 
@@ -91,7 +91,7 @@ B 站一场 AI 应用 Agent 开发一面问，除了在 Prompt 里加约束，�
 
 ## 五、工具层拦什么
 
-老虎国际一场后端实习的二面连着问：Agent 错误调用了某些接口，有什么办法发现并及时制止？从工具层面看，怎么识别和拦截模型因幻觉或理解偏差导致的错误操作？
+老虎国际一场后端实战的二轮连着问：Agent 错误调用了某些接口，有什么办法发现并及时制止？从工具层面看，怎么识别和拦截模型因幻觉或理解偏差导致的错误操作？
 
 工具层的做法是把模型交过来的每个参数都当成没核过的输入。查数用得上四道检查。
 
@@ -106,15 +106,15 @@ B 站一场 AI 应用 Agent 开发一面问，除了在 Prompt 里加约束，�
 
 第 4 道管的是「没调说调了」。有没有查过，看调用记录，不看回复里那句「已查询」。
 
-美团一场 AI 后端一面问，Skill 执行时出现错误路由或幻觉，系统怎么识别和兜底？除了渐进式开放工具，执行或输出后还有校验、门禁吗？上面第 4 道就是输出后的门禁。一篇小红书、百度合帖里，百度那场 Agent 面试问，用 Skill 给下游生成文本或文件，没达到预期怎么处理，帖子在括号里注明是出现幻觉、路径写错这类情况。路径同理：交给下游之前，先用代码查文件在不在、路径能不能解析。事前拦截的完整做法在第 11 题第七节。
+美团一场 AI 后端一轮问，Skill 执行时出现错误路由或幻觉，系统怎么识别和兜底？除了渐进式开放工具，执行或输出后还有校验、门禁吗？上面第 4 道就是输出后的门禁。一篇小红书、百度合帖里，百度那场 Agent 交流问，用 Skill 给下游生成文本或文件，没达到预期怎么处理，帖子在括号里注明是出现幻觉、路径写错这类情况。路径同理：交给下游之前，先用代码查文件在不在、路径能不能解析。事前拦截的完整做法在第 11 题第七节。
 
 ## 六、怎么发现，怎么知道减少了
 
-美团一场 Agent 开发一面（日常）问，怎么确认 RAG 的产出有没有出现幻觉？接着问：测评只能说明有较高概率答对，剩下 1%、2% 的错误怎么识别，要不要给最终产出加检测机制？
+美团一场 Agent 开发一轮（日常）问，怎么确认 RAG 的产出有没有出现幻觉？接着问：测评只能说明有较高概率答对，剩下 1%、2% 的错误怎么识别，要不要给最终产出加检测机制？
 
-线上分两类。代码核得了的同步拦：数字对账，引用的原文在不在文档里，SQL 跑不跑得通。核不了的异步抽样，交给模型或人判，第 13 题第三节讲过。抖音电商那场二面问，判断结论是否基于事实一定要经过 AI 吗？不一定。数字、ID、日期、引文位置，代码都能比。只有「这段原文撑不撑得住这句结论」才需要模型或人。
+线上分两类。代码核得了的同步拦：数字对账，引用的原文在不在文档里，SQL 跑不跑得通。核不了的异步抽样，交给模型或人判，第 13 题第三节讲过。抖音电商那场二轮问，判断结论是否基于事实一定要经过 AI 吗？不一定。数字、ID、日期、引文位置，代码都能比。只有「这段原文撑不撑得住这句结论」才需要模型或人。
 
-网易一场 Agent 开发一面问有哪些校验与反思机制。让模型「再检查一遍」之前，先把工具结果和原文摆到它面前。第 3 题第四节引过研究：没有外部反馈时，模型很难自己纠正推理里的错。
+网易一场 Agent 开发一轮问有哪些校验与反思机制。让模型「再检查一遍」之前，先把工具结果和原文摆到它面前。第 3 题第四节引过研究：没有外部反馈时，模型很难自己纠正推理里的错。
 
 线下要有一套能看出「减少了」的数：
 
@@ -125,13 +125,13 @@ B 站一场 AI 应用 Agent 开发一面问，除了在 Prompt 里加约束，�
 
 查出来的 bad case 怎么定位、怎么回到评测集，第 13 题讲过。
 
-用来复核的模型自己也会错。抖音电商那场二面还问过：用另一个 Agent 评估结果，但评估 Agent 本身也有幻觉，怎么办？字节一场二面（Trae）问打分模型自身的幻觉和偏好怎么处理。蚂蚁一场一面问完 review agent 怎么工作，跟了一句出现幻觉怎么办。办法有两条：代码判得了的不交给它；交给它的部分，先拿一批人工标注对过一致率，再放量。细节在第 4 题第三节。
+用来复核的模型自己也会错。抖音电商那场二轮还问过：用另一个 Agent 评估结果，但评估 Agent 本身也有幻觉，怎么办？字节一场二轮（Trae）问打分模型自身的幻觉和偏好怎么处理。蚂蚁一场一轮问完 review agent 怎么工作，跟了一句出现幻觉怎么办。办法有两条：代码判得了的不交给它；交给它的部分，先拿一批人工标注对过一致率，再放量。细节在第 4 题第三节。
 
-用 AI 写代码时也会被问到幻觉。得物一场客户端开发一面让举实际例子：AI 生成的代码有错误、有幻觉，怎么排查解决？卓望一场全栈开发技术面问有没有用 Skills 或别的工具减少这类幻觉，下一问是：AI 改完功能，告诉你代码和单元测试都通过了，你怎么确认结果可信？测试过没过，自己跑一遍或者看 CI 记录，不以它的话为准，和查数时不认那句「已查询」是一个道理。调了项目里不存在的接口这类错，让编译、类型检查和测试先挡，第 2 题第三节讲过怎么把关。
+用 AI 写代码时也会被问到幻觉。得物一场客户端开发一轮让举实际例子：AI 生成的代码有错误、有幻觉，怎么排查解决？卓望一场全栈开发技术轮问有没有用 Skills 或别的工具减少这类幻觉，下一问是：AI 改完功能，告诉你代码和单元测试都通过了，你怎么确认结果可信？测试过没过，自己跑一遍或者看 CI 记录，不以它的话为准，和查数时不认那句「已查询」是一个道理。调了项目里不存在的接口这类错，让编译、类型检查和测试先挡，第 2 题第三节讲过怎么把关。
 
-多 Agent 里的幻觉，蔚来一场软件开发二面问过：子 Agent 的结果全对，主 Agent 汇总时却出了幻觉，原因是什么？第 3 题第四节有完整的答法。
+多 Agent 里的幻觉，蔚来一场软件开发二轮问过：子 Agent 的结果全对，主 Agent 汇总时却出了幻觉，原因是什么？第 3 题第四节有完整的拆解思路。
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 **两分钟主线**
 
@@ -157,19 +157,19 @@ B 站一场 AI 应用 Agent 开发一面问，除了在 Prompt 里加约束，�
 
 ![](https://pbs.twimg.com/media/HXtlwITagAEeN0A.jpg)
 
-**系列导航**：这是 Agent 高频题系列第 19 题。上一题：[18｜MCP 原理和传输协议：一次工具调用是怎么走的](https://x.com/cxjwin/status/2119930804499615961)；下一题：[20｜Agent 安全：注入、越权和沙箱，防线放在哪一层](https://x.com/cxjwin/status/2120563527224348728)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 19 题。上一题：[18｜MCP 原理和传输协议：一次工具调用是怎么走的](https://x.com/cxjwin/status/2119930804499615961)；下一题：[20｜Agent 安全：注入、越权和沙箱，防线放在哪一层](https://x.com/cxjwin/status/2120563527224348728)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-面经按发帖人记述转述。原题单和本次复核的样本范围、收录条件有差别。
+复盘帖按发帖人记述转述。原专题目录和本次复核的样本范围、收录条件有差别。
 
-- 怎么减少和缓解：[B 站 AI 应用 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [华为 OD Agent 应用开发](https://www.nowcoder.com/discuss/921761916530196480) · [平安健康保险 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/6c11a75a8bd44628943deff3e42ae15c) · [去哪儿 AI 面（AI 全栈方向）](https://www.nowcoder.com/feed/main/detail/9cf516b3c2404100baeac52564e40709) · [钉钉一面](https://www.nowcoder.com/discuss/923765750446202880) · [小鹏二面](https://www.nowcoder.com/discuss/924072511011102720) · [顺丰测试开发一面](https://www.nowcoder.com/feed/main/detail/c6b561ed5bd3461b955bebfb97134cde) · [淘天技术一面](https://www.nowcoder.com/discuss/924497771812397056) · [去哪儿旅行一面（AI 面试）](https://www.nowcoder.com/feed/main/detail/2ed12b3fa1d4491f8bb029f99cf9de73) · [商汤全栈开发一面](https://www.nowcoder.com/feed/main/detail/4dab7dac5d114250a5b8025bb05cf17f) · [腾讯 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403) · [美团 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b) · [阿里云 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed) · [美的 Java 秋招一面](https://www.nowcoder.com/feed/main/detail/ca3d9750d9114e7e97942b7e25e0c244) · [美团 AI 数据开发一面](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044) · [度小满 AI 全栈研发一面](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd) · [经纬恒润 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b) · [字节抖音电商 Agent 开发一二三面](https://www.nowcoder.com/discuss/937314680270311424) · [小厂一面（10-13）](https://www.nowcoder.com/discuss/939580601693229056) · [美团与阿里二面合帖（阿里部分）](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c) · [汽车之家后端一面](https://www.nowcoder.com/feed/main/detail/62f8cec4f90449cebba4b4374f51aaac) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 是什么、为什么会产生：[华为 OD Agent 应用开发](https://www.nowcoder.com/discuss/921761916530196480) · [阿里云 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed) · [美的 Java 秋招一面](https://www.nowcoder.com/feed/main/detail/ca3d9750d9114e7e97942b7e25e0c244) · [美团 AI 数据开发一面](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044) · [WXG 一面](https://www.nowcoder.com/feed/main/detail/b7811e3f8b5942a0b1eab4c1a9704d81) · [汽车之家后端一面](https://www.nowcoder.com/feed/main/detail/62f8cec4f90449cebba4b4374f51aaac)。
-- Agent 执行走偏怎么强控和拦截：[小红书与百度 Agent 面试合帖（百度部分）](https://www.nowcoder.com/feed/main/detail/e319aadc79a9479397a6661a7f5ca088) · [美团 AI 后端一面](https://www.nowcoder.com/discuss/927579574932705280) · [千问 AI 研发一面](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [老虎国际后端实习一二面](https://www.nowcoder.com/discuss/933053709867577344) · [字节数据开发面试](https://www.nowcoder.com/feed/main/detail/2594098aeb504cb99e773987cf831198) · [字节全栈二面](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)。
-- 怎么发现和校验：[美团 Agent 开发一面（日常）](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df) · [联想测开一面](https://www.nowcoder.com/discuss/931328977774346240) · [字节抖音电商 Agent 开发一二三面](https://www.nowcoder.com/discuss/937314680270311424) · [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 用 AI 写代码时的幻觉：[得物客户端开发一面](https://www.nowcoder.com/feed/main/detail/849a25a7f39643e6b58b320db1026766) · [合合信息一面](https://www.nowcoder.com/feed/main/detail/5b99700c7d264ed6a93f83e2eea11d27) · [东方财富一面](https://www.nowcoder.com/feed/main/detail/1de289019a1542659820e66c330795d1) · [联想测开一面](https://www.nowcoder.com/discuss/931328977774346240) · [卓望全栈开发技术面](https://www.nowcoder.com/discuss/938090185164603392)。
-- 长任务和多 Agent 里的幻觉：[美团 AI Agent 一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b) · [蔚来软件开发二面](https://www.nowcoder.com/feed/main/detail/9f92610c99b34894b35be91086df05a2) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 复核的模型自己也有幻觉：[字节二面（Trae）](https://www.nowcoder.com/discuss/924821959647440896) · [蚂蚁一面（9.15）](https://www.nowcoder.com/feed/main/detail/754ac010a05e4090a05d7ba4d06c757f) · [字节抖音电商 Agent 开发一二三面](https://www.nowcoder.com/discuss/937314680270311424)。
+- 怎么减少和缓解：[B 站 AI 应用 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [华为 OD Agent 应用开发](https://www.nowcoder.com/discuss/921761916530196480) · [平安健康保险 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/6c11a75a8bd44628943deff3e42ae15c) · [去哪儿 AI 面（AI 全栈方向）](https://www.nowcoder.com/feed/main/detail/9cf516b3c2404100baeac52564e40709) · [钉钉一轮](https://www.nowcoder.com/discuss/923765750446202880) · [小鹏二轮](https://www.nowcoder.com/discuss/924072511011102720) · [顺丰测试开发一轮](https://www.nowcoder.com/feed/main/detail/c6b561ed5bd3461b955bebfb97134cde) · [淘天技术一轮](https://www.nowcoder.com/discuss/924497771812397056) · [去哪儿旅行一轮（AI 交流）](https://www.nowcoder.com/feed/main/detail/2ed12b3fa1d4491f8bb029f99cf9de73) · [商汤全栈开发一轮](https://www.nowcoder.com/feed/main/detail/4dab7dac5d114250a5b8025bb05cf17f) · [腾讯 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403) · [美团 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b) · [阿里云 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed) · [美的 Java 年度一轮](https://www.nowcoder.com/feed/main/detail/ca3d9750d9114e7e97942b7e25e0c244) · [美团 AI 数据开发一轮](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044) · [度小满 AI 全栈研发一轮](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd) · [经纬恒润 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b) · [字节抖音电商 Agent 开发一二三轮](https://www.nowcoder.com/discuss/937314680270311424) · [小厂一轮（10-13）](https://www.nowcoder.com/discuss/939580601693229056) · [美团与阿里二轮合帖（阿里部分）](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c) · [汽车之家后端一轮](https://www.nowcoder.com/feed/main/detail/62f8cec4f90449cebba4b4374f51aaac) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 是什么、为什么会产生：[华为 OD Agent 应用开发](https://www.nowcoder.com/discuss/921761916530196480) · [阿里云 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed) · [美的 Java 年度一轮](https://www.nowcoder.com/feed/main/detail/ca3d9750d9114e7e97942b7e25e0c244) · [美团 AI 数据开发一轮](https://www.nowcoder.com/feed/main/detail/eb720e4af3184b03a532bb276a2a5044) · [WXG 一轮](https://www.nowcoder.com/feed/main/detail/b7811e3f8b5942a0b1eab4c1a9704d81) · [汽车之家后端一轮](https://www.nowcoder.com/feed/main/detail/62f8cec4f90449cebba4b4374f51aaac)。
+- Agent 执行走偏怎么强控和拦截：[小红书与百度 Agent 交流合帖（百度部分）](https://www.nowcoder.com/feed/main/detail/e319aadc79a9479397a6661a7f5ca088) · [美团 AI 后端一轮](https://www.nowcoder.com/discuss/927579574932705280) · [千问 AI 研发一轮](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20) · [老虎国际后端实战一二轮](https://www.nowcoder.com/discuss/933053709867577344) · [字节数据开发交流](https://www.nowcoder.com/feed/main/detail/2594098aeb504cb99e773987cf831198) · [字节全栈二轮](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)。
+- 怎么发现和校验：[美团 Agent 开发一轮（日常）](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df) · [联想测开一轮](https://www.nowcoder.com/discuss/931328977774346240) · [字节抖音电商 Agent 开发一二三轮](https://www.nowcoder.com/discuss/937314680270311424) · [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 用 AI 写代码时的幻觉：[得物客户端开发一轮](https://www.nowcoder.com/feed/main/detail/849a25a7f39643e6b58b320db1026766) · [合合信息一轮](https://www.nowcoder.com/feed/main/detail/5b99700c7d264ed6a93f83e2eea11d27) · [东方财富一轮](https://www.nowcoder.com/feed/main/detail/1de289019a1542659820e66c330795d1) · [联想测开一轮](https://www.nowcoder.com/discuss/931328977774346240) · [卓望全栈开发技术轮](https://www.nowcoder.com/discuss/938090185164603392)。
+- 长任务和多 Agent 里的幻觉：[美团 AI Agent 一轮](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b) · [蔚来软件开发二轮](https://www.nowcoder.com/feed/main/detail/9f92610c99b34894b35be91086df05a2) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 复核的模型自己也有幻觉：[字节二轮（Trae）](https://www.nowcoder.com/discuss/924821959647440896) · [蚂蚁一轮（9.15）](https://www.nowcoder.com/feed/main/detail/754ac010a05e4090a05d7ba4d06c757f) · [字节抖音电商 Agent 开发一二三轮](https://www.nowcoder.com/discuss/937314680270311424)。
 
 外部资料按正文用到的顺序列。
 

@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 26. System Prompt 怎么设计、怎么调：从一版退款客服提示词改起"
+title: "Agent 专题 26. System Prompt 怎么设计、怎么调：从一版退款客服提示词改起"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2122169412467785875"
 published: 2026-11-16
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 26. System Prompt 怎么设计、怎么调：从一版退款客服提示词改起
+# Agent 专题 26. System Prompt 怎么设计、怎么调：从一版退款客服提示词改起
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月16日 11:26  
@@ -16,13 +16,13 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 26. System Prompt 怎么设计、怎么调：从一版退款客服提示词改起](https://pbs.twimg.com/media/HXNvXsmbEAA6kzd.jpg)
+![Agent 专题 26. System Prompt 怎么设计、怎么调：从一版退款客服提示词改起](https://pbs.twimg.com/media/HXNvXsmbEAA6kzd.jpg)
 
-中兴一场 AI 算法一面问，提示词里的约束怎么设计？只是「不要做什么」吗？网易一场 Agent 开发一面问，设计 Agent 的 System Prompt 有哪些核心原则、要包含哪些关键信息？接着又问，怎么用 Few-shot 和 CoT 提升输出稳定性？
+中兴一场 AI 算法一轮问，提示词里的约束怎么设计？只是「不要做什么」吗？网易一场 Agent 开发一轮问，设计 Agent 的 System Prompt 有哪些核心原则、要包含哪些关键信息？接着又问，怎么用 Few-shot 和 CoT 提升输出稳定性？
 
 给退款客服 Agent 写系统提示词，最省事的写法是一句「绝对不能给超过 500 元的订单退款」。主管已经批了的那一单退不退，被拒的买家接下来找谁，这句话都没交代。下面拿这样一版提示词当例子，每一节改它一处。
 
-这是 Agent 高频面试题单第 26 题。原题单记了 14 位作者、15 场面试。这次重读了库里留有链接、还能看到正文的 515 篇面经，其中 28 位作者在 32 场面试里遇到了这道题。下表按作者数排序，一场面试可以问到几个方向。
+这是 Agent 核心技术专题第 26 题。原专题目录记了 14 位作者、15 场交流。这次重读了库里留有链接、还能看到正文的 515 篇复盘帖，其中 28 位作者在 32 场交流里遇到了这道题。下表按作者数排序，一场交流可以问到几个方向。
 
 ![](https://pbs.twimg.com/media/HXNvaExbAAAtRJG.jpg)
 
@@ -30,7 +30,7 @@ tags: [x, article]
 
 假设一家家电网店要上一个退款客服 Agent。它有三个工具：查订单 get_order、发起退款 issue_refund、转人工 handoff_to_human。第一版系统提示词是这样的：
 
-去哪儿一场 AI 应用开发的 AI 面（AI 面试官出题）问：系统提示词在 LLM 应用里起什么作用，为什么要和用户消息分开，生产级应用的系统提示词通常包含哪些部分？
+去哪儿一场 AI 应用开发的 AI 面（AI 评审人出题）问：系统提示词在 LLM 应用里起什么作用，为什么要和用户消息分开，生产级应用的系统提示词通常包含哪些部分？
 
 系统提示词由开发者写，每次请求都带着；用户消息是这一次的输入。OpenAI 的文档里这一层叫 developer 消息，优先级排在用户消息前面。文档打的比方是：developer 消息像函数定义，放系统的规则和业务逻辑；用户消息像传进来的参数。Anthropic 的 Thariq Shihipar 今年 7 月那篇讲上下文工程的文章说，系统提示词告诉模型它在什么产品里、在做什么。
 
@@ -38,7 +38,7 @@ tags: [x, article]
 
 拿这个办法读第一版。身份那一句有用，文档说一句角色设定也能起作用。可新来的客服读完，还是不知道这家店卖什么，退款政策有哪几条，能查什么、能办什么，不能退的时候怎么办。
 
-按给新同事写岗位说明的思路补，可以分成下面几块，各块用 XML 标签或 Markdown 标题隔开。Anthropic 2025 年 9 月那篇讲上下文工程的文章和 OpenAI 的提示词指南列的分法，都和它接近。
+按给新同事写方向说明的思路补，可以分成下面几块，各块用 XML 标签或 Markdown 标题隔开。Anthropic 2025 年 9 月那篇讲上下文工程的文章和 OpenAI 的提示词指南列的分法，都和它接近。
 
 ![](https://pbs.twimg.com/media/HXNvczrbcAANSzE.jpg)
 
@@ -46,13 +46,13 @@ tags: [x, article]
 
 有几类东西不放进来。
 
-第一版末尾的日期、当前用户和订单，换个会话就不一样。按函数和参数的比方，它们是参数，跟着消息或工具结果进来。腾讯一场 AI 全栈一面问，检索出的内容会放进提示词吗，放在什么位置？退款政策的条文如果靠检索拿，也跟着这一轮的消息进来，排在固定指令后面。阿里千问一场 Agent 开发二面问多轮 Prompt 拼装的最优顺序，可以从同一条答起：不变的在前，变的在后，前缀缓存才用得上（第 12 题）。
+第一版末尾的日期、当前用户和订单，换个会话就不一样。按函数和参数的比方，它们是参数，跟着消息或工具结果进来。腾讯一场 AI 全栈一轮问，检索出的内容会放进提示词吗，放在什么位置？退款政策的条文如果靠检索拿，也跟着这一轮的消息进来，排在固定指令后面。阿里千问一场 Agent 开发二轮问多轮 Prompt 拼装的最优顺序，可以从同一条答起：不变的在前，变的在后，前缀缓存才用得上（第 12 题）。
 
 工具的具体用法放工具描述里。Thariq 那篇文章说，早期模型有时需要重复的指令，Claude Code 在系统提示词和工具描述里各写过一遍工具用法，后来删掉了重复的那份。用得少的流程拆出去按需加载（第 8 题）。能用代码判断的规则交给程序，下一节讲。
 
-小红书一场端侧推理优化实习一面问，system prompt 具体有多长？长度没有标准数字。Anthropic 那篇文章的说法是，用能完整说清预期行为的最少信息，「最少」不一定就是「短」：先拿最简的一版配上能用的最好模型去跑，再按测试里出现的失败补指令和示例（写到多细，见第 5 题第二节）。
+小红书一场端侧推理优化实战一轮问，system prompt 具体有多长？长度没有标准数字。Anthropic 那篇文章的说法是，用能完整说清预期行为的最少信息，「最少」不一定就是「短」：先拿最简的一版配上能用的最好模型去跑，再按测试里出现的失败补指令和示例（写到多细，见第 5 题第二节）。
 
-上海一家初创小厂的面试顺着项目追问：系统提示词加载在哪些位置，框架自带的提示词有没有修改，哪些由你负责？要答得上来，先把实际发给模型的完整请求导出来看一遍。
+上海一家初创小厂的交流顺着项目追问：系统提示词加载在哪些位置，框架自带的提示词有没有修改，哪些由你负责？要答得上来，先把实际发给模型的完整请求导出来看一遍。
 
 ## 二、约束怎么写，哪些不该靠提示词
 
@@ -68,7 +68,7 @@ Anthropic 的提示词文档有一节讲给指令配上背景：解释这个行�
 
 语气也要放平。第一版用了「【重要】」「！！！」和「NEVER」。Anthropic 的文档写到，Claude Opus 4.5 和 4.6 比之前的模型更听系统提示词，以前为了让模型别漏用工具写的强硬措辞，现在可能让它用过头。修法是把话说平，原来写「CRITICAL: You MUST use this tool when...」的地方，改成「Use this tool when...」。
 
-抖音电商一场后端开发一面问，Agent 的约束主要依靠程序设计还是提示词设计？通过校验能不能避免异常情况？快商通一场大模型 Agent 全栈一面问，为什么合规红线要用关键词拦截，而不是写提示词让大模型识别？
+抖音电商一场后端开发一轮问，Agent 的约束主要依靠程序设计还是提示词设计？通过校验能不能避免异常情况？快商通一场大模型 Agent 全栈一轮问，为什么合规红线要用关键词拦截，而不是写提示词让大模型识别？
 
 模型的输出不是确定的，同一句话这次拦了，下次不一定拦。关键词规则每次结果都一样，能审计，换模型也不受影响，代价是买家换个说法就漏。红线要的是每次都拦住，所以先用规则兜住，模型识别叠在后面补漏。
 
@@ -80,15 +80,15 @@ Anthropic 的提示词文档有一节讲给指令配上背景：解释这个行�
 
 ## 三、示例和思维链各管什么
 
-B 站一场 AI 应用岗 Agent 开发一面问，System Prompt、Few-shot 示例和 CoT 通常分别承担什么作用？
+B 站一场 AI 应用岗 Agent 开发一轮问，System Prompt、Few-shot 示例和 CoT 通常分别承担什么作用？
 
 系统提示词讲背景和规矩。示例演示做成什么样。CoT（Chain of Thought，思维链）是让模型先写出推理、再给答案。
 
-Anthropic 的文档说，示例是引导输出格式、语气和结构最可靠的办法之一，建议放 3 到 5 个，要贴近真实场景，彼此有差异，用标签和指令隔开。联宝科技一场 AI 应用开发的 AI 面（同样是 AI 面试官出题）问，示例为什么要包含输入和对应的理想输出？只给一段「标准回复」，模型学到的是语气。给成一对，「买家说签收第 9 天、不想要了」对应「说明已过 7 天无理由期，问有没有质量问题」，模型才看得到什么情况对应什么处理。
+Anthropic 的文档说，示例是引导输出格式、语气和结构最可靠的办法之一，建议放 3 到 5 个，要贴近真实场景，彼此有差异，用标签和指令隔开。联宝科技一场 AI 应用开发的 AI 面（同样是 AI 评审人出题）问，示例为什么要包含输入和对应的理想输出？只给一段「标准回复」，模型学到的是语气。给成一对，「买家说签收第 9 天、不想要了」对应「说明已过 7 天无理由期，问有没有质量问题」，模型才看得到什么情况对应什么处理。
 
 规则不要靠堆示例来讲。Anthropic 那篇讲上下文工程的文章写到，团队常把一长串边界情况塞进提示词，想把每条规则都说到，他们不建议这么做，建议挑一组多样的、有代表性的示例。退款客服先放三条：能退、不能退、转人工各一条。
 
-帆软一场后端二面问，few-shot 和 bad case 怎么迭代优化？来一条 bad case，先看是哪条规则没写清，改规则；确实缺一种情形的示范，再换掉一条旧示例。放进提示词的示例，不要留在评测集里（第 4 题）。
+帆软一场后端二轮问，few-shot 和 bad case 怎么迭代优化？来一条 bad case，先看是哪条规则没写清，改规则；确实缺一种情形的示范，再换掉一条旧示例。放进提示词的示例，不要留在评测集里（第 4 题）。
 
 示例也有副作用。模型会贴着示例走，所以文档要求示例彼此有差异。Thariq 那篇提到，在最新的模型上，给工具用法举例子反而把模型限制在某个探索空间里。OpenAI 给推理模型的建议是先不带示例试，需要再加，示例和指令对不上可能让结果变差。
 
@@ -102,7 +102,7 @@ CoT 要先看模型有没有自带思考。Anthropic 的文档把手写 CoT 列�
 
 ## 四、怎么调，怎么证明改对了，版本怎么管
 
-百度秋招一场 Agent 一面问，你的系统 Prompt 是怎么调优的？韶音一场 AI 应用开发一面连着问，prompt 是怎么迭代优化的，怎么验证优化效果？理想汽车一场前端一面问，怎么评估这个提示词的质量？
+百度年度一场 Agent 一轮问，你的系统 Prompt 是怎么调优的？韶音一场 AI 应用开发一轮连着问，prompt 是怎么迭代优化的，怎么验证优化效果？理想汽车一场前端一轮问，怎么评估这个提示词的质量？
 
 Anthropic 的提示词工程总览开头列了三个前提：有明确的成功标准，有办法对着标准实测，有一版想改进的初稿。缺哪样，先补哪样。
 
@@ -118,15 +118,15 @@ Anthropic 的提示词工程总览开头列了三个前提：有明确的成功�
 
 第 5 步防的是治好一类、伤到另一类。第一版里「不超过 50 字」治的是啰嗦，伤到的可能是该把政策讲清楚的对话。第 13 题讲过 Claude Code 的一次复盘：系统提示词加了一句限制字数的话，内部评测跑了几周没掉分，后来用更大的评测集做消融，才看到有一项掉了 3%。
 
-理想汽车那一问的答法也在这里：提示词的质量看它在评测集上的结果，包括各类的通过率、成本和延迟。系统提示词每次请求都带着，写长了每次都要付钱。
+理想汽车那一问的拆解思路也在这里：提示词的质量看它在评测集上的结果，包括各类的通过率、成本和延迟。系统提示词每次请求都带着，写长了每次都要付钱。
 
-南方基金一场 AI 应用大模型方向的一面问，Prompt 怎么版本控制？
+南方基金一场 AI 应用大模型方向的一轮问，Prompt 怎么版本控制？
 
 OpenAI 的提示词指南给的做法是把生产用的提示词放在应用代码里，这样能用上代码评审、测试和平常的发布流程；改之前先补有代表性的样例和评测检查；要分批放量，就用 feature flag 或配置。
 
 每个版本记下：改了哪一句，为什么改，对应哪类 bad case，评测结果，适用的模型快照。线上日志带上提示词版本号，出了 bad case 才查得到当时用的是哪一版。同一份指南还建议把生产应用固定到具体的模型快照，因为同一家族的不同快照结果也可能不同。
 
-要务科技一场面试里，发帖人记下了面试官的建议：提示词存数据库，场景切换时动态加载。这样改提示词不用发版，代价是绕开了代码评审和测试，版本号、上线前的评测和回滚要自己补上；会话中途换系统提示词，缓存也要重建（第 12 题）。
+要务科技一场交流里，发帖人记下了评审人的建议：提示词存数据库，场景切换时动态加载。这样改提示词不用发版，代价是绕开了代码评审和测试，版本号、上线前的评测和回滚要自己补上；会话中途换系统提示词，缓存也要重建（第 12 题）。
 
 ## 五、换了模型，旧提示词怎么办
 
@@ -149,7 +149,7 @@ OpenAI 的提示词指南给的做法是把生产用的提示词放在应用代�
 
 ## 六、Prompt Engineering、Context Engineering 和 Harness
 
-美团一场后端开发一面问，怎么理解 Prompt Engineering 和 Context Engineering？携程一场 Agent 一面问两者的区别。百度一场大模型研发一面把 Harness Engineering 也加进来，问三者怎么演进、有什么区别。
+美团一场后端开发一轮问，怎么理解 Prompt Engineering 和 Context Engineering？携程一场 Agent 一轮问两者的区别。百度一场大模型研发一轮把 Harness Engineering 也加进来，问三者怎么演进、有什么区别。
 
 定义按 Anthropic 2025 年 9 月那篇文章：提示词工程讲怎么写好、组织好给模型的指令，重点是系统提示词；上下文工程管推理时进入窗口的全部内容，每一轮都要重新决定放什么，是前者的延续（第 5 题第一节）。Harness 按宽的用法，是模型以外让它能干活的那一套东西，系统提示词也在里面（第 9 题）。
 
@@ -157,13 +157,13 @@ OpenAI 的提示词指南给的做法是把生产用的提示词放在应用代�
 
 ![](https://pbs.twimg.com/media/HXNvrhDbgAAgmrw.jpg)
 
-美团一场 Agent 开发一面（日常实习）把这几层放在一句里问：上下文管理也是 Harness 的职责，哪些该送、哪些该裁剪，System Prompt 里哪些该写，你在项目里是怎么做的？可以照这张表，从自己项目里的一条规则讲起。
+美团一场 Agent 开发一轮（日常项目）把这几层放在一句里问：上下文管理也是 Harness 的职责，哪些该送、哪些该裁剪，System Prompt 里哪些该写，你在项目里是怎么做的？可以照这张表，从自己项目里的一条规则讲起。
 
-## 七、面试怎么答
+## 七、交流怎么答
 
 **两分钟主线**
 
-1. 系统提示词写的是模型在这个产品里不随请求变化的工作说明：在什么产品里，替谁做事，目标是什么，有哪些业务规则，拿不准时怎么办。可以当成给新同事的岗位说明来写。
+1. 系统提示词写的是模型在这个产品里不随请求变化的工作说明：在什么产品里，替谁做事，目标是什么，有哪些业务规则，拿不准时怎么办。可以当成给新同事的方向说明来写。
 2. 内容分几块：身份和产品背景、目标、业务规则、约束和升级条件、工具的总原则、输出要求、少量示例。日期、用户信息、检索结果这些会变的内容放消息里，工具的用法放工具描述里。
 3. 一条约束写清四件事：管哪些动作，为什么，遇到了怎么办，例外怎么走。语气放平，不靠大写和重复。金额上限、权限、合规红线这类能用代码判断的，交给工具校验和规则，提示词负责说明原因和被拦以后怎么办。
 4. 示例放三到五条成对的输入和理想输出，管格式和语气，彼此要有差异。模型自带思考时不再写「一步一步想」，用思考深度的参数调；没有思考的小模型才手写思维链。
@@ -186,13 +186,13 @@ OpenAI 的提示词指南给的做法是把生产用的提示词放在应用代�
 
 ## 出处
 
-面经按发帖人记述转述。原题单和本次复核的样本范围、收录条件有差别。
+复盘帖按发帖人记述转述。原专题目录和本次复核的样本范围、收录条件有差别。
 
-- 系统提示词放什么、怎么组织：[B 站 AI 应用岗 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [美团 Agent 开发一面（日常）](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df) · [去哪儿 AI 应用开发 AI 面](https://www.nowcoder.com/feed/main/detail/6f6ca6dd2c644f15a60a1b68f27489c8) · [快手一面](https://www.nowcoder.com/feed/main/detail/8b684580bd464a19b45bcf600e004f82) · [要务科技面经](https://www.nowcoder.com/discuss/926539013991796736) · [腾讯 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403) · [小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [小红书 Agentic 端侧推理优化实习一面](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f) · [Agent 开发面经（未写公司）](https://www.nowcoder.com/discuss/930572525178748928) · [阿里千问 Agent 开发二面](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c) · [无锡赫玛科技面试](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23) · [美团全栈日常实习一面](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da) · [上海初创小厂面经](https://www.nowcoder.com/discuss/939554787337441280) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 调优、验证和版本管理：[百度秋招 Agent 一二三面](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9) · [钉钉一面](https://www.nowcoder.com/discuss/923765750446202880) · [科大讯飞 Java 开发一面](https://www.nowcoder.com/feed/main/detail/26eac83de56c4e6daf6fa79a5addb01a) · [韶音 AI 应用开发一面](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c) · [帆软后端二面](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010) · [理想汽车前端一面](https://www.nowcoder.com/feed/main/detail/1f25534070d7459681afb06a44ad7c21) · [南方基金 AI 应用大模型方向笔面试](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441) · [某大厂测试开发一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe) · [科大讯飞飞凡计划面经](https://www.nowcoder.com/feed/main/detail/23401c14bf8f4fc2b4818f6cb8586049) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
-- 提示词工程和上下文工程、Harness 的关系：[百度大模型研发一面](https://www.nowcoder.com/discuss/921590204903723008) · [一面 10 分钟（未写公司）](https://www.nowcoder.com/feed/main/detail/bbcee8b049074af098932f9c8f7baf8c) · [美团后端开发一面](https://www.nowcoder.com/discuss/932016310274228224) · [虎牙测开秋招一面](https://www.nowcoder.com/discuss/940320966171701248) · [携程 Agent 一面](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)。
-- 约束怎么写、靠提示词还是靠程序：[抖音电商后端开发一面](https://www.nowcoder.com/discuss/925065999378829312) · [腾讯 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403) · [小鹏汽车端侧 Agent 一面](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [中兴未来领军计划 AI 算法一面](https://www.nowcoder.com/discuss/932316204088180736) · [快商通大模型 Agent 全栈一面](https://www.nowcoder.com/feed/main/detail/36f96f0e0ff249e2b8025cbe9b19927d)。
-- 示例和 CoT 怎么用：[B 站 AI 应用岗 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [帆软后端二面](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010) · [联宝科技 AI 应用开发 AI 面](https://www.nowcoder.com/feed/main/detail/15a413ed04ef43e0a3061a82bd5ff6bb) · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 系统提示词放什么、怎么组织：[B 站 AI 应用岗 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [美团 Agent 开发一轮（日常）](https://www.nowcoder.com/feed/main/detail/58159306df52463ab75d72daa80d66df) · [去哪儿 AI 应用开发 AI 面](https://www.nowcoder.com/feed/main/detail/6f6ca6dd2c644f15a60a1b68f27489c8) · [快手一轮](https://www.nowcoder.com/feed/main/detail/8b684580bd464a19b45bcf600e004f82) · [要务科技复盘帖](https://www.nowcoder.com/discuss/926539013991796736) · [腾讯 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403) · [小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [小红书 Agentic 端侧推理优化实战一轮](https://www.nowcoder.com/feed/main/detail/7d354aa6146d467a92bf1132dd33438f) · [Agent 开发复盘帖（未写公司）](https://www.nowcoder.com/discuss/930572525178748928) · [阿里千问 Agent 开发二轮](https://www.nowcoder.com/feed/main/detail/456b3698145c431dacdbe5a1ff7d057c) · [无锡赫玛科技交流](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23) · [美团全栈日常项目一轮](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da) · [上海初创小厂复盘帖](https://www.nowcoder.com/discuss/939554787337441280) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 调优、验证和版本管理：[百度年度 Agent 一二三轮](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9) · [钉钉一轮](https://www.nowcoder.com/discuss/923765750446202880) · [科大讯飞 Java 开发一轮](https://www.nowcoder.com/feed/main/detail/26eac83de56c4e6daf6fa79a5addb01a) · [韶音 AI 应用开发一轮](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c) · [帆软后端二轮](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010) · [理想汽车前端一轮](https://www.nowcoder.com/feed/main/detail/1f25534070d7459681afb06a44ad7c21) · [南方基金 AI 应用大模型方向技术评测](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441) · [某大厂测试开发一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe) · [科大讯飞飞凡计划复盘帖](https://www.nowcoder.com/feed/main/detail/23401c14bf8f4fc2b4818f6cb8586049) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
+- 提示词工程和上下文工程、Harness 的关系：[百度大模型研发一轮](https://www.nowcoder.com/discuss/921590204903723008) · [一轮 10 分钟（未写公司）](https://www.nowcoder.com/feed/main/detail/bbcee8b049074af098932f9c8f7baf8c) · [美团后端开发一轮](https://www.nowcoder.com/discuss/932016310274228224) · [虎牙测开年度一轮](https://www.nowcoder.com/discuss/940320966171701248) · [携程 Agent 一轮](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)。
+- 约束怎么写、靠提示词还是靠程序：[抖音电商后端开发一轮](https://www.nowcoder.com/discuss/925065999378829312) · [腾讯 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/5f08a2b54559471aac95ea8009d38403) · [小鹏汽车端侧 Agent 一轮](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b) · [中兴未来领军计划 AI 算法一轮](https://www.nowcoder.com/discuss/932316204088180736) · [快商通大模型 Agent 全栈一轮](https://www.nowcoder.com/feed/main/detail/36f96f0e0ff249e2b8025cbe9b19927d)。
+- 示例和 CoT 怎么用：[B 站 AI 应用岗 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/0df78025653d492d86cc7b7273c2a0c2) · [帆软后端二轮](https://www.nowcoder.com/feed/main/detail/2eb0fa4d90a04b598d58d6d303de5010) · [联宝科技 AI 应用开发 AI 面](https://www.nowcoder.com/feed/main/detail/15a413ed04ef43e0a3061a82bd5ff6bb) · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)。
 
 外部资料按用途分组，模型名称和页面内容以 2026 年 11 月读到的为准。
 

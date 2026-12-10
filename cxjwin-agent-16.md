@@ -1,5 +1,5 @@
 ---
-title: "Agent 高频题 16. 流式输出、延迟、并发：怎么流、慢在哪、并发怎么控"
+title: "Agent 专题 16. 流式输出、延迟、并发：怎么流、慢在哪、并发怎么控"
 author: "码良 (@cxjwin)"
 source: "https://x.com/cxjwin/status/2119001816411382213"
 published: 2026-11-07
@@ -8,7 +8,7 @@ type: article
 tags: [x, article]
 ---
 
-# Agent 高频题 16. 流式输出、延迟、并发：怎么流、慢在哪、并发怎么控
+# Agent 专题 16. 流式输出、延迟、并发：怎么流、慢在哪、并发怎么控
 
 **作者：** 码良 ([@cxjwin](https://x.com/cxjwin))  
 **日期：** 2026年11月7日 17:39  
@@ -16,27 +16,27 @@ tags: [x, article]
 
 ---
 
-![Agent 高频题 16. 流式输出、延迟、并发：怎么流、慢在哪、并发怎么控](https://pbs.twimg.com/media/HXtgZF_bgAAeOKd.jpg)
+![Agent 专题 16. 流式输出、延迟、并发：怎么流、慢在哪、并发怎么控](https://pbs.twimg.com/media/HXtgZF_bgAAeOKd.jpg)
 
-百度一场后端一面问：假如 SSE 流式传输只返回了一半的 JSON，要不要执行这个工具？遇到这种不确定的情况，你采取什么策略？
+百度一场后端一轮问：假如 SSE 流式传输只返回了一半的 JSON，要不要执行这个工具？遇到这种不确定的情况，你采取什么策略？
 
-满帮一场 AI 全栈一面顺着候选人的项目往下问：你用 SSE 推模型的输出和节点的进度，还支持断线重连，这是怎么做的？断联了，是重新再推一遍，还是按上次的位置接着推？
+满帮一场 AI 全栈一轮顺着开发者的项目往下问：你用 SSE 推模型的输出和节点的进度，还支持断线重连，这是怎么做的？断联了，是重新再推一遍，还是按上次的位置接着推？
 
-字节一场 Agent 二面问到问题改写：改写这一步的模型推理没法直接流式输出给用户，会不会让用户等太久？腾讯一场大模型算法面连着问了三句：怎么区分端到端延迟来自工具调用、数据库查询，还是模型推理？要不要埋点？单 Agent 场景下可以从哪些方向优化端到端时延？
+字节一场 Agent 二轮问到问题改写：改写这一步的模型推理没法直接流式输出给用户，会不会让用户等太久？腾讯一场大模型算法轮连着问了三句：怎么区分端到端延迟来自工具调用、数据库查询，还是模型推理？要不要埋点？单 Agent 场景下可以从哪些方向优化端到端时延？
 
-这是 Agent 高频面试题单第 16 题的详解。题单里这题是 26 位作者、31 场面试。这次和第 12 到 14 题一样，重读库里记过的牛客链接，共 516 篇。按 SSE、流式、WebSocket、首 token、断线、重连、延迟这些词找出 97 篇，按并发、异步、限流、耗时、吞吐这类词又找出 238 篇。滤掉线程池参数、Redis、MySQL 这类八股以后逐条读过，再用心跳、进度、P99、降级这类词扫了一轮补漏。去掉的有文件的分片上传和断点续传、延迟双删、延迟队列、游戏的延迟渲染，还有只问线程池参数或协程原理的语言题；MCP 的 stdio 和 Streamable HTTP 归第 18 题。剩下问到这道题的有 72 场、56 位作者。追问分十一个方向（按作者数，一场可以算进几类）：
+这是 Agent 核心技术专题第 16 题的详解。专题目录里这题是 26 位作者、31 场交流。这次和第 12 到 14 题一样，重读库里记过的技术社区链接，共 516 篇。按 SSE、流式、WebSocket、首 token、断线、重连、延迟这些词找出 97 篇，按并发、异步、限流、耗时、吞吐这类词又找出 238 篇。滤掉线程池参数、Redis、MySQL 这类基础概念以后逐条读过，再用心跳、进度、P99、降级这类词扫了一轮补漏。去掉的有文件的分片上传和断点续传、延迟双删、延迟队列、游戏的延迟渲染，还有只问线程池参数或协程原理的语言题；MCP 的 stdio 和 Streamable HTTP 归第 18 题。剩下问到这道题的有 72 场、56 位作者。追问分十一个方向（按作者数，一场可以算进几类）：
 
 ![](https://pbs.twimg.com/media/HXtgbijbcAAo9Cx.jpg)
 
-问得最多的是延迟，其次是 SSE 本身。前端岗也问这题，72 场里有 9 场是前端岗的面经，问的多是 SSE、断线重连和渲染。
+问得最多的是延迟，其次是 SSE 本身。前端岗也问这题，72 场里有 9 场是前端岗的复盘帖，问的多是 SSE、断线重连和渲染。
 
-下面先把三件事分开，然后沿着一次流式回答经过的路线讲：模型服务商怎么流给你，你推什么给前端，SSE 和 WebSocket 怎么选，断了怎么办，前端怎么渲染，流到一半的工具调用怎么处理；再讲延迟怎么拆、怎么降，速度和准确、成本怎么取舍，长耗时的步骤怎么异步；最后是并发，从工具并行一直讲到推理服务的批处理。工具并行和依赖第 11 题讲过，长耗时工具怎么异步是第 11 题第三节，模型调用的限流和重试是第 11 题第九节，并发下的预算是第 12 题第七节，缓存的原理在第 12 题，MCP 的传输协议第 18 题、结构化输出第 22 题单讲，这里只讲它们和流式、延迟、并发有关的部分。
+下面先把三件事分开，然后沿着一次流式回答经过的路线讲：模型服务商怎么流给你，你推什么给前端，SSE 和 WebSocket 怎么选，断了怎么办，前端怎么渲染，流到一半的工具调用怎么处理；再讲延迟怎么拆、怎么降，速度和准确、成本怎么取舍，长耗时的步骤怎么异步；最后是并发，从工具并行一直讲到推理服务的批处理。工具并行和依赖第 11 题讲过，长耗时工具怎么异步是第 11 题第三节，模型调用的限流和重试是第 11 题第九节，并发下的预算是第 12 题第七节，缓存的原理在第 12 题，MCP 的传输协议第 18 题、结构化输出第 22 专题目录讲，这里只讲它们和流式、延迟、并发有关的部分。
 
 ## 一、先把三件事分开
 
 1. 三个问题，各看各的指标
 
-题单把流式、延迟、并发归成了一题，它们优化的是三件事：
+专题目录把流式、延迟、并发归成了一题，它们优化的是三件事：
 
 ![](https://pbs.twimg.com/media/HXtgepuboAA7dDG.jpg)
 
@@ -48,11 +48,11 @@ tags: [x, article]
 
 流式让模型边生成边发，生成本身没有变快。Claude 的降延迟文档说，它提升的是感知到的响应速度。OpenAI 的延迟优化指南把流式放在「让用户少等」这一条下面，说它是最有效的办法，能把等待缩到一秒以内。指南还补了一句：把应用和用户放在一起看，流式和分块处理确实缩短了总时间，因为用户可以边生成边读，读完得更早。
 
-所以面试时要分清两个时间：模型生成完要多久，流式不改变它；用户多久能开始读、什么时候读完，流式能提前。前一个要靠第七节那些办法。
+所以交流时要分清两个时间：模型生成完要多久，流式不改变它；用户多久能开始读、什么时候读完，流式能提前。前一个要靠第七节那些办法。
 
-Agent 的一次回答要调好几次模型，规划、改写、选工具这几次调用没有给用户看的正文，没东西可流。字节二面那个问题就出在这里，第七节第 4 小节单独讲。
+Agent 的一次回答要调好几次模型，规划、改写、选工具这几次调用没有给用户看的正文，没东西可流。字节二轮那个问题就出在这里，第七节第 4 小节单独讲。
 
-面试常问：有流式输出吗？平时调模型用的是 stream 还是非 stream？项目响应时间大概多少？整轮耗时大概多久？
+交流常问：有流式输出吗？平时调模型用的是 stream 还是非 stream？项目响应时间大概多少？整轮耗时大概多久？
 
 ## 二、流式输出是怎么实现的
 
@@ -64,7 +64,7 @@ Agent 的一次回答要调好几次模型，规划、改写、选工具这几�
 2. 你的后端到前端。可以再转成一条 SSE，也可以用 WebSocket。这一段的事件由你自己设计。
 3. 前端收到事件，解析、渲染。
 
-字节一场客户端一面问：Agent 请求是怎么做到流式返回的，协议层用的是 HTTP 还是别的协议？按这三段答：前两段的传输都可以是 HTTP 上的 SSE（第二段也可以换成 WebSocket），原理是响应不一次发完，服务端边生成边写，客户端边收边解析。
+字节一场客户端一轮问：Agent 请求是怎么做到流式返回的，协议层用的是 HTTP 还是别的协议？按这三段答：前两段的传输都可以是 HTTP 上的 SSE（第二段也可以换成 WebSocket），原理是响应不一次发完，服务端边生成边写，客户端边收边解析。
 
 以 Claude 为例，第一段的事件顺序是：message_start 开头；每个内容块一组 content_block_start、若干 content_block_delta、content_block_stop；然后是 message_delta，带停止原因和用量；最后 message_stop。中间可能夹着 ping。文档提醒了三件事：message_delta 里的 token 数是累计值；高峰时流里可能来一个 error 事件，比如 overloaded_error，对应非流式时的 529；以后可能加新的事件类型，代码要能跳过不认识的。
 
@@ -74,7 +74,7 @@ Agent 的一次回答要调好几次模型，规划、改写、选工具这几�
 
 2. 你的后端推什么
 
-满帮那场，候选人用 SSE 推的是模型的输出和节点处理的进度；字节一场全栈二面问的是 Agent 可视化工作台的 Event Trace 为什么用 SSE。第二段推的不只是 token：
+满帮那场，开发者用 SSE 推的是模型的输出和节点处理的进度；字节一场全栈二轮问的是 Agent 可视化工作台的 Event Trace 为什么用 SSE。第二段推的不只是 token：
 
 ![](https://pbs.twimg.com/media/HXtgi9zasAAbglC.jpg)
 
@@ -88,7 +88,7 @@ Agent 的一次回答要调好几次模型，规划、改写、选工具这几�
 
 另一个是超时。nginx 的 proxy_read_timeout 默认 60 秒，算的是两次读之间的间隔：上游 60 秒没发任何东西，连接就被关掉。推理模型想得久，或者在等一个慢工具，很容易超过这个数。办法是把它调大，同时定时发心跳。SSE 规范自己也提醒：有的老代理会在不长的超时后断开连接，可以每 15 秒左右发一行注释；另一层做的 HTTP 分块也可能影响这个协议的可靠性。
 
-面试常问：Agent 请求是怎么做到流式返回的，原理是什么？流式返回在协议层用的是 HTTP 还是其他协议？具体的流式响应是怎么处理的？项目有没有实现类似 ChatGPT 的流式输出？需要用户交互的 Agent 任务支持流式返回吗？Java 服务和 Python 写的 Agent 之间用什么协议通信？SSE 流式事件的作用是什么？
+交流常问：Agent 请求是怎么做到流式返回的，原理是什么？流式返回在协议层用的是 HTTP 还是其他协议？具体的流式响应是怎么处理的？项目有没有实现类似 ChatGPT 的流式输出？需要用户交互的 Agent 任务支持流式返回吗？Java 服务和 Python 写的 Agent 之间用什么协议通信？SSE 流式事件的作用是什么？
 
 ## 三、SSE 和 WebSocket 怎么选
 
@@ -108,7 +108,7 @@ data 是内容，event 是事件类型，id 是事件编号，retry 可以改重
 
 SSE 还有一个限制，来自 MDN：不走 HTTP/2 时，SSE 受浏览器连接数的限制，每个浏览器对每个域名只有 6 条，所有标签页共用，Chrome 和 Firefox 都把这个问题标成了不修；走 HTTP/2 时是一条连接上的多路复用，同时的流数由双方协商，默认 100。多会话、多标签页同时流式的产品会碰上它，百度前端那场问「多会话流式管理」，答的时候可以提这一条。
 
-百度一场 Agent 一面有一问：WebSocket 是半双工吗？不是，是全双工，两边可以同时发。
+百度一场 Agent 一轮有一问：WebSocket 是半双工吗？不是，是全双工，两边可以同时发。
 
 对话场景用 SSE 合适，是因为交互的形状：用户发一条消息，服务端回一段长长的单向输出，下一条消息是下一个 HTTP 请求。SSE 走的是普通 HTTP，现有的鉴权、网关、日志、负载均衡都不用改。
 
@@ -124,7 +124,7 @@ SSE 还有一个限制，来自 MDN：不走 HTTP/2 时，SSE 受浏览器连接
 
 代价是 EventSource 送的两样都没了：自动重连和 Last-Event-ID 要自己实现，下一节讲怎么做。
 
-面试常问：了解 SSE 吗，SSE 是一个怎样的协议？SSE 和普通 HTTP 连接有什么区别？SSE 和 WebSocket 有什么区别、怎么权衡，WebSocket 是半双工吗？聊天为什么用 SSE 不用 WebSocket？Event Trace 为什么选 SSE，只是因为只需要单向推送吗？流式问答的技术选型考虑哪些维度，为什么选基于 Fetch 的 SSE？HTTP 短轮询、SSE、WebSocket 各适合什么场景？SSE 为什么适合 AI 流式输出？测 SSE 接口怎么设计用例？
+交流常问：了解 SSE 吗，SSE 是一个怎样的协议？SSE 和普通 HTTP 连接有什么区别？SSE 和 WebSocket 有什么区别、怎么权衡，WebSocket 是半双工吗？聊天为什么用 SSE 不用 WebSocket？Event Trace 为什么选 SSE，只是因为只需要单向推送吗？流式问答的技术选型考虑哪些维度，为什么选基于 Fetch 的 SSE？HTTP 短轮询、SSE、WebSocket 各适合什么场景？SSE 为什么适合 AI 流式输出？测 SSE 接口怎么设计用例？
 
 ## 四、断了怎么办
 
@@ -134,7 +134,7 @@ SSE 还有一个限制，来自 MDN：不走 HTTP/2 时，SSE 受浏览器连接
 
 1. 前端和你的后端之间断了：网络切换、页面刷新、代理超时。
 2. 你的后端和模型服务商之间断了：上游中途报错、超时、连接被重置。
-3. 没断，但一直没有数据。快手一场前端一面问到了这一种：后端的数据源受阻塞了，前端收不到任何消息，也不知道到底断没断。
+3. 没断，但一直没有数据。快手一场前端一轮问到了这一种：后端的数据源受阻塞了，前端收不到任何消息，也不知道到底断没断。
 
 2. 前端断了：重推还是续推
 
@@ -190,19 +190,19 @@ OpenAI 的 background 模式就是这个结构：请求同时设 background 和 
 - 取消：点了停止以后，确认上游调用被取消，之后没有再发起工具调用。
 - 并发：同一个浏览器开多个会话，在 HTTP/1.1 下看第七条连接会怎样。
 
-面试常问：断线重连能讲下吗，是设了一套机制，还是有什么策略？断联了是重新推一遍，还是按上次的位置继续推，怎么实现的？SSE 怎么做断线补发？SSE 怎么处理分片乱序、异常断开、断线重连以及恢复输出？后端数据源阻塞、前端收不到消息，怎么知道是不是断了？编排过程中怎么保持前后端之间的心跳？网络中断页面会怎样？心跳保活用什么通信方式？用户断网了怎么重连？SSE 对话续传怎么做？流式文本、卡片下发怎么保证有序可靠？并发场景下中断回答、切换会话重答，怎么保证上下文不乱？自动化测试怎么校验输出流的完整性和中断场景？
+交流常问：断线重连能讲下吗，是设了一套机制，还是有什么策略？断联了是重新推一遍，还是按上次的位置继续推，怎么实现的？SSE 怎么做断线补发？SSE 怎么处理分片乱序、异常断开、断线重连以及恢复输出？后端数据源阻塞、前端收不到消息，怎么知道是不是断了？编排过程中怎么保持前后端之间的心跳？网络中断页面会怎样？心跳保活用什么通信方式？用户断网了怎么重连？SSE 对话续传怎么做？流式文本、卡片下发怎么保证有序可靠？并发场景下中断回答、切换会话重答，怎么保证上下文不乱？自动化测试怎么校验输出流的完整性和中断场景？
 
 ## 五、前端怎么渲染
 
 1. 别每个 token 都 setState
 
-字节一场前端一面问：AI 对话通过 SSE 流式输出 token，如果每收到一个 token 就执行一次 setState，会有什么影响？React 里怎么解决高频 token 更新导致的性能问题？能不能用 requestAnimationFrame？
+字节一场前端一轮问：AI 对话通过 SSE 流式输出 token，如果每收到一个 token 就执行一次 setState，会有什么影响？React 里怎么解决高频 token 更新导致的性能问题？能不能用 requestAnimationFrame？
 
 模型每秒输出几十到上百个 token。每个都 setState，组件就可能跟着每秒重渲染几十上百次；如果每次还要把整段 Markdown 重新解析、代码重新高亮，主线程被占满，页面就卡了。
 
 办法是攒一攒再画：收到的 token 先追加到一个不触发渲染的缓冲里（React 里用 ref），在 requestAnimationFrame 的回调里一次性提交，一帧最多更新一次；或者按固定间隔提交，比如每 50 到 100 毫秒一次。渲染次数就和 token 数脱了钩：按帧提交，每秒最多六十次左右；按 100 毫秒提交，每秒十次。逐字出现的观感差别不大。
 
-东方财富一场一面问打字机效果。token 是一阵一阵到的，直接显示会一顿一顿。想要匀速，就在缓冲里按固定节奏往外放字。这只是视觉效果，积压多了就放快一点，别让显示落后真实进度太多。
+东方财富一场一轮问打字机效果。token 是一阵一阵到的，直接显示会一顿一顿。想要匀速，就在缓冲里按固定节奏往外放字。这只是视觉效果，积压多了就放快一点，别让显示落后真实进度太多。
 
 2. 流式 Markdown
 
@@ -213,7 +213,7 @@ OpenAI 的 background 模式就是这个结构：请求同时设 background 和 
 
 指南推荐两样东西。一是流式 Markdown 解析器，只把新内容追加到已有的 DOM 后面，比如 streaming-markdown。二是 DOM 清洗器，比如 DOMPurify，对累积的全部内容做清洗，不能一块一块单独洗，因为危险的代码可能被拆在几块里；清洗器一旦删掉了东西，就停止渲染这次回答。纯文本用 append() 追加，不要用 textContent +=。
 
-不换解析器，也能先做一步：把内容分成已经完整的块和正在写的最后一块，前面的块缓存起来不再重算，只重新解析最后一块；代码块闭合以后再高亮。对话很长时再加虚拟列表，字节一场全栈二面就追问了候选人项目里 SSE 对话续传和虚拟列表这一块。
+不换解析器，也能先做一步：把内容分成已经完整的块和正在写的最后一块，前面的块缓存起来不再重算，只重新解析最后一块；代码块闭合以后再高亮。对话很长时再加虚拟列表，字节一场全栈二轮就追问了开发者项目里 SSE 对话续传和虚拟列表这一块。
 
 3. 增量输出会出什么问题
 
@@ -234,7 +234,7 @@ OpenAI 的 background 模式就是这个结构：请求同时设 background 和 
 
 我倾向第三种，前端只处理完整的卡片，校验放在后端。
 
-面试常问：AI 问答用 SSE 流式输出时，前端是怎么处理数据的？每收到一个 token 就 setState 一次，会有什么影响？React 里怎么解决高频 token 更新的性能问题？能不能用 requestAnimationFrame 解决？实现 AI 流式问答的前端会话状态管理。怎么实现打字机效果？流式过程中渲染大量 Markdown，卡顿怎么优化？流式渲染怎么做，结构化 JSON 卡片是流式出来的还是一次出来的？增量流式输出会出现哪些问题？
+交流常问：AI 问答用 SSE 流式输出时，前端是怎么处理数据的？每收到一个 token 就 setState 一次，会有什么影响？React 里怎么解决高频 token 更新的性能问题？能不能用 requestAnimationFrame 解决？实现 AI 流式问答的前端会话状态管理。怎么实现打字机效果？流式过程中渲染大量 Markdown，卡顿怎么优化？流式渲染怎么做，结构化 JSON 卡片是流式出来的还是一次出来的？增量流式输出会出现哪些问题？
 
 ## 六、流到一半的 JSON 和工具调用
 
@@ -267,7 +267,7 @@ Claude Agent SDK 的文档说：如果 message_stop 到了，工具调用的块�
 
 3. 流式输出里怎么解析结构化结果
 
-拼多多一场 Agent 一面问：流式输出下，怎么解析结构化结果，比如 JSON？
+拼多多一场 Agent 一轮问：流式输出下，怎么解析结构化结果，比如 JSON？
 
 几种做法：
 
@@ -277,7 +277,7 @@ Claude Agent SDK 的文档说：如果 message_stop 到了，工具调用的块�
 
 JSON 怎么稳住，是第 22 题的内容。
 
-面试常问：假如 SSE 流式传输只返回了一半的 JSON，要不要执行这个工具，你会采取什么策略？流式输出下怎么解析结构化结果？结构化 JSON 卡片是流式出来的，还是都准备好了再出来？增量流式输出会出现哪些问题？
+交流常问：假如 SSE 流式传输只返回了一半的 JSON，要不要执行这个工具，你会采取什么策略？流式输出下怎么解析结构化结果？结构化 JSON 卡片是流式出来的，还是都准备好了再出来？增量流式输出会出现哪些问题？
 
 ## 七、延迟：先拆开，再降
 
@@ -290,9 +290,9 @@ JSON 怎么稳住，是第 22 题的内容。
 - 检索、数据库：各自的耗时。
 - 编排：排队、等锁、序列化这些不属于上面任何一段的时间。
 
-这些记成 trace 的 span，第 13 题讲过 trace 怎么记。先定好端到端的起点和终点。百度一场 Agent 后端三面就追问过：你说的「端到端」是什么场景，起点和终点在哪？用户发出到看到第一个字、到回答完整、到可以接着操作，是三个不同的数。
+这些记成 trace 的 span，第 13 题讲过 trace 怎么记。先定好端到端的起点和终点。百度一场 Agent 后端三轮就追问过：你说的「端到端」是什么场景，起点和终点在哪？用户发出到看到第一个字、到回答完整、到可以接着操作，是三个不同的数。
 
-字节一场 Agent 一面出了一道排查题：一个平时 5 分钟跑完的长任务，这次跑了 15 到 20 分钟，你怎么分析延迟是什么导致的？拿一次正常的 trace 来对比，我会按这个顺序查：
+字节一场 Agent 一轮出了一道排查题：一个平时 5 分钟跑完的长任务，这次跑了 15 到 20 分钟，你怎么分析延迟是什么导致的？拿一次正常的 trace 来对比，我会按这个顺序查：
 
 1. 轮数变了没有。多走了很多步，就查模型为什么多走：提示词或工具结果变了，还是模型在打转（第 13、28 题）。
 2. 每一轮变慢了没有。看 TTFT 和输出 token：上下文变长了，缓存断了（第 12 题），effort 被调高了，模型换了，或者服务商在排队、请求一直 429 在退避重试。
@@ -300,7 +300,7 @@ JSON 怎么稳住，是第 22 题的内容。
 4. 是不是在排队。同时跑的任务变多了，抢限额、抢沙箱。
 5. 是不是在等人。中间有没有一步在等审批。
 
-美团一场 Agent 一面问：你说把某项耗时从 1 小时压到了 3 分钟，瓶颈在哪，哪些环节快、哪些慢？携程一场 Agent 一面问：Agent 主要缩减了哪些环节的耗时？这类问题要拿拆开的数字答，哪几段原来多久、现在多久。
+美团一场 Agent 一轮问：你说把某项耗时从 1 小时压到了 3 分钟，瓶颈在哪，哪些环节快、哪些慢？携程一场 Agent 一轮问：Agent 主要缩减了哪些环节的耗时？这类问题要拿拆开的数字答，哪几段原来多久、现在多久。
 
 2. 模型调用这一段
 
@@ -317,7 +317,7 @@ OpenAI 那份指南给了一个经验：生成 token 几乎总是最慢的一步
 - 缓存。前缀缓存命中的部分不用再算预填充，长提示词的 TTFT 会明显下降。Claude 文档说缓存不影响输出，结果和不用缓存时一样。Anthropic 2024 年发布提示词缓存时给的数字是长提示词的延迟最多降 85%。机制见第 12 题。
 - 换服务商。API 速度那篇用的是 8 月的数据：同一个开源模型，在不同托管方之间速度能差 5 到 10 倍，官方 API 反而常常最慢。
 
-三七互娱一场线下面问：有没有关注过 LLM 的首 token 返回时间？面经在括号里注了 kvcache。答的时候把三件事分开说：输入长度决定预填充要算多少，缓存命中能跳过多少，思考档位决定还要想多久。
+三七互娱一场线下面问：有没有关注过 LLM 的首 token 返回时间？复盘帖在括号里注了 kvcache。答的时候把三件事分开说：输入长度决定预填充要算多少，缓存命中能跳过多少，思考档位决定还要想多久。
 
 3. 七条原则落到 Agent 上
 
@@ -331,11 +331,11 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 4. 没法流式的前置步骤
 
-字节那场的完整追问是：问题改写和子问题拆分，是在一次模型推理里完成，还是要调用多次？这一步的模型推理没法直接流式输出给用户，会不会让用户等待的时间过长？小厂一场 Agent 一面也问：意图识别用模型，会不会导致识别耗时过长？
+字节那场的完整追问是：问题改写和子问题拆分，是在一次模型推理里完成，还是要调用多次？这一步的模型推理没法直接流式输出给用户，会不会让用户等待的时间过长？小厂一场 Agent 一轮也问：意图识别用模型，会不会导致识别耗时过长？
 
 前置步骤都排在首 token 前面，多一步，首 token 就晚一步。可以这样处理：
 
-1. 先量。这一步的 P50、P95 是多少，占了首 token 的几成。小厂那场候选人的回答就是做了全链路测试，意图路由那一段耗时不长（面经里写的是 LongFuse，应该是 Langfuse）。
+1. 先量。这一步的 P50、P95 是多少，占了首 token 的几成。小厂那场开发者的回答就是做了全链路测试，意图路由那一段耗时不长（复盘帖里写的是 LongFuse，应该是 Langfuse）。
 2. 让它短。规则或小模型先判，判不了再上大模型；只输出几个字段的 JSON；不开思考，或者用低 effort。
 3. 合并。改写、拆子问题、要不要检索，放进一次调用。
 4. 并行。改写的同时，先用原问题检索一路。
@@ -348,21 +348,21 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 5. 多层 Agent 会不会变慢
 
-阿里一场一面问：引入多层 Agent 和多个子 Agent 以后，执行效率会不会变慢？
+阿里一场一轮问：引入多层 Agent 和多个子 Agent 以后，执行效率会不会变慢？
 
-可能会。每加一层，就多出几次串行的模型调用：分派、汇总、复核。并行只在活能拆成互相独立的几块时才省时间，还要扣掉协调的开销。Anthropic 那 90% 是广度优先的调研任务。我那次多 Agent 复盘里，主 Agent 带三个子 Agent 用了约 62 分钟；同一道题另有一次 Codex 运行，约 44 分 43 秒。两次的模型、工作量、验证强度都没控制一致，也没有同一 Harness 下的单 Agent 对照，测不出并行本身省了多少时间，但至少没有显示出时间优势；主 Agent 一直要协调、读报告、检查版本。所以这题的答法是：看任务能不能拆，量过再说。怎么拆是第 3 题的内容。
+可能会。每加一层，就多出几次串行的模型调用：分派、汇总、复核。并行只在活能拆成互相独立的几块时才省时间，还要扣掉协调的开销。Anthropic 那 90% 是广度优先的调研任务。我那次多 Agent 复盘里，主 Agent 带三个子 Agent 用了约 62 分钟；同一道题另有一次 Codex 运行，约 44 分 43 秒。两次的模型、工作量、验证强度都没控制一致，也没有同一 Harness 下的单 Agent 对照，测不出并行本身省了多少时间，但至少没有显示出时间优势；主 Agent 一直要协调、读报告、检查版本。所以这题的拆解思路是：看任务能不能拆，量过再说。怎么拆是第 3 题的内容。
 
 6. 看分位数，定 SLA
 
 延迟要看分位数，平均数会把慢的请求藏起来。Agent 的尾部更明显：一次任务要走很多步，步数越多，碰上某一步慢的机会越大。报的时候分开报：TTFT 的 P50、P95，端到端的 P50、P95，每一类步骤的 P95。
 
-同花顺一场三面问：接入大模型以后延时上去了，模型又不能太大，要靠工程策略兜，吞吐和低延时怎么保证？整个对外服务的 SLA 是怎么定的？SLA 按场景定：交互式的回答定首 token 和完成时间，后台任务定多久之内完成、失败率多少，具体的数看业务。我在 API 速度那篇的选型表里，把实时语音的首 token 定在 300 毫秒以内，因为人对超过半秒的停顿很敏感；写代码的 Agent 更在意整套流程是几十秒还是几分钟。
+同花顺一场三轮问：接入大模型以后延时上去了，模型又不能太大，要靠工程策略兜，吞吐和低延时怎么保证？整个对外服务的 SLA 是怎么定的？SLA 按场景定：交互式的回答定首 token 和完成时间，后台任务定多久之内完成、失败率多少，具体的数看业务。我在 API 速度那篇的选型表里，把实时语音的首 token 定在 300 毫秒以内，因为人对超过半秒的停顿很敏感；写代码的 Agent 更在意整套流程是几十秒还是几分钟。
 
-面试常问：怎么区分端到端延迟来自工具调用、数据库查询，还是模型推理，要不要埋点？单 Agent 场景下可以从哪些方向优化端到端时延？端到端延迟的解决方案是什么？平时 5 分钟的长任务跑了 15 到 20 分钟，怎么分析、怎么解决？优化前后的耗时分别是多少，端到端的起点和终点是什么？提速减少了哪些环节？耗时瓶颈在哪，哪些环节快、哪些慢？Agent 主要缩减了哪些环节的耗时？意图识别用模型会不会导致耗时过长？这一步没法流式输出，用户会不会等太久？每张图片都要做一次推理，入库会不会太慢？引入多层 Agent 后执行效率会不会变慢？你的模型延迟会不会很高，怎么看待回答延迟？RAG 系统在线运行时，怎么统计和优化整体耗时？Agent 上线后在执行耗时上做过哪些调优？接入大模型后延时上去了，吞吐和低延时怎么保证，SLA 怎么定？在线链路的性能和稳定性怎么保证？端到端 P95、P50 怎么采集统计？关注过 LLM 首 token 返回时间吗？
+交流常问：怎么区分端到端延迟来自工具调用、数据库查询，还是模型推理，要不要埋点？单 Agent 场景下可以从哪些方向优化端到端时延？端到端延迟的解决方案是什么？平时 5 分钟的长任务跑了 15 到 20 分钟，怎么分析、怎么解决？优化前后的耗时分别是多少，端到端的起点和终点是什么？提速减少了哪些环节？耗时瓶颈在哪，哪些环节快、哪些慢？Agent 主要缩减了哪些环节的耗时？意图识别用模型会不会导致耗时过长？这一步没法流式输出，用户会不会等太久？每张图片都要做一次推理，入库会不会太慢？引入多层 Agent 后执行效率会不会变慢？你的模型延迟会不会很高，怎么看待回答延迟？RAG 系统在线运行时，怎么统计和优化整体耗时？Agent 上线后在执行耗时上做过哪些调优？接入大模型后延时上去了，吞吐和低延时怎么保证，SLA 怎么定？在线链路的性能和稳定性怎么保证？端到端 P95、P50 怎么采集统计？关注过 LLM 首 token 返回时间吗？
 
 ## 八、速度、准确、成本怎么取舍
 
-恒生的 AI 面试官问：你说为了降低 TTFT 换成了豆包 1.8 flash，还做了 KV 缓存优化，在响应速度、回答准确性、调用成本三者之间，最终做了哪些关键取舍？百度那场三面问：如果多花约一分钟，能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？九方智投一场一面问得最短：响应速度和模型选择，怎么取舍？
+恒生的 AI 评审人问：你说为了降低 TTFT 换成了豆包 1.8 flash，还做了 KV 缓存优化，在响应速度、回答准确性、调用成本三者之间，最终做了哪些关键取舍？百度那场三轮问：如果多花约一分钟，能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？九方智投一场一轮问得最短：响应速度和模型选择，怎么取舍？
 
 这类问题我会按这个顺序答：
 
@@ -374,15 +374,15 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 多花一分钟换 20 到 30 个百分点：先看这个场景的用户愿不愿意等一分钟。愿意就用慢的。不愿意，就看能不能先给一个快答，后台跑完再补一个深答；或者只在快答置信度低的时候，才走那一分钟。百度那场紧跟着还问了谁对单个 Skill 和整体的效果负责，这个要按团队的分工答。
 
-字节抖音电商一场二面问：如果重点追求性能和低延迟，CLI、MCP、Skill 应该怎样选型和设计？面经里没记答案，下面是我的看法。延迟的大头是模型的轮数，接入方式本身的差别小，所以先想办法少走几轮：确定的多步逻辑写进一个脚本或一个工具，一次做完（第 7 题）；工具说明写短，常用的常驻，别每次现搜；MCP 能用本地 stdio 就不走远程 HTTP，远程的复用连接；CLI 启动开销大的，做成常驻进程。
+字节抖音电商一场二轮问：如果重点追求性能和低延迟，CLI、MCP、Skill 应该怎样选型和设计？复盘帖里没记答案，下面是我的看法。延迟的大头是模型的轮数，接入方式本身的差别小，所以先想办法少走几轮：确定的多步逻辑写进一个脚本或一个工具，一次做完（第 7 题）；工具说明写短，常用的常驻，别每次现搜；MCP 能用本地 stdio 就不走远程 HTTP，远程的复用连接；CLI 启动开销大的，做成常驻进程。
 
-面试常问：为了降低 TTFT 换了 flash 模型、做了 KV 缓存优化，在响应速度、回答准确性、调用成本之间做了哪些关键取舍？多花约一分钟能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？优化后的稳定性如何，怎么权衡效率和稳定性？响应速度和模型选择怎么取舍？模型和向量数据库的选型，对检索效果、响应速度和成本有什么影响？如果重点追求性能和低延迟，CLI、MCP、Skill 应该怎样选型和设计？
+交流常问：为了降低 TTFT 换了 flash 模型、做了 KV 缓存优化，在响应速度、回答准确性、调用成本之间做了哪些关键取舍？多花约一分钟能把准确率提高 20 到 30 个百分点，质量和性能怎么权衡？优化后的稳定性如何，怎么权衡效率和稳定性？响应速度和模型选择怎么取舍？模型和向量数据库的选型，对检索效果、响应速度和成本有什么影响？如果重点追求性能和低延迟，CLI、MCP、Skill 应该怎样选型和设计？
 
 ## 九、长耗时步骤：异步、进度、取消
 
 1. 哪些步骤不该卡住主链路
 
-小鹏一场 Agent 一面问：用户偏好信息为什么采用异步处理？腾讯一场社招二面问：上下文压缩是同步做的，还是异步做的？字节一场后端一面问：为什么通过 RabbitMQ 让聊天记录异步入库，入库会是一个很慢的动作吗，造成了什么时间瓶颈？
+小鹏一场 Agent 一轮问：用户偏好信息为什么采用异步处理？腾讯一场资深二轮问：上下文压缩是同步做的，还是异步做的？字节一场后端一轮问：为什么通过 RabbitMQ 让聊天记录异步入库，入库会是一个很慢的动作吗，造成了什么时间瓶颈？
 
 原则是：用户在等的那条路上，只放这次回答必需的步骤，其余的往后挪，或者放到旁边。
 
@@ -392,7 +392,7 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 2. 慢工具：同步等还是异步
 
-途游一场 Agent 二面问：ReAct Agent 调的外部工具启动很慢（比如要等 Pod 启动），应该同步调用还是异步调用？异步的话，后台任务和结果回调怎么实现？抖音电商一场后端一面问：主节点必须等工具结果时，长耗时任务怎么处理，有没有心跳或者进度反馈？
+途游一场 Agent 二轮问：ReAct Agent 调的外部工具启动很慢（比如要等 Pod 启动），应该同步调用还是异步调用？异步的话，后台任务和结果回调怎么实现？抖音电商一场后端一轮问：主节点必须等工具结果时，长耗时任务怎么处理，有没有心跳或者进度反馈？
 
 这两问第 11 题第三节答过：长任务提交以后立刻返回一个句柄，Agent 拿着句柄轮询或者等回调，MCP 的 tasks 扩展就是这个模式；进度通知让调用方分得清「还在干」和「挂了」。这里补三点和延迟、并发有关的：
 
@@ -402,23 +402,23 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 模型调用本身很长的，OpenAI 的 background 模式也是这个思路：异步跑，轮询或者流式接收，可以续接，可以取消。
 
-趣链一场面试问：你说耗时工具会阻塞对话主链路，为什么这类任务不能直接放在 Agent 的主链路里执行？因为它占着连接，代理默认 60 秒没数据就可能断开；占着线程和内存，同时等的请求一多就扛不住；用户这期间什么也做不了；失败了也不好恢复。紧接着又问：为什么用 RabbitMQ，不直接用一个线程池？线程池在进程里，进程重启任务就没了，也没法分给别的实例；消息队列有持久化和重试，能跨实例消费，代价是多一套组件。
+趣链一场交流问：你说耗时工具会阻塞对话主链路，为什么这类任务不能直接放在 Agent 的主链路里执行？因为它占着连接，代理默认 60 秒没数据就可能断开；占着线程和内存，同时等的请求一多就扛不住；用户这期间什么也做不了；失败了也不好恢复。紧接着又问：为什么用 RabbitMQ，不直接用一个线程池？线程池在进程里，进程重启任务就没了，也没法分给别的实例；消息队列有持久化和重试，能跨实例消费，代价是多一套组件。
 
 3. 在线链路和离线链路
 
-阿里国际一场三面问：在线链路和离线链路（同步和异步）的整个架构是怎样的？在线链路的性能和稳定性怎么保证？
+阿里国际一场三轮问：在线链路和离线链路（同步和异步）的整个架构是怎样的？在线链路的性能和稳定性怎么保证？
 
 能提前做的放到离线：文档入库时就生成摘要、向量、图片描述，在线只管检索；离线可以用更大的模型、批处理接口、多次重试。在线只做必须实时做的，每一步有严格的超时，超时就降级：换小模型，跳过可选的步骤（比如重排），只走检索、不走 Agent。
 
 停止一个跑了很久的任务，第四节第 5 小节讲过，取消要一路传到子 Agent 和工具。
 
-面试常问：ReAct Agent 调用的外部工具启动很慢，应该同步调用还是异步调用，后台任务和结果回调怎么实现？主节点必须等待工具结果时，长耗时任务怎么处理，有没有心跳或进度反馈？耗时工具为什么不能直接放在 Agent 的主链路执行？为什么用 RabbitMQ 而不直接用线程池？用户偏好信息为什么采用异步处理？上下文压缩是同步做的还是异步做的？Agent 基座在压缩、同步和异步上怎么定制？为什么聊天记录异步入库，入库很慢吗，造成了什么时间瓶颈？Agent 的异步路由是做什么的，怎么做的？在线链路和离线链路的架构是怎样的？Agent 任务耗时很长、用户等不及了，怎样停止这个任务？
+交流常问：ReAct Agent 调用的外部工具启动很慢，应该同步调用还是异步调用，后台任务和结果回调怎么实现？主节点必须等待工具结果时，长耗时任务怎么处理，有没有心跳或进度反馈？耗时工具为什么不能直接放在 Agent 的主链路执行？为什么用 RabbitMQ 而不直接用线程池？用户偏好信息为什么采用异步处理？上下文压缩是同步做的还是异步做的？Agent 基座在压缩、同步和异步上怎么定制？为什么聊天记录异步入库，入库很慢吗，造成了什么时间瓶颈？Agent 的异步路由是做什么的，怎么做的？在线链路和离线链路的架构是怎样的？Agent 任务耗时很长、用户等不及了，怎样停止这个任务？
 
 ## 十、并发：从工具并行到扛住高并发
 
 1. 工具能不能并行
 
-百度一场 Agent 一面问：工具是并发调用的吗？淘天一场一面问：Agent 调的工具和脚本目前是串行的，怎么判断能不能改成并行？阿里云一场一面反过来问：为什么选串行而不是并行，并行会带来什么问题？
+百度一场 Agent 一轮问：工具是并发调用的吗？淘天一场一轮问：Agent 调的工具和脚本目前是串行的，怎么判断能不能改成并行？阿里云一场一轮反过来问：为什么选串行而不是并行，并行会带来什么问题？
 
 判断标准第 11 题讲过。Claude 文档的说法是：独立的只读操作通常可以并行，换来更低的延迟；有副作用、共享状态、有顺序要求的，串行更稳妥。Claude Agent SDK 就是这么执行的：Read、Glob、Grep 和标了只读的 MCP 工具可以并发；Edit、Write、Bash 这类会改状态的按顺序执行；自定义工具默认串行，在注解里设了 readOnlyHint 才会并行。
 
@@ -442,7 +442,7 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 3. 并发地调模型
 
-百度一场 Agent 二面问：FastAPI 异步调用大模型，用 await 等 LLM 返回结果时，CPU 会让出吗，底层的线程是什么行为？
+百度一场 Agent 二轮问：FastAPI 异步调用大模型，用 await 等 LLM 返回结果时，CPU 会让出吗，底层的线程是什么行为？
 
 会让出。调模型是 I/O 密集的，大部分时间在等网络。用异步客户端时，await 把控制权交还给事件循环，同一个线程可以去处理别的请求，一个进程能同时挂着很多个模型调用。坑在于在 async def 里调了同步的 SDK，或者别的阻塞操作：事件循环被堵住，这个进程上的所有请求一起卡住。FastAPI 的文档说，用普通 def 声明的接口函数，会放到外部的线程池里执行再等待，就是为了不堵住服务。所以要么全程用异步的客户端，要么把同步调用放进线程池。
 
@@ -450,7 +450,7 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 4. 限流怎么做
 
-网易互娱一场日常实习面问：实习中遇到过模型限流吗，错误码是多少，怎么处理？对大模型 API 的并发调用怎么控制？亚信那场问：智能体后端要调大模型，怎么用 Redis 做预算管理或者限流？
+网易互娱一场日常实战轮问：实战中遇到过模型限流吗，错误码是多少，怎么处理？对大模型 API 的并发调用怎么控制？亚信那场问：智能体后端要调大模型，怎么用 Redis 做预算管理或者限流？
 
 - 错误码是 429。Claude 的 429 响应可能带 retry-after 头，告诉你等几秒再试，早了还会失败；响应头里还有一组 anthropic-ratelimit-* 字段，告诉你还剩多少额度、什么时候补满。
 - 自己的限流按服务商的维度来，请求数和 token 数都要限，用令牌桶或滑动窗口；多实例时放在 Redis 里，用 Lua 原子执行（第 12 题）。
@@ -459,15 +459,15 @@ OpenAI 的延迟优化指南把办法归成七条。指南里的例子用的还�
 
 5. AI 应用来了高并发
 
-小红书一场一面问：如果这个 AI 应用出现高并发，你会怎么处理？金山一场一面问：系统的 QPS 某一天突然升高了，你怎么办？阿里云一场二面问：模型是怎么做负载、排队调度的？测开那场问：RAG 系统用户并发上来，Milvus 检索、大模型调用、文档解析分别成为瓶颈，从测试侧怎么定位？
+小红书一场一轮问：如果这个 AI 应用出现高并发，你会怎么处理？金山一场一轮问：系统的 QPS 某一天突然升高了，你怎么办？阿里云一场二轮问：模型是怎么做负载、排队调度的？测开那场问：RAG 系统用户并发上来，Milvus 检索、大模型调用、文档解析分别成为瓶颈，从测试侧怎么定位？
 
 按层答：
 
 ![](https://pbs.twimg.com/media/HXtg8ofbQAAoMUj.jpg)
 
-哪一层先成为瓶颈，要靠观测说，看哪一段的排队时间涨得最快。答题时把这几层都点到，再讲自己项目里实际先满的是哪一层。
+哪一层先成为瓶颈，要靠观测说，看哪一段的排队时间涨得最快。分析时把这几层都点到，再讲自己项目里实际先满的是哪一层。
 
-沙箱单独说一句。百度一场 Agent 一面问：沙箱实例的并发数量，要考虑哪些问题？阿里千问一场二面问：为什么不为每个用户单独启动一个 Docker，当前方案怎么处理资源和并发？一个用户一个容器，内存和启动时间都是成本，冷启动也要时间，同时在线的用户一多，机器就不够。可以这样折中：预热一个池子，按会话分配，用完重置再放回去；同时限制沙箱的总数，满了排队。隔离要做到什么程度，是第 20 题的事。
+沙箱单独说一句。百度一场 Agent 一轮问：沙箱实例的并发数量，要考虑哪些问题？阿里千问一场二轮问：为什么不为每个用户单独启动一个 Docker，当前方案怎么处理资源和并发？一个用户一个容器，内存和启动时间都是成本，冷启动也要时间，同时在线的用户一多，机器就不够。可以这样折中：预热一个池子，按会话分配，用完重置再放回去；同时限制沙箱的总数，满了排队。隔离要做到什么程度，是第 20 题的事。
 
 6. 推理侧：自部署时吞吐怎么上去
 
@@ -481,11 +481,11 @@ vLLM 在这个基础上用 PagedAttention 管 KV Cache：像操作系统分页�
 
 吞吐和单个请求的延迟此消彼长：批越大，吞吐越高，每个 token 的间隔也越长；一个长输入的预填充插进来，正在解码的请求都会被拖慢。DistServe 把预填充和解码分到不同的 GPU 上，分别按 TTFT 和 TPOT 的要求配资源。
 
-南方基金那篇面经提到了推测解码：用一个小模型先猜几个 token，大模型做一次前向并行验证，猜对的直接收下。输出的分布和大模型自己生成的一样，论文在 T5-XXL 上快了 2 到 3 倍。效果取决于猜中的比例。本地部署那篇引过一个 Mac 上的测试：同一个 4-bit 模型，聊天约快 1.68 倍，代码和数学约快 2.6 倍。我在 API 速度那篇写的是，它在低并发下有 30% 到 50% 的提速。并发高的时候 GPU 的算力本来就吃紧，验证要多算的那一部分不再是白给的，收益一般会变小。
+南方基金那篇复盘帖提到了推测解码：用一个小模型先猜几个 token，大模型做一次前向并行验证，猜对的直接收下。输出的分布和大模型自己生成的一样，论文在 T5-XXL 上快了 2 到 3 倍。效果取决于猜中的比例。本地部署那篇引过一个 Mac 上的测试：同一个 4-bit 模型，聊天约快 1.68 倍，代码和数学约快 2.6 倍。我在 API 速度那篇写的是，它在低并发下有 30% 到 50% 的提速。并发高的时候 GPU 的算力本来就吃紧，验证要多算的那一部分不再是白给的，收益一般会变小。
 
-面试常问：为什么需要限制 Agent 的并发数？工具是并发调用的吗？模型调用工具是一次一个还是能调多个，多个是并行还是串行？Agent 要调的工具和脚本目前是串行的，怎么判断并改成并行？调用某工具为什么选串行而不是并行，并行会带来什么问题？工具之间有依赖，怎么并行执行并处理错误？FastAPI 异步调用大模型，用 await 等 LLM 返回时 CPU 会让出吗？手写一个 async pool，控制异步请求的并发。实习中遇到过模型限流吗，错误码是多少，怎么处理？对大模型 API 的并发调用怎么控制？怎么用 Redis 做预算管理或者限流？多租户场景下，不同租户怎么做资源隔离、并发限制？模型是怎么做负载和排队调度的？项目考虑过高并发吗，AI 应用出现高并发怎么处理？QPS 某一天升高了怎么办？你这个系统的订单量是不是很少，并发、运维、失败归因怎么做？Agent 部署时性能优化、并发控制怎么做？RAG 系统用户并发上来，检索、模型调用、文档解析分别成为瓶颈，怎么定位？大模型 API 调用超时、限流，系统层面怎么处理，怎么自动化模拟限流做测试？沙箱实例的并发数量要考虑哪些问题？为什么不为每个用户单独启动一个 Docker？vLLM 里有哪些队列，continuous batching 是怎么实现的？推测解码是什么？
+交流常问：为什么需要限制 Agent 的并发数？工具是并发调用的吗？模型调用工具是一次一个还是能调多个，多个是并行还是串行？Agent 要调的工具和脚本目前是串行的，怎么判断并改成并行？调用某工具为什么选串行而不是并行，并行会带来什么问题？工具之间有依赖，怎么并行执行并处理错误？FastAPI 异步调用大模型，用 await 等 LLM 返回时 CPU 会让出吗？手写一个 async pool，控制异步请求的并发。实战中遇到过模型限流吗，错误码是多少，怎么处理？对大模型 API 的并发调用怎么控制？怎么用 Redis 做预算管理或者限流？多租户场景下，不同租户怎么做资源隔离、并发限制？模型是怎么做负载和排队调度的？项目考虑过高并发吗，AI 应用出现高并发怎么处理？QPS 某一天升高了怎么办？你这个系统的订单量是不是很少，并发、运维、失败归因怎么做？Agent 部署时性能优化、并发控制怎么做？RAG 系统用户并发上来，检索、模型调用、文档解析分别成为瓶颈，怎么定位？大模型 API 调用超时、限流，系统层面怎么处理，怎么自动化模拟限流做测试？沙箱实例的并发数量要考虑哪些问题？为什么不为每个用户单独启动一个 Docker？vLLM 里有哪些队列，continuous batching 是怎么实现的？推测解码是什么？
 
-## 十一、面试怎么答
+## 十一、交流怎么答
 
 两分钟左右的主线：
 
@@ -521,25 +521,25 @@ vLLM 在这个基础上用 PagedAttention 管 KV Cache：像操作系统分页�
 
 ![](https://pbs.twimg.com/media/HXtg_z5aMAINUt4.jpg)
 
-面试常问：项目响应时间大概多少？整轮耗时大概多久？Agent 部署时遇到过哪些问题，性能优化、并发控制怎么做？
+交流常问：项目响应时间大概多少？整轮耗时大概多久？Agent 部署时遇到过哪些问题，性能优化、并发控制怎么做？
 
-**系列导航**：这是 Agent 高频题系列第 16 题。上一题：[15｜RAG 效果差、召回不准，从哪排查](https://x.com/cxjwin/status/2112335151825035636)；下一题：[17｜意图识别和路由：怎么分、交给谁、分错了怎么办](https://x.com/cxjwin/status/2119425474090999808)。29 道题的题单和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
+**系列导航**：这是 Agent 专题系列第 16 题。上一题：[15｜RAG 效果差、召回不准，从哪排查](https://x.com/cxjwin/status/2112335151825035636)；下一题：[17｜意图识别和路由：怎么分、交给谁、分错了怎么办](https://x.com/cxjwin/status/2119425474090999808)。29 道题的专题目录和全部 28 篇详解，见[合集](https://x.com/cxjwin/status/2114960651659661476)。
 
 ## 出处
 
-文中的面试问法都出自下面这些面经，括号里是发帖日期，链到牛客原帖。
+文中的交流问法都出自下面这些复盘帖，括号里是发帖日期，链到技术社区原帖。
 
-- 开头的例子：[百度后端开发一面（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [满帮 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/0dfa45a987bb4c19b6963af6bbeb5815)（10-08） · [字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)（09-24） · [腾讯大模型算法一二面](https://www.nowcoder.com/feed/main/detail/744b588e62b444a19732eed3fa9aad1c)（10-02）
-- 延迟：慢在哪、怎么降：[途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18） · [同花顺 Agent 开发三面](https://www.nowcoder.com/feed/main/detail/88c55ee65af04ac98c218b9d17c47a71)（08-30） · [阿里国际 Agent 开发三面](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd)（08-31） · [阿里边缘 BU 一面](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03） · [字节 Agent 开发一面（9.3）](https://www.nowcoder.com/discuss/925342611194286080)（09-04） · [商汤全栈一面](https://www.nowcoder.com/feed/main/detail/4dab7dac5d114250a5b8025bb05cf17f)（09-08） · [三七互娱线下面](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)（09-11） · [快手日常实习一面](https://www.nowcoder.com/feed/main/detail/5089cbce54834a7bb57ae2c69b7b9a89)（09-16） · [百度 Agent 后端三面](https://www.nowcoder.com/discuss/931476137576845312)（09-21） · [携程 Agent 开发一面（09-23）](https://www.nowcoder.com/feed/main/detail/0d590f82f4f243b180ee923860010b94)（09-23） · [字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)（09-24） · [腾讯大模型算法一二面](https://www.nowcoder.com/feed/main/detail/744b588e62b444a19732eed3fa9aad1c)（10-02） · [拼多多秋招 Agent 一面（10.8）](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de)（10-09） · [高斯信息 AI 开发一面](https://www.nowcoder.com/feed/main/detail/80a2ffb74adf42d9adec69ee3b7c73eb)（10-09） · [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [美团 Agent 一面（10-12）](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)（10-12） · [携程 Agent 一面（10-17）](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)（10-17） · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17） · [小厂 Agent 开发一面（10-18）](https://www.nowcoder.com/feed/main/detail/51a65e9e02e949dbb52e90b5691a20f4)（10-18）
-- SSE 是什么、和 HTTP、WebSocket 怎么选：[字节 Agent 开发一面（08-24）](https://www.nowcoder.com/discuss/921444774287003648)（08-24） · [欢乐互娱前端实习一面](https://www.nowcoder.com/feed/main/detail/359a1961cc6c4510864a727cb0754825)（08-24） · [百度前端一二面](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03） · [百度 Agent 一面（09-06）](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [要务科技](https://www.nowcoder.com/discuss/926539013991796736)（09-07） · [字节前端泛抖音一面](https://www.nowcoder.com/feed/main/detail/27ecaad483364bdaa0c64bc88c4248ca)（09-15） · [快手前端一面](https://www.nowcoder.com/feed/main/detail/47064360c8c24c5bb7a1ea2813bd36c3)（09-17） · [度小满一面（09-19）](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574)（09-19） · [美团 AI 后端一二面（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [字节 Agent 研发一面（10-14）](https://www.nowcoder.com/feed/main/detail/0b91e9f5fbba4af4865c6fadc9a790e8)（10-14） · [放生面经-百度](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d)（10-14） · [字节全栈二面（10-17）](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
-- 模型调用的并发、限流和高并发：[百度秋招 Agent 一二三面](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9)（08-28） · [百度 Agent 一面（08-29）](https://www.nowcoder.com/feed/main/detail/53542e2dcfd44b1d84b0ae55b4fc1b35)（08-29） · [同花顺 Agent 开发三面](https://www.nowcoder.com/feed/main/detail/88c55ee65af04ac98c218b9d17c47a71)（08-30） · [百度 Agent 二面（08-30）](https://www.nowcoder.com/feed/main/detail/bca7dc14bd654e91b89792608111b211)（08-30） · [亚信安全 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/00254f151d484eb89f8ab6781125d05a)（09-01） · [百度前端一二面](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03） · [北京金山数娱 AI 应用一面](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13） · [Agent 开发面经（09-18）](https://www.nowcoder.com/discuss/930572525178748928)（09-18） · [阿里千问二面（9.22）](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22） · [小红书 Product Engineer 一面](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24） · [阿里云一面（09-28）](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)（09-28） · [阿里云二面（09-29）](https://www.nowcoder.com/feed/main/detail/640ec3ff1d7d4e9c8e42f5ededb1e4a6)（09-29） · [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [网易互娱 AI 应用日常实习](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361)（10-16） · [网易 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
-- 断线、中断、续传、有序、心跳：[小厂全栈（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26） · [字节前端泛抖音一面](https://www.nowcoder.com/feed/main/detail/27ecaad483364bdaa0c64bc88c4248ca)（09-15） · [快手前端一面](https://www.nowcoder.com/feed/main/detail/47064360c8c24c5bb7a1ea2813bd36c3)（09-17） · [度小满一面（09-19）](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574)（09-19） · [虚拟盒子前端实习](https://www.nowcoder.com/discuss/930884171591876608)（09-19） · [字节剪映前端一面](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22） · [字节全栈二面（交易与广告）](https://www.nowcoder.com/feed/main/detail/c3d462fb98c246e08510a2555ce5ba90)（09-24） · [度小满 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)（09-30） · [满帮 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/0dfa45a987bb4c19b6963af6bbeb5815)（10-08） · [某大厂测开一二三面](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [炎魂网络前端一二面](https://www.nowcoder.com/discuss/939205928174342144)（10-12） · [放生面经-百度](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d)（10-14）
-- 长耗时步骤：异步、进度、取消：[途游 Agent 二面](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18） · [小鹏 Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28） · [字节 AI 应用开发一面（交易与广告）](https://www.nowcoder.com/feed/main/detail/b34f6902e8544fe2953696ed52e49dba)（08-31） · [阿里国际 Agent 开发三面](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd)（08-31） · [抖音电商后端一面](https://www.nowcoder.com/discuss/925065999378829312)（09-03） · [趣链科技 Java 开发](https://www.nowcoder.com/discuss/929042072709918720)（09-14） · [腾讯社招二面](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)（09-23） · [字节 AI 应用工程师一面](https://www.nowcoder.com/discuss/933023499399024640)（09-25） · [字节交易与广告后端一面](https://www.nowcoder.com/feed/main/detail/4bb4236a63fc42f6823dd108bb003d8d)（09-25） · [Binance AI 全栈实习一面](https://www.nowcoder.com/feed/main/detail/e2194645f6a44f68ab131372025297c1)（10-07）
-- 流式返回怎么实现、推什么：[拼多多 Agent 复活赛一面](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4)（09-03） · [百度 Agent 一面（09-06）](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [字节抖音电商客户端一面](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9)（09-15） · [虚拟盒子前端实习](https://www.nowcoder.com/discuss/930884171591876608)（09-19） · [字节交易与广告后端一面](https://www.nowcoder.com/feed/main/detail/4bb4236a63fc42f6823dd108bb003d8d)（09-25） · [美团 AI 后端一二面（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [满帮 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/0dfa45a987bb4c19b6963af6bbeb5815)（10-08） · [放生面经-百度](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d)（10-14） · [字节全栈二面（10-17）](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
-- 前端怎么渲染：[小厂全栈（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26） · [百度前端一二面](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03） · [东方财富一面（09-18）](https://www.nowcoder.com/feed/main/detail/1de289019a1542659820e66c330795d1)（09-18） · [字节前端一面（09-22）](https://www.nowcoder.com/feed/main/detail/a6677021bb844def8fe5d71fbc3ce434)（09-22） · [字节 Agent 全栈一面（泛抖音）](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113)（10-13）
-- 速度、准确、成本怎么取舍：[百度 Agent 后端三面](https://www.nowcoder.com/discuss/931476137576845312)（09-21） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [字节抖音电商 Agent 开发一二三面](https://www.nowcoder.com/discuss/937314680270311424)（10-07） · [美团和阿里二面](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14） · [九方智投一面](https://www.nowcoder.com/discuss/941422536590434304)（10-18）
-- 工具和子 Agent 能不能并行：[百度 Agent 一面（09-06）](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [拼多多 Agent 一面（09-22）](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)（09-22） · [淘天供应链 AI 应用一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)（09-23） · [东方财富 AI 应用一面](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24） · [阿里云一面（09-28）](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)（09-28）
-- 流式里的 JSON 和工具调用：[拼多多 Agent 复活赛一面](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4)（09-03） · [百度后端开发一面（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [字节 Agent 全栈一面（泛抖音）](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113)（10-13）
-- 推理侧：批处理和加速：[拼多多 AI 平台工程一面](https://www.nowcoder.com/feed/main/detail/945e5869249d4f4b86d4b6460f4486dd)（09-08） · [三七互娱线下面](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)（09-11） · [南方基金 AI 应用笔面试](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441)（10-12）
+- 开头的例子：[百度后端开发一轮（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [满帮 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/0dfa45a987bb4c19b6963af6bbeb5815)（10-08） · [字节 Agent 年度二轮](https://www.nowcoder.com/discuss/932657562825027584)（09-24） · [腾讯大模型算法一二轮](https://www.nowcoder.com/feed/main/detail/744b588e62b444a19732eed3fa9aad1c)（10-02）
+- 延迟：慢在哪、怎么降：[途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18） · [同花顺 Agent 开发三轮](https://www.nowcoder.com/feed/main/detail/88c55ee65af04ac98c218b9d17c47a71)（08-30） · [阿里国际 Agent 开发三轮](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd)（08-31） · [阿里边缘 BU 一轮](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)（09-03） · [字节 Agent 开发一轮（9.3）](https://www.nowcoder.com/discuss/925342611194286080)（09-04） · [商汤全栈一轮](https://www.nowcoder.com/feed/main/detail/4dab7dac5d114250a5b8025bb05cf17f)（09-08） · [三七互娱线下面](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)（09-11） · [快手日常项目一轮](https://www.nowcoder.com/feed/main/detail/5089cbce54834a7bb57ae2c69b7b9a89)（09-16） · [百度 Agent 后端三轮](https://www.nowcoder.com/discuss/931476137576845312)（09-21） · [携程 Agent 开发一轮（09-23）](https://www.nowcoder.com/feed/main/detail/0d590f82f4f243b180ee923860010b94)（09-23） · [字节 Agent 年度二轮](https://www.nowcoder.com/discuss/932657562825027584)（09-24） · [腾讯大模型算法一二轮](https://www.nowcoder.com/feed/main/detail/744b588e62b444a19732eed3fa9aad1c)（10-02） · [拼多多年度 Agent 一轮（10.8）](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de)（10-09） · [高斯信息 AI 开发一轮](https://www.nowcoder.com/feed/main/detail/80a2ffb74adf42d9adec69ee3b7c73eb)（10-09） · [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [美团 Agent 一轮（10-12）](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)（10-12） · [携程 Agent 一轮（10-17）](https://www.nowcoder.com/feed/main/detail/9f492f65706f42ed85ecc2d294690638)（10-17） · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17） · [小厂 Agent 开发一轮（10-18）](https://www.nowcoder.com/feed/main/detail/51a65e9e02e949dbb52e90b5691a20f4)（10-18）
+- SSE 是什么、和 HTTP、WebSocket 怎么选：[字节 Agent 开发一轮（08-24）](https://www.nowcoder.com/discuss/921444774287003648)（08-24） · [欢乐互娱前端实战一轮](https://www.nowcoder.com/feed/main/detail/359a1961cc6c4510864a727cb0754825)（08-24） · [百度前端一二轮](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03） · [百度 Agent 一轮（09-06）](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [要务科技](https://www.nowcoder.com/discuss/926539013991796736)（09-07） · [字节前端泛抖音一轮](https://www.nowcoder.com/feed/main/detail/27ecaad483364bdaa0c64bc88c4248ca)（09-15） · [快手前端一轮](https://www.nowcoder.com/feed/main/detail/47064360c8c24c5bb7a1ea2813bd36c3)（09-17） · [度小满一轮（09-19）](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574)（09-19） · [美团 AI 后端一二轮（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [字节 Agent 研发一轮（10-14）](https://www.nowcoder.com/feed/main/detail/0b91e9f5fbba4af4865c6fadc9a790e8)（10-14） · [放生复盘帖-百度](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d)（10-14） · [字节全栈二轮（10-17）](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
+- 模型调用的并发、限流和高并发：[百度年度 Agent 一二三轮](https://www.nowcoder.com/feed/main/detail/b9521e2b51e04afeac0a3a32e13f4da9)（08-28） · [百度 Agent 一轮（08-29）](https://www.nowcoder.com/feed/main/detail/53542e2dcfd44b1d84b0ae55b4fc1b35)（08-29） · [同花顺 Agent 开发三轮](https://www.nowcoder.com/feed/main/detail/88c55ee65af04ac98c218b9d17c47a71)（08-30） · [百度 Agent 二轮（08-30）](https://www.nowcoder.com/feed/main/detail/bca7dc14bd654e91b89792608111b211)（08-30） · [亚信安全 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/00254f151d484eb89f8ab6781125d05a)（09-01） · [百度前端一二轮](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03） · [北京金山数娱 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)（09-13） · [Agent 开发复盘帖（09-18）](https://www.nowcoder.com/discuss/930572525178748928)（09-18） · [阿里千问二轮（9.22）](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)（09-22） · [小红书 Product Engineer 一轮](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)（09-24） · [阿里云一轮（09-28）](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)（09-28） · [阿里云二轮（09-29）](https://www.nowcoder.com/feed/main/detail/640ec3ff1d7d4e9c8e42f5ededb1e4a6)（09-29） · [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [网易互娱 AI 应用日常项目](https://www.nowcoder.com/feed/main/detail/683ffea1ead24f8d8539f6bab3b7b361)（10-16） · [网易 Agent 开发一轮](https://www.nowcoder.com/feed/main/detail/bad72b1323274ad5b172039f48bfa4b1)（10-17）
+- 断线、中断、续传、有序、心跳：[小厂全栈（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26） · [字节前端泛抖音一轮](https://www.nowcoder.com/feed/main/detail/27ecaad483364bdaa0c64bc88c4248ca)（09-15） · [快手前端一轮](https://www.nowcoder.com/feed/main/detail/47064360c8c24c5bb7a1ea2813bd36c3)（09-17） · [度小满一轮（09-19）](https://www.nowcoder.com/feed/main/detail/41baab8c631647568203ebfaf3898574)（09-19） · [虚拟盒子前端实战](https://www.nowcoder.com/discuss/930884171591876608)（09-19） · [字节剪映前端一轮](https://www.nowcoder.com/feed/main/detail/ffe074f01683402fb85c324430f2877d)（09-22） · [字节全栈二轮（交易与广告）](https://www.nowcoder.com/feed/main/detail/c3d462fb98c246e08510a2555ce5ba90)（09-24） · [度小满 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)（09-30） · [满帮 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/0dfa45a987bb4c19b6963af6bbeb5815)（10-08） · [某大厂测开一二三轮](https://www.nowcoder.com/feed/main/detail/7e8a226e2ecb42dc8a5fcd4c7659acbe)（10-12） · [炎魂网络前端一二轮](https://www.nowcoder.com/discuss/939205928174342144)（10-12） · [放生复盘帖-百度](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d)（10-14）
+- 长耗时步骤：异步、进度、取消：[途游 Agent 二轮](https://www.nowcoder.com/feed/main/detail/eccda50b085b44b0852c580c68a871b9)（08-18） · [小鹏 Agent 开发实战一轮](https://www.nowcoder.com/feed/main/detail/3832f2e0ba074b4782daa6ff7a65a1f9)（08-28） · [字节 AI 应用开发一轮（交易与广告）](https://www.nowcoder.com/feed/main/detail/b34f6902e8544fe2953696ed52e49dba)（08-31） · [阿里国际 Agent 开发三轮](https://www.nowcoder.com/feed/main/detail/747f07e71f4448bebdce6ada5de800cd)（08-31） · [抖音电商后端一轮](https://www.nowcoder.com/discuss/925065999378829312)（09-03） · [趣链科技 Java 开发](https://www.nowcoder.com/discuss/929042072709918720)（09-14） · [腾讯资深二轮](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)（09-23） · [字节 AI 应用工程师一轮](https://www.nowcoder.com/discuss/933023499399024640)（09-25） · [字节交易与广告后端一轮](https://www.nowcoder.com/feed/main/detail/4bb4236a63fc42f6823dd108bb003d8d)（09-25） · [Binance AI 全栈实战一轮](https://www.nowcoder.com/feed/main/detail/e2194645f6a44f68ab131372025297c1)（10-07）
+- 流式返回怎么实现、推什么：[拼多多 Agent 复活赛一轮](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4)（09-03） · [百度 Agent 一轮（09-06）](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [字节抖音电商客户端一轮](https://www.nowcoder.com/feed/main/detail/9d9259986b304b749bc8ab07c20365c9)（09-15） · [虚拟盒子前端实战](https://www.nowcoder.com/discuss/930884171591876608)（09-19） · [字节交易与广告后端一轮](https://www.nowcoder.com/feed/main/detail/4bb4236a63fc42f6823dd108bb003d8d)（09-25） · [美团 AI 后端一二轮（食杂零售）](https://www.nowcoder.com/feed/main/detail/0fade3c42efb40e5ae3ca0dcfd3d4dfa)（10-01） · [满帮 AI 全栈一轮](https://www.nowcoder.com/feed/main/detail/0dfa45a987bb4c19b6963af6bbeb5815)（10-08） · [放生复盘帖-百度](https://www.nowcoder.com/feed/main/detail/fc061fe55af84effb8014ed6c60db92d)（10-14） · [字节全栈二轮（10-17）](https://www.nowcoder.com/feed/main/detail/3cac2a5686f5478f849d7e64a5a2e124)（10-17）
+- 前端怎么渲染：[小厂全栈（偏前端）](https://www.nowcoder.com/feed/main/detail/b7a11a657f574ee6867f8752de0d52c7)（08-26） · [百度前端一二轮](https://www.nowcoder.com/feed/main/detail/6211d5f22c8d4904ae220fb82aa29b76)（09-03） · [东方财富一轮（09-18）](https://www.nowcoder.com/feed/main/detail/1de289019a1542659820e66c330795d1)（09-18） · [字节前端一轮（09-22）](https://www.nowcoder.com/feed/main/detail/a6677021bb844def8fe5d71fbc3ce434)（09-22） · [字节 Agent 全栈一轮（泛抖音）](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113)（10-13）
+- 速度、准确、成本怎么取舍：[百度 Agent 后端三轮](https://www.nowcoder.com/discuss/931476137576845312)（09-21） · [恒生电子 AI 面](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)（09-24） · [字节抖音电商 Agent 开发一二三轮](https://www.nowcoder.com/discuss/937314680270311424)（10-07） · [美团和阿里二轮](https://www.nowcoder.com/feed/main/detail/a9e773c96cae4a8ebbca23d84f59cb8c)（10-14） · [九方智投一轮](https://www.nowcoder.com/discuss/941422536590434304)（10-18）
+- 工具和子 Agent 能不能并行：[百度 Agent 一轮（09-06）](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)（09-06） · [拼多多 Agent 一轮（09-22）](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)（09-22） · [淘天供应链 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)（09-23） · [东方财富 AI 应用一轮](https://www.nowcoder.com/feed/main/detail/d406314e733c4fc8945637ce5d06cdcf)（09-24） · [阿里云一轮（09-28）](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)（09-28）
+- 流式里的 JSON 和工具调用：[拼多多 Agent 复活赛一轮](https://www.nowcoder.com/feed/main/detail/2109cf8eb0254507911fbf86bcbf51e4)（09-03） · [百度后端开发一轮（09-23）](https://www.nowcoder.com/discuss/932313667943616512)（09-23） · [字节 Agent 全栈一轮（泛抖音）](https://www.nowcoder.com/feed/main/detail/3d554c6d99e74b93a673fa9c39e9d113)（10-13）
+- 推理侧：批处理和加速：[拼多多 AI 平台工程一轮](https://www.nowcoder.com/feed/main/detail/945e5869249d4f4b86d4b6460f4486dd)（09-08） · [三七互娱线下面](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)（09-11） · [南方基金 AI 应用技术评测](https://www.nowcoder.com/feed/main/detail/0d707380326e4d8cbd3fa310c3f6f441)（10-12）
 - 外部资料：规范和文档 [HTML Standard：Server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html)（11-07 读取）、MDN [Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)、nginx [ngx_http_proxy_module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)、FastAPI [Concurrency and async / await](https://fastapi.tiangolo.com/async/)、MCP 2026-07-28 规范的 [Cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)、[Progress](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/progress)、[Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · Claude 文档 [Streaming messages](https://platform.claude.com/docs/en/build-with-claude/streaming)、[Fine-grained tool streaming](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming)、[Parallel tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use)、[Reducing latency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency)、[Rate limits](https://platform.claude.com/docs/en/api/rate-limits)、[Errors](https://platform.claude.com/docs/en/api/errors)、[Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode)、[Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)，Claude Agent SDK [How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop)、[Stream responses in real-time](https://code.claude.com/docs/en/agent-sdk/streaming-output)（都是 11-07 读取） · OpenAI 文档 [Latency optimization](https://developers.openai.com/api/docs/guides/latency-optimization)、[Streaming API responses](https://developers.openai.com/api/docs/guides/streaming-responses)、[Background mode](https://developers.openai.com/api/docs/guides/background)、[WebSocket Mode](https://developers.openai.com/api/docs/guides/websocket-mode)（11-07 读取） · Anthropic [Prompt caching with Claude](https://www.anthropic.com/news/prompt-caching)（2024-08-14）、[How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)（2025-06-13） · Chrome for Developers [Best practices to render streamed LLM responses](https://developer.chrome.com/docs/ai/render-llm-responses)（2025-01-21） · 论文 [Orca](https://www.usenix.org/conference/osdi22/presentation/yu)（OSDI 2022）、[vLLM / PagedAttention](https://arxiv.org/abs/2309.06180)（2023）、[Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192)（ICML 2023）、[DistServe](https://arxiv.org/abs/2401.09670)（2024） · 代码 vLLM [vllm/v1/core/sched/scheduler.py](https://github.com/vllm-project/vllm/blob/main/vllm/v1/core/sched/scheduler.py)（main 分支，11-07 读取）
 - 我自己的文章：[云端大模型 API 速度大起底](https://x.com/cxjwin/article/2094072799195484307)（08-30）· [Fable 5.1 和 GPT-6 Astra 发布后，本地部署从我的时间线消失了](https://x.com/cxjwin/article/2096337795543683306)（09-06）· [62 分钟交卷，Token 用了预算的 192 倍](https://x.com/cxjwin/article/2100289856635383880)（09-17）
